@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang='zh-Hant' data-theme='light'>
+<head>
+<meta charset='UTF-8' />
+<meta name='viewport' content='width=device-width, initial-scale=1.0' />
+<title>NB 10 · Agentic RL Trajectory Viewer 與 Token Mask — Post-Training Lab</title>
+<style>
+:root {
+  --bg: #fafaf5;
+  --bg-surface: #f3f1e8;
+  --ink: #1a1a1a;
+  --ink-soft: #4a4a4a;
+  --slate: #64748b;
+  --blueprint: #3553ff;
+  --emerald: #059669;
+  --rose: #dc2626;
+  --amber: #d97706;
+  --hairline: rgba(26, 26, 26, 0.14);
+  --font-body: 'Iowan Old Style', 'Noto Serif TC', 'Songti TC', 'PingFang TC', Georgia, serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+}
+[data-theme='dark'] {
+  --bg: #0a0d1a;
+  --bg-surface: #131830;
+  --ink: #e8e6dc;
+  --ink-soft: #a8a6a0;
+  --slate: #8f8d8a;
+  --blueprint: #6b8eff;
+  --hairline: rgba(232, 230, 220, 0.18);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(26, 26, 26, 0.08) 1px, transparent 1px);
+  background-size: 16px 16px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(250, 250, 245, 0.94);
+  border-bottom: 1px solid var(--hairline);
+  padding: 12px 24px;
+}
+[data-theme='dark'] .site-header { background: rgba(10, 13, 26, 0.94); }
+.header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.brand {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  text-decoration: none;
+}
+.header-nav { margin-left: auto; display: flex; gap: 8px; font-family: var(--font-mono); font-size: 11px; }
+.header-nav a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  padding: 4px 9px;
+}
+.header-nav a:hover { border-color: var(--blueprint); color: var(--blueprint); }
+main { max-width: 1120px; margin: 0 auto; padding: 22px 16px 48px; }
+#distill-nb10.distill-root {
+  --panel: #ffffff;
+  background: #fcfcfb;
+  color: var(--ink);
+  border: 1px solid #e5e5e0;
+  border-radius: 12px;
+  padding: 26px 28px 28px;
+  line-height: 1.55;
+  font-family: system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', sans-serif;
+  text-align: left;
+}
+#distill-nb10 * { box-sizing: border-box; }
+#distill-nb10 .d-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+}
+#distill-nb10 .d-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--blueprint);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+#distill-nb10 .d-title {
+  font-family: 'Iowan Old Style', 'Noto Serif TC', Georgia, serif;
+  font-size: 25px;
+  margin: 0 0 6px;
+  line-height: 1.25;
+}
+#distill-nb10 .d-lead { font-size: 14px; color: #334155; margin: 0; max-width: 760px; }
+#distill-nb10 .d-source-box { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+#distill-nb10 .d-badge-sim {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+#distill-nb10 .d-badge-live {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+#distill-nb10 .d-btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+#distill-nb10 .d-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 9px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+#distill-nb10 .d-btn-on {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 9px;
+  border: 1px solid var(--blueprint);
+  color: var(--blueprint);
+  background: #eff6ff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+#distill-nb10 .d-panel {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 16px 18px 18px;
+  margin-bottom: 16px;
+}
+#distill-nb10 .d-panel-title { font-family: 'Iowan Old Style', 'Noto Serif TC', Georgia, serif; font-size: 17px; margin: 0 0 4px; }
+#distill-nb10 .d-panel-sub { font-size: 12.5px; color: var(--slate); margin: 0 0 12px; }
+#distill-nb10 .d-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 11px; }
+#distill-nb10 select {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 5px 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #ffffff;
+}
+#distill-nb10 .d-transcript { display: flex; flex-direction: column; gap: 8px; max-height: 440px; overflow-y: auto; padding-right: 4px; }
+#distill-nb10 .d-turn { border-left: 3px solid #e5e7eb; padding: 7px 10px; background: #fafaf7; border-radius: 0 6px 6px 0; }
+#distill-nb10 .d-turn-assistant { border-left-color: var(--emerald); }
+#distill-nb10 .d-turn-tool { border-left-color: var(--slate); }
+#distill-nb10 .d-turn-head { font-family: var(--font-mono); font-size: 10.5px; color: var(--slate); margin-bottom: 4px; }
+#distill-nb10 .d-tokens { display: flex; flex-wrap: wrap; gap: 2px; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.85; }
+#distill-nb10 .tok-trained { background: #d1fae5; color: #065f46; border-radius: 3px; padding: 0 2px; }
+#distill-nb10 .tok-masked { background: #f1f5f9; color: #475569; border-radius: 3px; padding: 0 2px; }
+#distill-nb10 .tok-drift { background: #fee2e2; color: #991b1b; border-radius: 3px; padding: 0 2px; }
+#distill-nb10 .d-legend { font-family: var(--font-mono); font-size: 11px; color: var(--slate); margin-top: 10px; }
+#distill-nb10 .d-drift-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+#distill-nb10 .d-drift-card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; background: #fcfcfb; }
+#distill-nb10 .d-drift-head { font-family: var(--font-mono); font-size: 11px; color: var(--slate); margin-bottom: 6px; }
+#distill-nb10 .d-chart { width: 100%; height: 260px; display: block; }
+#distill-nb10 .d-metrics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-family: var(--font-mono); font-size: 11px; }
+#distill-nb10 .d-pill { border: 1px solid #e5e7eb; border-radius: 999px; padding: 3px 9px; background: #ffffff; }
+#distill-nb10 .d-failure-row { display: grid; grid-template-columns: 170px 1fr 48px; gap: 10px; align-items: center; margin-bottom: 7px; font-size: 12px; }
+#distill-nb10 .d-bar-track { height: 9px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+#distill-nb10 .d-bar { height: 100%; background: var(--rose); border-radius: 999px; }
+#distill-nb10 .d-foot { font-size: 11.5px; color: var(--slate); border-top: 1px solid #e5e7eb; padding-top: 10px; margin-top: 6px; }
+.iv-pager {
+  max-width: 1120px;
+  margin: 18px auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.iv-pager a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  padding: 6px 10px;
+  background: #ffffff;
+}
+.iv-pager a:hover { border-color: var(--blueprint); color: var(--blueprint); }
+.iv-site-foot {
+  max-width: 1120px;
+  margin: 22px auto 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--slate);
+  text-align: center;
+}
+</style>
+</head>
+<body>
+<header class='site-header'>
+  <div class='header-inner'>
+    <a class='brand' href='index.html'>POST-TRAINING VISUAL CURRICULUM</a>
+    <nav class='header-nav'>
+      <a href='nb09_dashboard.html'>← NB 09 分散式訓練</a>
+      <a href='index.html'>課程總覽</a>
+      <a href='nb11_dashboard.html'>NB 11 PPO / GAE →</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div id='distill-nb10' class='distill-root'>
+  <header class='d-header'>
+    <div>
+      <div class='d-eyebrow'>NB 10 · SCALE &amp; AGENTIC RL · DISTILL INTERACTIVE LAB</div>
+      <h2 class='d-title'>多輪 Agentic RL：Trajectory Viewer、Loss Mask 與 Token Drift</h2>
+      <p class='d-lead'>核心心智模型：agentic RL 的訓練單位是 trajectory；loss 只施加在 policy 自己取樣的 token，tool result 永遠不算 loss。這個儀表板把 token mask、BPE 重切分漂移、獎勵曲線與失敗分類放在同一個畫面。</p>
+    </div>
+    <div class='d-source-box'>
+      <div id='nb10-source-badge' class='d-badge-sim'><span id='nb10-source-text'>示意數據（未實測，Colab 執行後由 DASHBOARD_DATA 覆蓋）</span></div>
+    </div>
+  </header>
+
+  <section class='d-panel'>
+    <h3 class='d-panel-title'>A. Trajectory Viewer：token 依 mask 著色</h3>
+    <p class='d-panel-sub'>綠色 = model-generated token（mask=1，有訓練）；灰色 = system/user prompt 或 tool result（mask=0，不訓練）。</p>
+    <div class='d-controls'>
+      <select id='nb10-sample-select'></select>
+      <span id='nb10-sample-meta' class='d-legend'></span>
+    </div>
+    <div id='nb10-transcript' class='d-transcript'></div>
+    <div class='d-legend'>綠底 = trained；灰底 = masked。tool result 若被放進 loss，模型就會學會自己編造 `tool_result`。</div>
+  </section>
+
+  <section class='d-panel'>
+    <h3 class='d-panel-title'>B. Drift Explorer：token-in vs re-tokenized</h3>
+    <p class='d-panel-sub'>切換「保存的 sampled ids」與「decode 後重新編碼的 merged ids」；紅色是位置不同、被 BPE 邊界合併影響的 token。</p>
+    <div class='d-controls'>
+      <select id='nb10-drift-select'></select>
+      <button type='button' id='nb10-drift-toggle' class='d-btn'>切換到 re-tokenized</button>
+    </div>
+    <div id='nb10-drift-view' class='d-drift-grid'></div>
+  </section>
+
+  <section class='d-panel'>
+    <h3 class='d-panel-title'>C. 訓練曲線：reward / success / turns / tool-call validity</h3>
+    <p class='d-panel-sub'>本檔兩條都是示意曲線（未實測）；在 Colab 執行 notebook 後，匯出的版本會換成本次資料。reward 上限 1.3，圖上截在 1.0。</p>
+    <div class='d-controls'>
+      <button type='button' id='nb10-curve-live' class='d-btn-on'>示意：主 Run（Colab 執行後覆蓋）</button>
+      <button type='button' id='nb10-curve-sim' class='d-btn'>示意：T4 基準</button>
+    </div>
+    <svg id='nb10-curve' class='d-chart' viewBox='0 0 640 260' preserveAspectRatio='none'></svg>
+    <div id='nb10-metrics' class='d-metrics'></div>
+  </section>
+
+  <section class='d-panel'>
+    <h3 class='d-panel-title'>D. Trajectory Review：規則式失敗分類</h3>
+    <p class='d-panel-sub'>malformed_call、unknown_tool、hallucinated_result、premature_answer、loop；每條 trajectory 可同時命中多個類別。</p>
+    <div id='nb10-failure'></div>
+  </section>
+
+  <div class='d-foot'>Colab 實測數據會在 Run All 後由 DASHBOARD_DATA 水合；未跑之前所有數字都是示意數據（未實測）。</div>
+</div>
+
+<nav class='iv-pager' aria-label='單元翻頁'>
+  <a href='nb09_dashboard.html' rel='prev'><span>上一單元</span> NB 09 · FSDP / ZeRO 記憶體數學</a>
+  <a href='index.html'><span>返回課程總覽</span> 全部 12 堂互動實驗</a>
+  <a href='nb11_dashboard.html' rel='next'><span>下一單元</span> NB 11 · PPO / GAE 與線上 RLHF</a>
+</nav>
+
+<footer class='iv-site-foot'>
+  <p>Post-Training Engineer Interactive Colab Curriculum · 100% 離線單檔 HTML5 · Zero-CDN · 藍圖紙面視覺系統</p>
+  <p>本頁預填數字皆為示意數據；於 Google Colab 執行 NB 10 後，notebook 會以本次實測遙測數據匯出同名檔案。</p>
+</footer>
+</main>
+
+<script>
+const DATA = {
+  source: 'baseline',
+  meta: {
+    gpu_name: 'NVIDIA Tesla T4 (示意基準)',
+    vram_gb: 15.0,
+    model_id: 'Qwen/Qwen2.5-0.5B-Instruct + LoRA',
+    group_size: 3,
+    train_steps: 10,
+    eval_size: 8
+  },
+  curves: {
+    step: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    mean_reward: [0.28, 0.32, 0.36, 0.41, 0.45, 0.49, 0.53, 0.57, 0.60, 0.63],
+    success_rate: [0.08, 0.10, 0.14, 0.18, 0.22, 0.26, 0.30, 0.34, 0.37, 0.40],
+    mean_turns: [2.9, 2.8, 2.7, 2.6, 2.5, 2.4, 2.3, 2.3, 2.2, 2.2],
+    valid_call_rate: [0.55, 0.62, 0.69, 0.74, 0.79, 0.83, 0.87, 0.90, 0.92, 0.94]
+  },
+  baseline: {
+    step: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    mean_reward: [0.22, 0.25, 0.29, 0.33, 0.37, 0.41, 0.45, 0.49, 0.52, 0.55],
+    success_rate: [0.05, 0.07, 0.10, 0.13, 0.16, 0.20, 0.24, 0.27, 0.30, 0.33],
+    mean_turns: [3.1, 3.0, 2.9, 2.8, 2.7, 2.6, 2.5, 2.4, 2.4, 2.3],
+    valid_call_rate: [0.42, 0.50, 0.58, 0.65, 0.71, 0.77, 0.82, 0.86, 0.89, 0.91]
+  },
+  samples: [
+    {
+      task: 'total-grinder-kettle-2-1',
+      reward: 1.3,
+      finished: true,
+      truncation: 'none',
+      turns: [
+        {role: 'user', trainable: false, tokens: [{t: 'Use', m: 0}, {t: ' the', m: 0}, {t: ' lookup', m: 0}, {t: ' tool', m: 0}, {t: ' for', m: 0}, {t: ' grinder', m: 0}, {t: ' and', m: 0}, {t: ' kettle', m: 0}, {t: '.', m: 0}]},
+        {role: 'assistant', trainable: true, tokens: [{t: '<tool_call>', m: 1}, {t: '{', m: 1}, {t: 'name', m: 1}, {t: ':', m: 1}, {t: 'lookup', m: 1}, {t: ',', m: 1}, {t: 'arguments', m: 1}, {t: '{', m: 1}, {t: 'item', m: 1}, {t: ':', m: 1}, {t: 'grinder', m: 1}, {t: '}', m: 1}, {t: '}', m: 1}, {t: '</tool_call>', m: 1}]},
+        {role: 'tool', trainable: false, tokens: [{t: '<tool_result>', m: 0}, {t: 'price', m: 0}, {t: '189.0', m: 0}, {t: '</tool_result>', m: 0}]},
+        {role: 'assistant', trainable: true, tokens: [{t: '<tool_call>', m: 1}, {t: 'lookup', m: 1}, {t: 'kettle', m: 1}, {t: '</tool_call>', m: 1}]},
+        {role: 'tool', trainable: false, tokens: [{t: '<tool_result>', m: 0}, {t: 'price', m: 0}, {t: '79.0', m: 0}, {t: '</tool_result>', m: 0}]},
+        {role: 'assistant', trainable: true, tokens: [{t: '<tool_call>', m: 1}, {t: 'calc', m: 1}, {t: '2', m: 1}, {t: '*', m: 1}, {t: '189', m: 1}, {t: '+', m: 1}, {t: '79', m: 1}, {t: '</tool_call>', m: 1}]},
+        {role: 'tool', trainable: false, tokens: [{t: '<tool_result>', m: 0}, {t: '457.0', m: 0}, {t: '</tool_result>', m: 0}]},
+        {role: 'assistant', trainable: true, tokens: [{t: '<answer>', m: 1}, {t: '457.0', m: 1}, {t: '</answer>', m: 1}]}
+      ]
+    },
+    {
+      task: 'difference-scale-mug_set-1-2',
+      reward: 0.3,
+      finished: false,
+      truncation: 'no_action',
+      turns: [
+        {role: 'user', trainable: false, tokens: [{t: 'Look', m: 0}, {t: ' up', m: 0}, {t: ' scale', m: 0}, {t: ' and', m: 0}, {t: ' mug_set', m: 0}]},
+        {role: 'assistant', trainable: true, tokens: [{t: 'I', m: 1}, {t: ' need', m: 1}, {t: ' to', m: 1}, {t: ' look', m: 1}, {t: ' up', m: 1}, {t: ' the', m: 1}, {t: ' prices', m: 1}, {t: '.', m: 1}]},
+        {role: 'assistant', trainable: true, tokens: [{t: 'The', m: 1}, {t: ' answer', m: 1}, {t: ' is', m: 1}, {t: ' 25', m: 1}, {t: '.', m: 1}]}
+      ]
+    }
+  ],
+  drift: [
+    {left: 'The total is', right: ' 42', left_ids: [123, 456, 789], right_ids: [220, 42], merged_ids: [123, 45789, 42], drift: true},
+    {left: 'answer:', right: ' 19.99', left_ids: [3320, 25], right_ids: [220, 19, 99], merged_ids: [3320, 22019, 99], drift: true},
+    {left: 'lookup(', right: 'grinder', left_ids: [771, 7], right_ids: [3807], merged_ids: [771, 3807], drift: false}
+  ],
+  failures: {
+    malformed_call: 2,
+    unknown_tool: 1,
+    hallucinated_result: 2,
+    premature_answer: 3,
+    loop: 1
+  },
+  mask_stats: { trained: 1340, total: 2510, fake_rate: 0.0, tool_use_rate: 0.5 }
+};
+
+(() => {
+  const root = document.getElementById('distill-nb10');
+  if (!root) return;
+  const state = { sample: 0, drift: 0, mode: 'stored', curve: 'live' };
+  const byId = (id) => document.getElementById(id);
+  const fmt = (value, digits) => Number(value).toFixed(digits);
+  const esc = (value) => String(value).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;');
+  const svgEl = (tag, attrs) => {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    Object.keys(attrs).forEach((key) => node.setAttribute(key, String(attrs[key])));
+    return node;
+  };
+
+  function renderTranscript() {
+    const host = byId('nb10-transcript');
+    const sample = DATA.samples[state.sample];
+    if (!sample) { host.textContent = 'no sample'; return; }
+    let html = '<div class="d-turn-head">' + esc(sample.task) + ' · reward ' + fmt(sample.reward, 2) + ' · truncation ' + esc(sample.truncation) + '</div>';
+    sample.turns.forEach((turn) => {
+      html += '<div class="d-turn ' + (turn.trainable ? 'd-turn-assistant' : 'd-turn-tool') + '">';
+      html += '<div class="d-turn-head">' + esc(turn.role) + ' · trainable=' + String(turn.trainable) + '</div>';
+      html += '<div class="d-tokens">';
+      turn.tokens.forEach((token) => {
+        html += '<span class="' + (token.m ? 'tok-trained' : 'tok-masked') + '">' + esc(token.t) + '</span>';
+      });
+      html += '</div></div>';
+    });
+    host.innerHTML = html;
+    byId('nb10-sample-meta').textContent = 'finished=' + String(sample.finished) + ' · turns=' + String(sample.turns.length);
+  }
+
+  function renderDrift() {
+    const host = byId('nb10-drift-view');
+    const row = DATA.drift[state.drift];
+    if (!row) { host.textContent = 'no drift sample'; return; }
+    const stored = row.left_ids.concat(row.right_ids);
+    const merged = row.merged_ids;
+    const active = state.mode === 'stored' ? stored : merged;
+    let html = '<div class="d-drift-card">';
+    html += '<div class="d-drift-head">' + esc(row.left) + ' + ' + esc(row.right) + '</div>';
+    html += '<div class="d-tokens">';
+    active.forEach((id, index) => {
+      const other = state.mode === 'stored' ? merged[index] : stored[index];
+      const drift = other !== id;
+      html += '<span class="' + (drift ? 'tok-drift' : 'tok-masked') + '">' + String(id) + '</span>';
+    });
+    html += '</div><div class="d-drift-head">stored ' + String(stored.length) + ' ids vs merged ' + String(merged.length) + ' ids · drift=' + String(row.drift) + '</div>';
+    html += '</div>';
+    host.innerHTML = html;
+    byId('nb10-drift-toggle').textContent = state.mode === 'stored' ? '切換到 re-tokenized' : '切換到 sampled ids';
+  }
+
+  function curveSource() { return state.curve === 'live' ? DATA.curves : (DATA.baseline || DATA.curves); }
+
+  function drawCurves() {
+    const svg = byId('nb10-curve');
+    const src = curveSource();
+    const steps = src.step || [1];
+    const width = 640;
+    const height = 260;
+    const padL = 38;
+    const padT = 16;
+    const padB = 28;
+    const plotW = width - padL - 12;
+    const plotH = height - padT - padB;
+    const series = [
+      {key: 'mean_reward', color: '#3553ff'},
+      {key: 'success_rate', color: '#059669'},
+      {key: 'valid_call_rate', color: '#d97706'}
+    ];
+    while (svg.firstChild) { svg.removeChild(svg.firstChild); }
+    svg.appendChild(svgEl('rect', {x: 0, y: 0, width: width, height: height, fill: '#ffffff'}));
+    for (let g = 0; g <= 4; g += 1) {
+      const y = padT + plotH - (plotH * g) / 4.0;
+      svg.appendChild(svgEl('line', {x1: padL, y1: y, x2: padL + plotW, y2: y, stroke: '#e5e7eb', 'stroke-width': 1}));
+      const label = svgEl('text', {x: 4, y: y + 4, 'font-size': 10, fill: '#64748b'});
+      label.textContent = fmt(g / 4.0, 2);
+      svg.appendChild(label);
+    }
+    series.forEach((item) => {
+      const values = src[item.key] || [];
+      let points = '';
+      values.forEach((value, index) => {
+        const x = padL + (plotW * index) / Math.max(1, values.length - 1);
+        const y = padT + plotH - plotH * Math.max(0, Math.min(1, value));
+        points += (index === 0 ? '' : ' ') + String(x) + ',' + String(y);
+      });
+      svg.appendChild(svgEl('polyline', {fill: 'none', stroke: item.color, 'stroke-width': 2, points: points}));
+    });
+    const last = steps.length - 1;
+    const startLabel = svgEl('text', {x: padL, y: height - 8, 'font-size': 10, fill: '#64748b'});
+    startLabel.textContent = 'step 1';
+    svg.appendChild(startLabel);
+    const endLabel = svgEl('text', {x: padL + plotW - 40, y: height - 8, 'font-size': 10, fill: '#64748b'});
+    endLabel.textContent = 'step ' + String(steps[last]);
+    svg.appendChild(endLabel);
+    const metrics = [
+      'reward ' + fmt(src.mean_reward[last] || 0, 2),
+      'success ' + fmt(src.success_rate[last] || 0, 2),
+      'turns ' + fmt(src.mean_turns[last] || 0, 2),
+      'valid ' + fmt(src.valid_call_rate[last] || 0, 2)
+    ];
+    byId('nb10-metrics').innerHTML = metrics.map((text) => '<span class="d-pill">' + text + '</span>').join('');
+  }
+
+  function renderFailures() {
+    const host = byId('nb10-failure');
+    const counts = DATA.failures || {};
+    const keys = Object.keys(counts);
+    const maxValue = Math.max.apply(null, keys.map((key) => Number(counts[key]) || 0).concat([1]));
+    let html = '';
+    keys.forEach((key) => {
+      const value = Number(counts[key]) || 0;
+      const widthPct = Math.round((value / maxValue) * 100.0);
+      html += '<div class="d-failure-row"><span>' + esc(key) + '</span>';
+      html += '<div class="d-bar-track"><div class="d-bar" style="width:' + String(widthPct) + '%"></div></div>';
+      html += '<span>' + String(value) + '</span></div>';
+    });
+    host.innerHTML = html;
+  }
+
+  function setSource(mode) {
+    const badge = byId('nb10-source-badge');
+    const text = byId('nb10-source-text');
+    if (mode === 'live') {
+      badge.className = 'd-badge-live';
+      text.textContent = '本次 Colab 執行實測（' + String((DATA.meta || {}).gpu_name || 'GPU') + '）';
+    } else {
+      badge.className = 'd-badge-sim';
+      text.textContent = '示意數據（未實測，Colab 執行後由 DASHBOARD_DATA 覆蓋）';
+    }
+  }
+
+  const sampleSelect = byId('nb10-sample-select');
+  DATA.samples.forEach((sample, index) => {
+    const option = document.createElement('option');
+    option.value = String(index);
+    option.textContent = 'trajectory ' + String(index + 1) + ' · ' + sample.task;
+    sampleSelect.appendChild(option);
+  });
+  sampleSelect.addEventListener('change', () => { state.sample = Number(sampleSelect.value) || 0; renderTranscript(); });
+
+  const driftSelect = byId('nb10-drift-select');
+  DATA.drift.forEach((row, index) => {
+    const option = document.createElement('option');
+    option.value = String(index);
+    option.textContent = row.left + ' + ' + row.right;
+    driftSelect.appendChild(option);
+  });
+  driftSelect.addEventListener('change', () => { state.drift = Number(driftSelect.value) || 0; renderDrift(); });
+
+  byId('nb10-drift-toggle').addEventListener('click', () => { state.mode = state.mode === 'stored' ? 'merged' : 'stored'; renderDrift(); });
+  setSource(DATA.source === 'colab_live' ? 'live' : 'sim');
+  byId('nb10-curve-live').addEventListener('click', () => { state.curve = 'live'; drawCurves(); });
+  byId('nb10-curve-sim').addEventListener('click', () => { state.curve = 'baseline'; drawCurves(); });
+
+  renderTranscript();
+  renderDrift();
+  drawCurves();
+  renderFailures();
+})();
+</script>
+
+<script>
+(() => {
+  const btn = document.getElementById('nb10-theme-toggle');
+  if (!btn) return;
+  const root = document.documentElement;
+  btn.addEventListener('click', () => {
+    root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+})();
+</script>
+</body>
+</html>

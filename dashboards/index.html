@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Post-Training Engineer 互動視覺化實驗室 · 12 堂課 · 5 大軌道</title>
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('ptlab_theme')||'';}catch(_){}r.setAttribute('data-theme',s||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<style>
+@font-face {
+  font-family: "Fusion Pixel";
+  src: url("data:font/woff2;base64,d09GMk9UVE8AAD1QAA0AAAAA4egAADz+AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAADYOLABuEEBxsBmAAlXgBNgIkA45QBAYFhBQHIBckGIcqGwXhB9i4irHbAaR+6b0VMxF6nAzC0j4qaheppUT8/5+x3IAxsBrQ7us/SBZHsFpIu4XZZ3pE050WBUEoZPnJB/Ja+vaoOLYrWDjp2uSnCFrFRSlE4jN1KIVIKx0ZYei73U6f+FE/gGtxrz74mgXDu/GHENFHZVQaQtr3wOgujF2Gltzv8qnV78VnYNvIn+TkHaCbXVdfFyY1Gg2tgU0NQjXh14QGPYEJ8M//Ufv3vvenbaVtpTQrjQLKVtWEYs3mzDzr+sB06SKr9r9ujbyeHeub/QAmiFEhmefxb/y57bW1EmnevHkCYVuYSIARBsGHL5jAn39/CzezROJEIH7/rqrAIBCgtEv04ovQ+BB+fBEaH8KPd+hyLRCKIP4L+Nb8MQZ9nGXhU6KtLWHSkY4pr8tYgkNh4A1I23op3SCEsP7PD4gYB3ZpVPRF5LGI9eYiAfrw4v+Tu3n2bQa0wHXZCk9nupP+B+G3yRhwEvCgk8DzxO/k+9Q7QCwLLMvGwxnp4L9vb8v26zF1i9Q1ConFcRAOh5QTHCnXJ2yQe/zqlYwrOVLuX2u/+h8umaSNEPHQmE5I1LvdZXf25IujmlT37ptGhkpKNCJRNGVyxiM9EXKjB/z/V60yBapqZgo961y4G2WyNoiUpMX/zN0mSGJFEIBOuT6n2oyMMXjvA2yyqnoEmho1e1beB7HxoYJUUa44kq0hu3/MrRJtAkI2FmrQdE1RgVOR2PxqKWqGM3xJvlRJpli2zixlIppWitPPd/+Rt4gQKzAYgPuCaQNwz7erclGiiefsZU1N+U+MQ9UsTwjz56zZ3LbbuFdzDgAXT04hVtoB7L4IFrbs44EnSoo8FZr0GLPQawiMwMopUZg8sXEzKtVp1qpLvyHjZixYddoFV91y3xMvvfPZD3+BTWAPBtDCMDA2GDcCiCCJHMpooIsR5vQwCAQOQxYeGQOXiDGmqaCWJuh00geDMaaZZ4VTnIdFQschJGPmYJsDQRAF4kAOeRVUTGkVVNVIc3scFBKXMSuvrKFr5JjTVlhrk3Q77XNSpkue8Ky0gqqWvomlnbOH2x4EhKPgODhHeCMYsUhHIboxinl6MhgoeJhkw0dOkJFMpi7Nac1gRjOVuSznZM6FiRgtdoK0mbJnK/tFI1gRXOWvdBWqWq3q16SW7SteptnylWvUbdSxTreitW0qvZ3t62SZXeqJni1doWqt+k1atuvco9s9sAtMTS1xMhTpMWahF4aWUSTxJSbMqlKvRZtuA4ZNmLVozRk3PfPaB19t2gv1jy9bqX6TlvsOZ2Zr7cGRk8tWb0jdvufxIyevPv3Gux99/s2P/926r2QoJAqLYufByyqp6xiadQ+AGJ0pSroTjk6V1zTSOnoHR6fmlk+eu3zj7qPnbz5++72ehEMsxC8sIaukrmNo1j0AYnSmKPnJxCxUBdVDLVAb1A2NQdPQPLQCnYKu33n47PP6zqGU5OTm8QmJq2jqWQ+AGJ0pSn4ysdpE7+xjjE3Pr5w6f+Xms9cfvv76L6D8h7EEyFCkRpsBU1ZgBFZOicI0agkmZN4dH4AgQYQJZVxIT2ljc2WACBPKuJCe0sbmKgARJpRxIT2ljc1VASJMKONCekobm6sBRJhQxoX0lDY2VweIMKGMC+kpbbIt/PqP/79//v7156+/R3icH05hizBNtwHi6Af5DlD6JK9kCn8TBFLjOSZ0OvIv1U/KAnxKWSeS/DOSGhoeZWQj1nzoJB6KZxT/sd0vQvpLDfjwqmvzZ7oRR0ydOnkfAyCEVo3SxlZHBwKID1fYLjL1t04ayDoTRRIpPGH5dRVMyl5JHoO4jNZV1eQc3/0UuF389jRcqC/9UgTgM72W9m9CYVIWC4GBHhOBkbwjJM7QTYU4aoyWJe2DTh8YCDQMi3Of4Dya6VfGMDzwNusmgchqR9CaT1Ud4dC3aRagxKfahqNBAQNRzNm9eQDJnFHyfWBOiUZ6UMKIugXNS11BNPl4QiVzvtaz1VZD4Z4ahrQVrQVeVPdM9M8Ocijha99WKhcYM+6m2PA+xJHan53lwQEjoj1d6y+1f7Y+g/2UCAekXjpxLf1zR0kIhB7KdazZrr84CdVSzr4LzRteqShTWlJgCDZs5NZ+fXpvTGb77oShnC6qQNFdFFYeJjS7zu22HABVOjWqXybhrgwRhM6hLjkdR7wb2ZUPE04oRo8UHpUquSx4cGOpyntsI4bSImKpLS0ODhQcjt9+DtL4WL1AQsytcFBDsKyFh4DpQh0sXpg3IQz5SYtwPLjx1EZYr2yNhJ0eAKmgdcbbWaGFf84yS4Wk83ClM9sE1NpVDD6IEMGRZN4wb4VxLM/WOei3e78CgGndA0+CwK1wCA8eJXT//4qwgDVGgpP2+t4yjchaQkNDXW4uF/z0IJIeyNCgiqMXtYuSLGYwsg3Bg3Kic5pFahHbbRdxwNDzwX9EfiUAoGOVbUHzwYkU2sBXs+7TLhgEOnMNjSL5pRbukjadxkgU3FiCeynsHTa5FmGJ5XIGLgNB4EDa7OKp/z3y3QHmFX9hCRBS6dyiDdcMpQ7V/rK0/zsfT6z64r0cv4rLysBUcA9TBNO6E2qiXYsAFGYY444oKKGmptrreMHz/tELMRu5kKp4g2p0oUu9Xphys2iem9NXFSmHdEeqyCnkjvwif6FYUG6oLGo/6g2xQ2pQObShb2g+tDY6Hf0ao4UhY05iNsyB2cCKYOWxBtgI7Ay2xX6wR7hwdjgVt4grcQfuH4swiykLiWWeJWLZWS+sUqy2rD7rTdY/29hC2BbZINvO9mOH2PnZg9gT9pvsOxzKHDEcSxzjHHc49jnxnDKcmpwBnDbnWc5bnP+5tLhauPq4vnDbc89x7/OI8iTwfOfl5HXhPcx7l0+EL5LvNN8ef7EATIBPwEzgiMAR/nhJvBVewM/iB/BM/EP8X0G8YLLgJyG0UILQNaHPwhXCn0UCRc6K/BX1En0gBol5iX0VTxB/IeEocU+SS5ImJSpFkHolrS49I6MqUyzzUdZH9rGctNyqvIh8sfyuQoUiu2KQ4g3FH0pWSueVXZW/qYSpbKjcVlVRJakeUd1SC1f7qW6sztRw0ljUWNbk0ozVfKulr3VR21L7tI6ozrCusu6wHoder/4x/TT97wYeBgcNNg1dDU8YIYwajEWMq0zQJrUmX0zJpt/MgszmzQ3a2yxgHRkWlzvFOlMsn3bZW/VaU6xv9hj1zNtK9BbagX199jz9Mw4GAw8GrR17nISHHg4nuogDPa4GYLbrZyjU7Rwc6v4Tiff4ilI8v2DRXi/xYO/HRLTPLtnrp0TN+yvRn5imQDS7EBQZdC4tmG4I4cg0h+xmqwgfczFhrPmFcLPwx0VCxAZfGslfGifFkXbFhWi76McyIEfEfFPSYx+rpLiPWlr8nl6QiDTKk6TMMxadjLevOBGpfC41Td07ka7kj2RIBvOUfMqbKDiTkYWIw7LeJoTsqyNBOZ9G0/K4xyrzecZnC9QmFgqVCqmFP0FysWjx8L0lCuexkOTeJfyw5T0VZvre6iv/e4G/gy2+REDczJB8W9716BU18DStUZ6rTebz/J+y7EtcCl+GktQTNE3aGN2Wfpaktb6hpW2vWFEHyGmdaNHc5d7N2Z3Vg9a0Xpfeq9ar743L6f/l5xxnCUjHz4R5DD7G0pDiUOMw3/DiiPhIxyhLRh2D5c3jIuPny8BJRFU+xVafa5ym99rrHXG2dPZzz9brMD2YMUwm80b/cxCdU54zFULMsPrDqvtX8XuPZ1gQVhw/F7XTITLyQRlMFUGey0L7uA5CQ/dDI7rkaUP8+/de+L5HZEgaAfszodEGW86K1XWw2l/d0MSGQOSuQjdFMPJx6zzpIqSSVKTWzUNJHhcx15Ov7UGexvr94fV3B5pFd2L+2+YNQKMrvkgY/0fjwlcg8Zm0oGl+30mYnVTApFI1VUCkS0Id0cR0wtvchDqcui48s1MnTce/RpWRzIIs6IUB7RYfK7+m8qsybUdDgMh9UToW9XAtmhIaax6sAU65xwcXFdTHXDH7sxsl71Nn/Qdah+rUkan1Oyj8VStMRXWFz5is9dcBB75wjmzm/P9/YpAQCa6meQZ91mjOfihttL66VdFsYZUtx3viW+2BX8HEuG2PZhXfeIYjs44tBlU9Grvq+L86Q2yNa9KO53msczkJK6bSutVV4xAjy7ZmAW74Vgvc8Q/pnp9IXG1/x2GMU4FnZxAZs/NvXueu/0TdE6ZUQk05FyN+ZFJ5nL1phhUcMY/uVDKnkeYdHjvOo8hes71e18XBvgVMUyn9nK7q3jHNxO8e40i6ZgOcQA39vNCeceNgYY1QVIAoua/RpHdd44MnsMjbbniCzFNjpmbAY3DsFP+aivdR0fyVNz39XXImXlR74hQHkeCEOovrjpODUjaZ9rYmFknivqbb/cqzYWYOWzNvTIXRhB75gzVvoMgmZt0RORXQY9qjMyKcew2zqAOgUi8nZQCn1cDsni61dSisE5xpqYbq5jNuEHWu4X8AYGO8YQvWyFmEUGJfpDW3cCsGcq7BLbXZhbxO8z3u/XuWvc5wFmEQ6jNWxtuKu6YRNLa4Kdn3GQHLHJx5D15xiplUZGOurUVh8cuuJqb4cGedy4P2PqzOdNx7qPjyB5MQcdNgmBJlmahrknXSkzv+fpz7Qt6rvp9N4OjEd8DdP3z/VuttGiwRX76HjNoJhpGngWRVnS/Mo/VLhNKMuAYC0GxeT/4hP7klfamgQkTjOW3ycxoEsfK+AT9eiXaoCWRMqIl6/Na3QDecURp7UbTHm8qZHMSDYqYjtuCZjZ4EKFv+N5jC3hx3plwpSI5DNrRSNj0HMPgzr1lzv74wTFo2foETAGxuYEYqyEGNF+w14Iu6nzlxesFcJ7zLqJzjjrL3kmV1VR+dWMVNLoEuJqDuBG7bEvQfuITvoKguU/EVbtWM6XYNw7DtRav8JEe5cjoOL4CWLIZ7ftjqe7f0DgN1o4Xc5XAmA70aTnIzbo7FJR0Vq4qGtwc0Po6p9w/dMDVV6aS56h/tCjwso4Rhdy0TKwJrxYnQaR6CV90/u+l9i/B97BGYC0zAjWVWDnGG96XAFETvp2H+r5bWQ4v+An5F3k3w0pInlkJcfbBvPA/Nm5A1FoYCw0O604sMg8hEbUSw3M6uUYdVBm91j6PeDqetfU+DHynFJggNdwp6D1aVHDOFuuqO4E/eBDoEk3dhfn5pQMOLEzsYsgwWDO51J16dF7FPz0B+xu/7uf95obGwkiKnnF04mHKkX8ScklSCiynVzHifeNzwERp4GFjiF7/HfSS/c5uPqN1H96Zylenvvs/vLb4IT//DqlOiE/c40D6onjXfC85JSnJQ7Y0KJP6yVeYkXhYOrXsOJxIAEbHylnO26XkVoZ7PhOsn/kOsLJ4yl02Jl3s0GdNVrivegKOMrQsO0hcEVmfHyL6XcEJ6hJLDPUVxwCNGAQJhZRh6ZCU5Ct+eBJqrq2WoelqNOgun68E+mBYyqOMUqzkJ79grlnIy12x6fn9N7cozkfEs52v8GH+O2vi/UeGS0mGYMSkmF6RdrTPTsHogTpifUIRl/BCs+7WyhQFBvMYqTZVxFW3k02Kx98q792XfB2sVzV8mAtGfcbapK1XU0+6NgU+0uZ8fgw2R5yOSUtDhiX+gLbd/5XtZN41+TtGFq1ghZHPHV3++x3/wmfb6X3jf3NPnGcbr7L1mz62P/abWk4+waPUuTjybk5QFswnEb0x3cyOVPCZVnQHAYgEhVoxGeczhh4n+3f6sev9faS+tfPr8vqZd6XtI05qa4QXiOUewaTJO9zVjLtX3O69yp19ed/b+e2vuFzyTcxd/jlz5XgqFKBVzUAZPULq92ksRMyRWtbsnZwhXlGzQDvnisqV2nxBWQrY8qBSpSTyIvFvwWbD38Dv8ggnf/0ZAwInVNW2eStuogKwqtKdIwSD8t2zcTV0AHvHv7dEpnl2G5xLrCUbWhHTzYw3yc/+4A2Ajn23D4T128Ujk4ltp5r/gA53b4mVHiM/C/cIKpLjHF6UYP9kQBh2FmI7b1UzbZY5rLpJTC5eDjljmbIyhOGgEcLEXF5gSjoFbRKbLxC61f6oaLKSfgYBTFhUU3s6JG0t9aDVeR6fJm7HYvll1ph+4HzLSZk/xGgem7TgmeXorpwbX7NmiAAjskSVtx4hQtoJyQ/T/UmOlTJTIAeKH5TlzJUS+FYx83nzzMbJANKHuOQ3hjAQgNiRg3UWqJk6be0/uO5yumJrHRJgZUTylbkJN3YbEllTDSqQMdHERgiG7l+db3PlZXSuREOGHcyYgCwtxLvwte5LBXAQlzZsgm2gWCGMIy+yvxMNo0ybgilcrLaomHdXVG3efAVBZMABHvmrJE02IsDLHYJGP6uo6GT6K1zZbf8DG5BTjE26A5qdnngGLiAF8I2ZjB3U2S7+3hG84hzuttVuAGQ6R6lIFJABPEPjH0jCgJ6TjoqcfZjpn1vIzTKgtnjSMge74EzaESuDIvZ8WrqNqbNUchD9W6cGdbXokHK4hUz4VjvBowtCIt8rt6M0etR5DhEfhTGpc0D9nD9yv4jmfggMj08SryqAWHdr2hLVxUT7BHH0ZsBhMt8YHukuZA+quVk8wMJLvcS+mLIqtPIaJtzQ8KjaJdyO2Fq5oBOkZmtTAwk2m2Gcov+Z+WD6udfsQnDtuxjnvc4JHnp810lVa103PyOhHqPi3a9Q6CQIC9LWmUEaNadFHSw/UMOHIE6dWgwj6GRt8TArNcEpd3cY4Q9Y7LbBsCXI11w8OfgZ8L+aPc6qozBjEkzbz9E+QCDEsp1BS89NmbjmLKDMTKonrL/YmH94Geu9o6KlRFO+1See5r0rod4XmtJDj1wwHi4oSA1a/nYUlSf5evGC4NVLFi9PcNe1I+F9YJJMUPHQAU3ethDIDuufVaJmCoXgllBimulGXmoC36GmM7Pu/MA1Ecps6ljdefN5avwFj563e/DWSlDP1M61uk4PNgtxanGTz9T7T4Zach3GV9gER7BQtoFzxrdpczHY+Z8Oxz4QYMHQRXnO9MlwF3e3WQiTYp9KSxWiB1GxJRmsDoL3lVGdSXWkLfWdTSPFNor1h8EzAHLmcP98DrPPHJ0Z6xYLNb4RCQ1XpFTR7eqS3nFjFs9jgXOHZ16t9Rq2cs5Z1q4gGxWAJdhS03dZSbI+P4wmuYWUK2X34gLvTKe3kGZMMirzNW8zXJD1giCnT4lxp/ikceeGLuIbTUlahUZrVTcgCv08Dc+diEPdOBrYzzO+jZ2F3rRxO6JrRnnuvQsxPEdedP/GBOHLcp1rEk6Zv9+Qg5puzZzgpJ5I9K7PiHYTxH3Og9nzSjQX4a/+jnGHZtMl4tn9W+cQ6w92flMYLZaZfMLeMuRsE+IaGqwSUQ42Cnluh3dhBk83DbE7PEInWGh1fSVaI/TmYhg4PGy7N8mCayXTPKvr0GBlQzqlqUPN1FYaTJ824TEOXb1ROUOoGoTZMAgEmHlrgMwUlIDqeUpUJhrQihjHrQiQ0gpte1h3ZtvneVERGMPWe0uCbe4befaE6ocLmx+oCtD5/bHPYvQcKU8ykCEzzO2hEXMNNCOb6l9Kqgpqy3RYwNXYyFib0rOkORY2wIjyxO5WDTL9VaG3z+AuPw5x5YTL1njbzZpkGAwInlB+WM59OVkvAgZj9TCf3sepE6ntTTlaO+4MrcG0j/VxgNPX3tzkA6cFbAkOcBztEKEpOr1N4Zk20WS8iT6QO4Bruk/b9h+aDutHkPeGij7ee3apGRPvQZtKYoetG63COf7qhEchF74K9+OmVn4TDI8HQ/o+oe9OzAtOqig9kMx6YJajTYfP994FR9mnT0sV9Nkql9VmZ6Ft+pPLjdZzJz1VlA2gMgKnOPmL+5bdldVf3MeDLh4HB5ed9+HN13wyzPVhPc/8fwUXCiVQi95GVPdqDbSON4/Pqdxib6tmh7kr5TKr3LQyurk6GK/8XeMpbTsGj5DGR985UHsHPqs3ZraH+orqIBv4vTmVFvnYthYSL4Afi/odMPZdKhtdAzSdnSy0EPt2Hr2ID8qsV41LT1LVlOC3NLM6+sj1mLevuSslG7LwCtDl6kHlpQZMiOfvBRH+glCV7KXTkX2t1P590An9RWSRBUs0hQFmlnCZR3lnhL1bfhvTze86ccUCtrfprqht6yt9VkzVnPk7A41OlKbrIhMfYoT1VGTlV5t7w9q9Pf78RDnJ2UVqR5+MD1S9bspj0h/tXfZU/csKWQZfbA+I+u3iaEafyb6ESH8GA1g7YogFVY4eiHYmn36u6iHR3ZagUV3+NngzJY/PGr1+hu31jrOag5+toBhc+L/nbCWUw1hMCYMJQUXiriveChBX6ut6slDxaC+owyoK3+ajkj2lrUiuEgAgXREGeVmcqqyaMYMXKSByeaeyqSmcqAp1LffS4omyPqqjqNWTtJJsw7pSuiaAOGCrwdd8WG2AYXAMWbLPabFp6gBip5DBFHSQK6uFpIptnjAFq3HDtzX14Dkq0PR9ta4KSxAy4bNFKr4i3thBRKjSAvLvbSg4KQmUk7NN/joKSV8H9cFSeUTNngdLAtYSbxjiJ9UNUbvvUjxaBIATskCe3qu1wSn3Rr9IT1V4Yhm+13Qk2ixIX1TIxSMAdJeRhEtNqouKP4aHGC1UOrYg7IkT20Ykp+m5JOph36LLEJMFHXBlka4cqz1flTXa0uFp5th7T4KftcSa3/JxEGiVhrwqmLfYZKTN1tCrGpy8SXd6nPY4G9Em7WO44y3uCcqB6ajnBywvIzrZWrEqKbk/athrtBlqEltjjfFCprQZkyEviwxyv71EGEwZz/39tBRvai09KCNO8rTLWjJdbItYYtnnBJGNWWYWrU07novVn2rmqWB+wliH636gWNk73riOGgCheP7V633Spupm33M+b2MDPV1Tnt95WMwkGr2tqWKBuh/8fY4k5dcVVA2sgoTq7LmbRI+TCPSgI2Ew2Vm8xwSrIGvEyMpMe0CmV5YEa3rnnYN5fEla+QkW+CX71vJTHdWLP0IeoXnoLrLgcnYzmmLtZV8IBUXVMi/pyDxoaY+sKbmHhNfS635QYW6yN1RGdc6VhdE1gIQWCcnrJFOFySUIquemQ9DBGTZ6E13Qhx0oGmL3Dexhkrpi+RDobkGMyF0qZqb7PFOqyYRqfqGlnU3vb0Z3uqc984JU2Wd9FSLEjJH66vG9u4B+LWCdpt4XYNim0nznj9zPWnNbtbFLz1MNW6/h64kTjgdpruXaYps0HlrfVnu8/MRGKDI8VaHI/ttemwCumUpx/T+Dt8RrzVeu6XKljYkAg9tA1eEXruiebVmdZ0bl3iA4AJsmESRlh7KzXcKPXuMYFs1PxesgCbZP1NkbPNqJDUq8aNLuZ6P3Mvh5KjcNqzuC+mhI1+L5AH6VTRnl5Wdt3kKNJ8+/nTeOgj2yKVnv17qqicMvEKCFL007bMw9eX21z4tS23ajPqgJ6QFvc2o7DE+1tddtDrM8hrvlbQcZnBg5uKbqKeYFwqFwqRo3WyrfDjdzrKQFepIgSgrVo3AV0I9bu0LHrOi02RRzBrSs/xvgEbmQC2z53ToIxUEf44FgKB08OtX96v/AMnvYDZoKJ8sWyiiLcw3tNZZeVCYh1CtP3HKQvbmZvEE4LTO2VJQpBfbDwMKh01bRFWHsQF6NadeTVnahRyEGYTU5dgzPn7qGFWKtvTeSLplFagJtKyOndaGVzq/OAX4DhoKoaejQvWaNBqmI+PMsxb0Hvg+4Q4xo2+ped5GAoN+C9YYcI/HLP8P12QAERF457WhxIrfDIGClxKzj0eVi98TPGTV/rREGUHijxxszZuJ82oroObiIklDst9xV1YeGOmRwlz27ldcU5XbfSZOlWgQx30GUOM85QTr4OdKiqfU3HH8L3NGgIBQDcnngOGtTw7NPrOiezmS0HSwfPtRM7ClfmX1F6bomYj2T6vmSu7GaiEFlGKDtg9YpIplBJYmoadiXsR2cVlbpaIaiDOXYONEfKb0AsaNrASGnZ0QVxxC6nIJhjg13wfd24jmhEzM/4+YCnhHYMdazgEwdxvnEvJD6qS73SFg9foAOZQAxuIsFZ+Xspg/z5ynEQj2CqzpTOLn58ae5b+COk5Hdi8TCFEddcEC1ygrgJ+zxppvCh6qw+l+Gzabc3toMT0ZEyPrYngSbgdxnEkm+/ZQQD9Us7KrT/I8lCIr/psW4Yicu3mZ7a08XUKLjRD+zzbG0N7g37ECgWUKj9bbq/rZKFhA2K40QHk9gNtY5lMAht2xmaHCTTuqAHdGOHQRjLf6PhwX5GJXNPQlgj+0vna2GxcOBm3ZQ8NYDsqmo0cNpFhM5keYSvuC8XcaFzHp0F7GNCC1cyCSqVYxQm8Bp8XPLoR9GOaHgiyizP8KpXf0RJl1scVWd0mYnyTblcDdc00Ypmkk2lNQE2C7uCCpEimV7viGVQ28gf+pWsfGRItfrynRfcLkqSHfP20Vjd52j/Es4BdTBR+fwgDbXjo9Y45/bKY+9kOEnV9xPdLoU7xFL4fVS1sqvpj4BtP1kC3d4KODs7szqKXmms1dZxkeXrjtbpozBTW8KaVAA0HDAhlqKLl9JTaJxRsVjD4tQpvctLeLamuAhUgdJi8aeVWwFrnG9IZKv3/t691Yba0hIF/ACFYlQjt+p8wiPYTxrGKJqjQF+wfzwItLxvMhPZYTuRvTbQgLfJNrlZXstmkuJ7ilu/YXvbKVBcboOpVxFHVO2sHIAE4fHBQXOiGWOBflwOxkmdABDwQd3Q+qAgMDXtLnyDo5hx2Flx28gFL90uZ22Qt/Za3kloJ9an1p42TUqC/mVPSkHEee0R5gDqBO6XJRSSxcUeXo4HTd0XnwEeIKtPm0XDRneyengA+ldBcoYxWUIvYHMYhlvhY1bo9Uce8CgrfPsbJ8A0S5RH66sO/yyl0sSDs9l4x98f+mFPb2a25/31bdWZjCuQ/AZBR1EEdaJrsWq6vOJv6my9LI/wU/5jFQ4qYsJYenqaPuFR/WuDoIQ/oMuYTcPptw+3AgIutyseBXG/P9YgiHso2e+jlE2AzzmlJ3ZWGPtPBe3cENoLCM6iUEAK9ltUm38bvLlZCwvgA2zGX0od3MuI57p00vxVGJdGOTDRHFsn7H9vBSujPq6OYF7ppWsXKrjWy4lAEhKYJLg3AuusnC/L62Kv25rNK/a3rOVTS5G1WHeYDKvm+zcRncbXCOofZ/MeKz873Yd0nE2tN4dmRNuw3s6zJrzdZka8I0JtBnAs9y899nspe4PEc+dFgOpivoqhqYt0Nl2R1aymWrHAZxiby5+0uVtBE+fSX2MSalW1w1r77QNBi0Y6AKMN1hXCWYhUo6YTYoq4MRZ1nChD7diYaPQWZrC39PEnQnkythUzQJqqWoLVxEhr0y9dT8XnR9qR1LrTVyH9xJyWupj0qMWBSB6b10UKWZDm4nDXIFP8Mc/CuVNiZWy9r7LwZAhPMx24K6IUD9uxaDNS2Et7ELkSdWugKSOmxr57WrgLmO8YcAmbC1j798vU4Q27m+Lb+ZE57RaZRd8cKXrKWNtAhyCDtHT+eMvvHQeSrSy7eECKB5IWtf5MTCOwiDebW4lcEgjK63+946S2VwGjFphYExvlDQFY25NA88VtMVYI/mmjqKrP6XwFnNtgcZVxwLJjcawdd74Cnapsp61wZPl/6+asCc/avP/ERz44OOPkRkJtuz3A4i9tJTGEPUrKFdep7uayYbUkaprTocmGwthXlHKnM7uJsnnI+aDhWS1UEcHAaP+91chPuhMqAvzwnKTI2D0HNPS714znwAfo4TnLpeJC/XM1eUmv1NRntrgFxoclgJTrOhIE2T870jombhC/Dna1E79P0yWSbfP8OSWSBxNcn5wQ673lg6pIlNVZXt2EesoZrovmGwIYY4HSwA+M4y9/A5rytiiyMJl5iddxDUCAPTqz/h/WxK72v0RExT/0jGLpp57VdsZjlpOcY/lyAn+CsH2jHi3M9lKiH62k2eTbbNNYz3/nRJF9QkFCB+FshFLDOsdFw9xEgedEcCb4nu4HfQFLvCHqkQzI4aea/EdjjfHYD3mBZHCuhiIiYbEXkcdRoFq8NlUCFEiIiMfuQoBjXa3P5QzsNMZDrwf0HGN2F8aM4Cv5tjpp83D3Dee9w6sgolVpUOBfzTNhAoorNzik+mDgGPp8CKgSEL6dxasggfRLqqepxrqiNqtWCQS1PmdMa3/qdTyTQRZNiggYrPSnkgvXJkXznTiVKi2gaWu+fAi6db7EqirbrYTqAMit3M2W1yw0QFx4a1546K//gIlfqDNpZX4Ve9+kll0TWwCFa8cPK94408x1KzsF9YF46mlpZT+v6lLnl0e41Bl3s9zjNzJHrGpjdZn6ezGgfeoC7iPREFbVLo1vGwJjxAKu/qHrfRU314XwRdKeMWQQ5tNAGrVXo5AOUv1M1XEQDsb3GzsU9I/48F/2kLFTG+BuIR1X8WPH+mPTWxMPpgtuOQhIN5lEb5oG7iSBDlI6OeA9erVNV0oac/iPXE4Zax01Dybazr0LODYMMPa3QlBhFQJPUcznJsCAfoIKRuyqylleUdUaIOzXGQwkwFQ2L5Oy5d+dKpsXHkab59vXvnCjsFq3alh1O6Glp8zpLVALWELL/FsxydfOM7LdAvhrTlvPmUocN4zRusV3xpixlLtp7TbvK67Zw45CIGr2fbh9dXrBmpQSk4yEKMQKsw/3piAJJzbPatFvIKUmT1JWp9y0Bo/SS4FiAo1b0UacsxV5Tuj6OEvJdarYtiwUUwWboQehxIib2S4o8Zg5k7rEPdg2xcQ5OpL3QLENKPbeTNUDwpnHySWk+BUz36v/gKLc1FXtAX3OPtGdyyR5nmgRAjAlIw5NHNjfhVZ3TPIghBkxuM7hejs6SZIGIbzix34vJyJooViPVgGZ0EHpHOau/e4bMTmzD4dk28IWgTW7I44inFmbAx3ztlAnwHyOzQnWDSCTMa9t5AGaK02XBgsmKqeV9r8X0T5deQgX700YvpbcGe+y8UUMXdLkdFjumga6VtuysH0Gla2NivXFmV1A8V/WPd910yTI1OfzX3DL8sOD4lG1E90/6gEpz84EL5wYXTuADohwOau09eXqoYZaYmz7ng964/5EBW6XbtnqijUf+ya1M23tHGKajz4Cv1uzu01GsHJGLyLFuHkBkGrRCzhbXyzDQP2ta6XrD2sq1xiTGxu8wruZiQgbaVh5WT8T4Sq8by+1RhFyLKQjOVKrk7mLIO9rOq2Qjdvlt9q9myIJ9rvGlF+qqRPhdFdUklYKIIFTMnEvYMLxgnZohCwC4zUcsgmFGR/C9h2dNlRMJ0HMhPqlqwETpPbNxYWamG5uDuEM310QF+EZnKzpgOi8R+tpjiZHm8u/qqtbz+oabzwHu09zordwWcLT4iSeVXMaOub581ZJVCKpFMmgxaC1yFQsMr798Lhb6hmv4R8TBMS8kM4xf+FULkZCQ6wbeFvt4fO+J+1M+FTAB79Low634l3QSrAwdz/ceiZdgzYFPPFIGr0RjXSTG6mTU7Id67GCC6lW8oqOKZplYAqDMsljDqt8m9M4aJxsLdPP+yBGvw+zimz00azBmolXHBKYBKRPXFWzDLU3z+HJrhqs9CXn+imHtr+0TXVJJJFCptF9yWnp2tclQRh1lw2CrjS5k2lnfIDAYCdE/3nd/VmcoSKiqBFVtGbZW5kU0CYcbfo+Iibpjmn+kB1Vme0Xcru5VYh4lVA25YrC6k+JK4pzayEf9B1fgt/QEPTMEkdB//XB+3g2ZIjQTDyrha7YNcNPn3QaWzyT0AGp/Qx1rlhBVndOwWrWArQNf1TWQd4WdEKiHwZh5rd6vAK2aL+v5k0SPuBSpRAaUhw8KFnpVOtQc+lOocIwxdF1V9WcSKnmkdSf+jiUbHhPU7lua+epUDR50GCaCROD/hY1GLBTJi8f66+k4KrbD1xh5KuCxsqo0F9PZN132kABlnWSOgh9ZUFY6NY5JAT9YKKOvSFhLO/oz4yErnEfRKd5LkERRF3GUm/j1lWTWY4s7FmSIrTGerkISVc2EQRWxKiDFO9HfD0GNo12QUBtgzP8BoAEXYotMMF7J//ccyoUqq0H1WvXffIYhfBV97oLN2VxAD70r2bqGvmsrUyJPQS89WUzNYHpglpKmt1BbFnTA+Hvpgmj12XMZi/DtK49BAmaOvCHs+xDjqfWmTz0TUABki2BY7NXzd0APDHoGIM53MjDc10bAaxwEhiRQnSj8eqQ1oZNG3sn+CMOSHVfv8/2eCUXUqBn/MnVT9VOsuEZZfXhmDh97glU0r5FgWhZzmlL5VlPYxUf/NoKqsSjSXrLrjoEQiBSmVqQ4IYKDex4suWcN5aonqTkWK4U2ITDQvefcIl+bzilkmBm7F/a67T+Gv3Schm0FlUA2ljPjI6KURMbOoX0WG/hmsqkm5gmfDN6r5HkfcfEW7v2ksc0xDe52eU8aEUSRtcAc3xQJaR61kzOZjeVV4PD4m/GVNXlu6JZ7Tns2XwaIAe7h5AYa5UQdFyC4fwBLDB6Dt5jegcYfG3rPbav1v2a24eRde6jHSpyWOFohOr7vnbVLe635QUh7qLpnqmpQPbC4D7UHf1OPdHWmy2uPbqwlyD21kBRQVaTUICSFXJp8+oB62zKnyYyhJiDWxsJrCvOv3ZNLmV7CiTFCQxfrBNUabtTt5NQYdurKgif3EJTfrqFpWcV3Hbm2u4wMseTfY27Okt1dKLPZw0Y9odWNxNJPtuR5A7zz5P44miIVIkPw7vkSmAG6SCk2h0mUsKYkLaixBcxY5qmUmEdKEKoom+FjKn9w43smKjmoDuNnzBWIf9VABqzg81MbNYU7CJhpwnNArZWx4HnnjbjJ4BXEa0svAXssaxFVhAkNP2J+1WeFwjhRFHZHLpQInct4wt55afUDGroNKLC8/2vN4DUE/0BU95M0wASC+e0IMl64HGbwCY95pvmV06SZopvetxByqerZMHtjcF1Ps0T2RG1mIM33qvTiEb10scjvYFq7RlROdVi9L2ukOTb/jrRqSIJt8JRl9dkghwayGq/TNa8nzpBJdicqEeDsKkLw7EYjazP0uL4wOmy58cy2OzdTQz9SfXgEd4HHYmEMeqg3CCndwLBRw+PpYJUe1SbooN1PynIRqCYr2o/zNsuRe/wut9iSo52Cvr53FWojwcWIOOuGmwFFykdzatUe9YUOSd9ayIIBSatOYTvJ6QcTeeBxMT8gh9aDENbuRXhuClJQ16PgN6P1tkaXouDiynqQVFzHs4ZWhIALG6dy2fE6S9WGvfonqXsA/ENnd/rTNT8R88c0O71YhFHJDWpg4iRmKRBNXDeBEZFd8vBU0JFhW+1rNBORpNsQveoe8jJLKTecZNLu+XeNAQWP0HtveqB5k0zpvacFc3QgWa74JWQRxTSadF9tN6bnT+uKxo6GJCdEprVKMA1TeFmiw2EgmPpNmHk2yo1ZFPfqRzd6dQ7yRzqH1IU3rTJk2IdSmLIKak46pB3UacoxEBGU8vGkhtmZx2AddY3Oj1nFosJQY/iV89Qgb3K/Cykx6SJxXif5N8HqCQAuVu8kBOE0OI1IaXbtSCtaK0Shydn0L/awHzFkjKrmHx75nRbQqPx5QODt0SrHH4+UBaNC27BGYKnk67VI8JNKdoqvc2hBu+9rbPrRv8NpKJ8Z5DouErdPzhMjQKP3UJEcBrwlr6trqND2Ttss/ucLNmwU3QxNh8HEVMrULUGOAwiQyicFiSuxX1jpakk/GqRTYMBymPiJZVy7v2GsL6miPl9H+gp53WPSV4w4WIn5wySHd4n3dlCU5xN2JUjVieW+7zKjbLx7yTgmncphj3YeYdNP5sq3D3aZFSxeCkdpkb3iDsLQotcVnUP9npKUYgI2dpnbkIADRsNLRPcb9mDOlwM3VuZ0kBgGE/4AIlBti39Vhv3SbiVh/Pa9bLRNJ2XCV8+ZpTyVkgmeTPlGK0e+/l16+V0bvMug7dzB0XVi4/r7bAdqi3cvS9o/lkyV7Tf6iOhlkFjoGDAHDSE7b+BiTZxLwEhNIbiIyuH3cjeIC6pjca1bMgTyVJZVBbLq++xfTiZ1p73nIYe6w5UTO7/i0dsQgq8g+bHETm0uWi4JFzMNQgMULfLw61a62tcVszRVNc71ifIGIk3xZ7+Xdkr1uB7Q0NU62aFh0bdjOWgv+waiXoi/cAj9G1XJHv1C//DnsL6brl7dWO2gdTQ2s6uDuyGNhDPu6jbnYcSdX9IvOSos4l8qarrQ980MqzwtkIC8u4lwp7sFf8SphkVKasGq7CIBSrxHOu2XMSCCd1D9XDd5s94SFdwjRZt1f3brCmFmkmkt7xCTw6HzPw+vgKTUF3DdP+gOfm2bFQWJpD1lQdJ0YNee4cqms8QiVnOe4aEFD2YD52qcmezA7QuDtHLSdsr1mrXGeFtx7NaIA67sHDJSO28wmv1aRx4ca+cJff3QSqv/6tu5XbTFyKzrC0p8esVGtPW5p8Pr+Pf0C4d2RV9RIKeqqwZpAmeLZMfzH78A6nOoJhu14wQD/UVxwZnaIhSG2/COeGSnGIBG6o7Qqeh36H+EOJkHmfiVfwdp4pU8fvTeixjkeUcBCQ5E3TXMVObzPfHZ0YFDPIFg69n6ekVVb4YvGgpbcrGMMFmE+IqCOWG3xjMRiOaak5kE/aviNM9SGvpRkEcnnUviZxVgR+P9NQmzumAMQiOvVePOLc3aapxgk/k4xKuVOqBa05guiChxKqy9K0t8gaVgJKYaDDME3WouNJZnK6VzRR7aRFdUtDQwRmQh2b4lkqOQ/NCuHbex1zyYBO91CbWwlOYBIwyWiJc/Am7Tc3ieRvgczBVb53Y3HB+qIMpKGuadB5sGgq+MrgEfcHO3AfKThAacuGjvUThUilbvT9BqQoTQQ0EoG9rgTi74ZRgkXtN9tIZnejukb33V0FeFT6xOWXXdCp9T25JxCbpw44p996C/4cBZ+q1uNEInSIJePIFcRkznF0zoMP79vUlWs+MYbLEs4+DLj/DrqKZ3c+bsqVvfM3ANwNaXNzNyk6S2vYIHIbd5oDAgIKgEcZeQZW+U6558RIBX4erZvL2UpH1VDcmb23ZMdhbz9yYrva9X5vObwN9EyRzYw9iV5iXrgmhAv9vLDYd2xbWZkI5NNBwXoCARcvGl25X59rg4DV0SraC14lkLpfV1K6XzBZTr6ruGhUTzYZHn2UxFNGxflpetyZ5mJIt8jING8GmIH8pOXz7l5ZmOWT2B9vc9f5lZ3ss42JVr6fmKB3GbL09tuZCqQrDdK3f+AsB2/TNgJvieWt4Ddr/oZVAkiPv6Xc/xQ8UtBlHrU272Moy7wd3pjx+JHIKoXVXS3Z13+ZzB1BQaC6zabiq7bz2O2T7KZsm/evMgeoJOY6cPno/u7AN2BaUD3NTdRYrA8bUrLw2tR3ti8Sy9qy1YNVUxR84PuTvepqouAIM2048o53MLr98OmOt2xfUwx/iVJHkYSa40sh43/WtapAxdhwKHMaeOlaaWhehzbZZXtSGk1Fx5r+RtgwPFGn6yQSsQ3+vCoUixt/HAeKVlp2NgwlxzU9bZkXoGmmfRefbPQmXxK0W9UMS8XU2b28D39GgNtXT22BktYdRvN5LsvQL0IGRZLeuAit+TiQ/kxZkaXWlTvJI8AeI3X0Ii6MFPSsuf3M/rqJMfAQc6/2tANWdp9SuVjEI/32L6ay1aNdpVIwVZsybrgUywQF4MVCUNX2H1SLjMvnN2vcz2eyYHhzGNjSh9OvYCAlx8NnoziYN0mghM5LjPI+zke+FswgPdQE6DOc+mZE2Hvsy7Fn3m1/uJXRobn59+ayU6gb3Mv7A8asTH+ID+vFEZ3uFWFVMguBaGBZS+mrbzp3HZ638Qpm7v9xgGddQnAznKPaiHJB+yCaNfYX3OoP1oT3+4DfvLGhoRVlrXj1Z1eZ7Q4eDEC/nQIp4tJd8qVV+H7h3Zq0rhn3dtyA7x99xrXhtjlL53/gWX9PulfIOYAAYF5TAltchrKxOg4NW4N8yaXX8OEZZHa6Qj1WLfF3Vx86Xc/BABRjjLjgVF3ZtSzc4A9FrziA7BizxOdlJkKVMnTZdegwYszVgGIpEYZTbr13QngyuK6AHBmALjuAM3uCbPDZxP0DAEMIOgA0kwCI2fyW3IljrNup0B5XgAq7gBu7gwT2pe5mK9DGn+5tUA0EGbATswE33UJacAKR028EahnkpYDU2uFGwsIEVwbhEw/6heUOgRaqO/OAx1GPXIB8wVJdfxbPUdZYWWR4wHDwFL100jmNGxO9TxPyvWSwElHSpcJ3Dzk1pAXaK1SBbVw8AwPCgZGYZANfMNmNnRb8ArnIDRMUqRP/hz0/wERiQP/muWvLYFpyauSzkRM6GvOIWkxErEisRbxRvFm9VA9UO1PZcAGAAdoAHwBCoAZoBKjAIvAc+ApugGugC4iAHHgR/QUaQLQRCHFwGP0EF2NLd3j3aPdMDhfAhUogaooMYIrYePh6dHg+Rd8gGegzlRcM8Uz17Pc+j19BH6G/0PwZhOIwdE8HyvAneUz7RPvM+z4lXJC8pR6qRNb6vyV0KpJCUOqVF3ad5aTwtS8vT6rSvf3GgX2BtYEfgYOBK4Gv2E/uV/c5hOVaOlzPhvIOIQX/S8ulP6V8ZeEYzo5PRy+SHNITQQoZCNrNs2XBCLaGV0EMYJUwRvudk82x5x7Cr+X8F9oJCwTHcM/xRYb/YHDEQwYgYiXjOs/BCvA7fQ7zG3+Sf8T/49ZJ+yTrSLtI9Mi0yM7IicolkQfovAqKSWBDVGLUYLS7pSUZSd/R0zHVFQBFXJBVCLDV2IHYtDqNGxEXGLcQ90LS0h9oXXV6vTFQy6ElsJreZnHRoOSXnJa+Sxe0o8myKbcoZ1yW1Ig3pbfqivpyfnF6dkZtRmnEv+BWsB9uhaGgUZlG+RvGZq1msCZBgE5VEPTFOYnK8clpz+nO+jhJzT+XujeHHJMas8sh5LXmTec/G1seNJ5ILBgvh3g2w/pwaVTxbaqx1lU7madF21lFV9KqxqtWqk1Vn/L1vA6rGVHNBGd4gg1l9usY+SBmWfbXr9ba+vBtvu+ENCn23HxDgPl3ozxRm8suMN12fm3N7ES2qm/5RvkJaDa2FRvinaC+wOt2NTqRT6LP0p/gFfo83SUhreBt7m16bU1tS23Pu2/HAOBwFEhoOG0GiglQAIOa4uX3/F/y8GFctTA3THXT3nT8+8tKV70diufTGcN//CUffvfBLYUR331VDsHn4/zk1R281xtSI//sP+/1+uZ/tp2/ub/pf/3r969W7V29fvbxTcce7TZgZzGpmFZPMDGay9lCP6ra71dmV2dHZ5FmvWZdZu1moXZ6JmwmbCZhxmR6fLp6OnY6ctp3Wmxqf6ppqnCqbKpzKnSJPRUy+qD5WT6vL1fLkyGTIpPOkxMTRROWv8lF5vzw9cWJiZWJiwmU8YVx0jDQmOLqR/c9OjI6PDo46jGylL9NH6f10dGR4BJ1cTi4k7sOLw9PD1cOhjFqGP8OJYclQZWAiRARGsPBd+DZ8Fs4Ndg82DCKCGwH7cbS/4V/yL/jn/fyBxIGYAf8BjPvn+vop/Qn9Uf3B/f79wn3vzJ45Yyx7BXsO9Uet0nOyx7CHt7uoO6U7uTup27gbJw/lR5nf5dnl3mXdpdWl3PlVvBIvxAPB7Jzu+C/IHZ+5XodyB8hm2vvac9o52vboNm1rq2iNbxVt5W/lo7/AI/ROegldG0B7geqoI1R7aiI1iCrUcqpFsJnZbNCMUmeej8vAGu+S1qja37q/Xve11CPrbpVbhkVo+MWXuI1XeIzqqpbqGJBgBin/4lm2ZWOVvkrSIDVQPVVWsJz/Pro3b3kZrnSulCL+4iHqcqzkw7l+ekvKSxhhUowDT0FO4VxBbUF2/t0xm6ytSCfWiEWiS1ER5X/4Jrwb3g5vhuOUVkolpYJSQCFRTEOp4EPwJHDN0PT1vT1vJPVE6mLKfWckpSclk3zPvmMzyHSyP9mVrGtrWOctmPnOfGu+MSYSixONlUMVrslp4uqW+kwtj4uO84mzisMqH5R3ykvluiwjS8rMmJqYzBifqPGoJNL/vHHFZfA8eA48C54GJ7AHH9kZ5b5/4rB5/sdy0nbcvnicaf1rAlvTPwRHzFD15+ahxXWHDzDr5D4iqyYLjByoV2A/A9ibTzDcBE7Yq8oBrs7QNYhd2rTbVdPwcQAsa8KZdmdFVi10MUtMBIk7YX/CmZpjJgP5xcwaQDQuGldnwX8mKFSaGRQz+DQzEoZOVJqKiKJmXdXvNKCpZmbtiLvI/JF9CEVK6Bf6wwoTrqLVjA0uBy+mEclNY/boVxVzvRhys29d/AKi5YrXE+wgxQDIyXpob6HMTfk7DaC830nlKGjWhytrxLPwRu365TnQL1BjvWXL/HQcVXxxdB1jdDJZYg6ZSOLZRU6E3eaSBjUanSu5F3vJU5FMGqEb7s698iVXA9WHmtYpPxyqFyGrdbvZ8JXLAW6UcjdnKFKS1buo05AsqEF1oEjO7mySFDv5grYuRInIl0PRjrL2qcJUYaqzVKzUk944wCEdKn/A1QzJTZ823Bi7ngI2Ef5BaJXHrnMcScQzMvp4keUbAEBvK+so9juRg59E/IMV0aFEoield5XGIVJxNgeCEusoDSK9I9dZhhQKv4wMMTKoIhow5a6LIqSJ/VCVoOKjVFDJAR+VqNemX1j0lcQn3R7qFVfkVx4KkQAA") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "VT323";
+  src: url("data:font/woff2;base64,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") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-display: "Fusion Pixel", "VT323", ui-monospace, Menlo, monospace;
+  --font-display-latin: "VT323", "Fusion Pixel", ui-monospace, Menlo, monospace;
+  --font-body: "Iowan Old Style", "Noto Serif TC", "Songti TC", "PingFang TC", Georgia, serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+  --bg: #fafaf5;
+  --bg-surface: #f3f1e8;
+  --bg-surface-hover: #ece9dc;
+  --ink: #1a1a1a;
+  --ink-soft: #4a4a4a;
+  --ink-mute: #6b6b69;
+  --rule: #1a1a1a;
+  --rule-soft: rgba(26, 26, 26, 0.16);
+  --rule-strong: #8a8a86;
+  --paper-rule: rgba(26, 26, 26, 0.08);
+
+  --blueprint: #3553ff;
+  --blueprint-ink: #2840d6;
+  --blueprint-tint: rgba(53, 83, 255, 0.08);
+  --code-bg: #efece0;
+  --header-bg: rgba(250, 250, 245, 0.94);
+
+  --t1: #1f5f8b;
+  --t3: #85590c;
+  --t5: #336b40;
+  --t7: #5b4fa3;
+  --t9: #a4452c;
+}
+
+[data-theme="dark"] {
+  --bg: #0a0d1a;
+  --bg-surface: #131830;
+  --bg-surface-hover: #1b2244;
+  --ink: #e8e6dc;
+  --ink-soft: #a8a6a0;
+  --ink-mute: #8f8d8a;
+  --rule: #e8e6dc;
+  --rule-soft: rgba(232, 230, 220, 0.18);
+  --rule-strong: #6e6e6a;
+  --paper-rule: rgba(232, 230, 220, 0.08);
+
+  --blueprint: #6b8eff;
+  --blueprint-ink: #8aa5ff;
+  --blueprint-tint: rgba(107, 142, 255, 0.12);
+  --code-bg: #131830;
+  --header-bg: rgba(10, 13, 26, 0.94);
+
+  --t1: #8fb3e8;
+  --t3: #e2b663;
+  --t5: #8fcf98;
+  --t7: #b3a8ee;
+  --t9: #f0a58a;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+
+body {
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.62;
+  color: var(--ink);
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--paper-rule) 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+a { color: inherit; text-decoration-color: var(--blueprint); text-underline-offset: 3px; }
+a:hover { color: var(--blueprint); }
+
+/* Header */
+.site-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  background: var(--header-bg);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--rule-soft);
+}
+.header-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.logo-icon {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  flex: none;
+  background:
+    linear-gradient(var(--blueprint), var(--blueprint)) 0 0 / 8px 8px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 10px 0 / 8px 8px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 0 10px / 8px 8px no-repeat,
+    linear-gradient(var(--blueprint), var(--blueprint)) 10px 10px / 8px 8px no-repeat;
+}
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+.header-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+  color: var(--ink-soft);
+  padding: 0 2px;
+  border-bottom: 2px solid transparent;
+}
+.header-nav a:hover,
+.header-nav a[aria-current="page"] {
+  color: var(--ink);
+  border-bottom-color: var(--blueprint);
+}
+.theme-toggle {
+  font-family: var(--font-display-latin);
+  font-size: 1.25rem;
+  line-height: 1;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.theme-toggle:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+
+/* Page */
+.iv-page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 96px 24px 72px;
+}
+
+.iv-kicker, .iv-count, .iv-tag, .iv-stats dt, .iv-card-count, .iv-search-label {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.iv-kicker { color: var(--blueprint); margin: 0 0 6px; }
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+h1 { font-size: clamp(2.5rem, 4.8vw, 3.85rem); line-height: 1.06; }
+h2 { font-size: clamp(1.6rem, 2.8vw, 2.2rem); }
+h3 { font-size: 1.38rem; }
+
+/* Hero */
+.iv-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 44px;
+  align-items: end;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.iv-hero h1 { margin: 0.08em 0 0.22em; }
+.iv-lede {
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  max-width: 44em;
+  margin: 0;
+}
+.iv-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  background: var(--bg);
+}
+.iv-stats div { padding: 12px 16px; min-width: 0; }
+.iv-stats div:nth-child(odd) { border-right: 1px solid var(--rule-soft); }
+.iv-stats div:nth-child(-n+2) { border-bottom: 1px solid var(--rule-soft); }
+.iv-stats dt { color: var(--ink-mute); font-size: 0.74rem; }
+.iv-stats dd {
+  margin: 2px 0 0;
+  font-family: var(--font-display-latin);
+  font-size: 2.65rem;
+  line-height: 1;
+  color: var(--ink);
+}
+
+/* Sticky search + filter */
+.iv-controls {
+  position: sticky;
+  top: 64px;
+  z-index: 10;
+  display: grid;
+  gap: 10px;
+  padding: 14px 0 12px;
+  border-bottom: 1px solid var(--rule-soft);
+  background: var(--bg);
+  margin-bottom: 6px;
+}
+.iv-search-label { display: block; margin-bottom: 6px; color: var(--ink-mute); }
+.iv-search input {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  padding: 10px 13px;
+  border: 1px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.iv-search input::placeholder { color: var(--ink-soft); opacity: 1; }
+.iv-search input:focus {
+  outline: none;
+  border-color: var(--blueprint);
+  box-shadow: 3px 3px 0 var(--blueprint);
+}
+.iv-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.iv-search-row .iv-count { margin-left: auto; color: var(--ink-mute); }
+
+.iv-filter {
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.iv-filter legend {
+  color: var(--ink-mute);
+  margin-right: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.iv-chip { position: relative; display: inline-flex; }
+.iv-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.iv-chip span {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  padding: 5px 10px;
+  border: 1px solid var(--rule-strong);
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+.iv-chip span:hover { border-color: var(--ink); }
+.iv-chip input:checked + span {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+  box-shadow: 2px 2px 0 var(--blueprint);
+}
+
+/* Groups & Cards */
+.iv-group { padding-top: 38px; }
+.iv-group.hidden { display: none; }
+.iv-group-head {
+  display: grid;
+  grid-template-columns: minmax(0, 310px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: baseline;
+  margin-bottom: 18px;
+  border-top: 2px solid var(--group, var(--ink));
+  padding-top: 12px;
+}
+.iv-group-head h2 { color: var(--group, var(--ink)); margin: 0; }
+.iv-group-head p { margin: 0; color: var(--ink-soft); font-size: 1rem; }
+
+.iv-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  gap: 22px;
+}
+.iv-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--ink);
+  border-top: 6px solid var(--topic, var(--ink));
+  box-shadow: 3px 3px 0 var(--ink);
+  background: var(--bg);
+  padding: 16px 18px 15px;
+  position: relative;
+  transition: transform 0.18s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.18s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.iv-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--topic, var(--blueprint));
+}
+.iv-card.hidden { display: none; }
+
+.iv-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ink-mute);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+}
+.iv-card-name {
+  font-family: var(--font-display);
+  font-size: 1.52rem;
+  line-height: 1.24;
+  margin: 10px 0 8px;
+}
+.iv-card-name a { text-decoration: none; }
+.iv-card-name a:hover { color: var(--blueprint); }
+.iv-card-sum {
+  margin: 0 0 12px;
+  font-size: 0.94rem;
+  color: var(--ink-soft);
+  line-height: 1.56;
+}
+
+.iv-samples {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--rule-soft);
+  display: grid;
+  gap: 5px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+.iv-samples li::before {
+  content: "›";
+  margin-right: 7px;
+  color: var(--topic, var(--blueprint));
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.iv-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.iv-tag {
+  border: 1px dashed var(--rule-soft);
+  padding: 2px 7px;
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+  background: var(--bg);
+}
+
+.iv-card-actions {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px dashed var(--rule-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  padding: 7px 12px;
+  border: 1px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.btn:hover { background: var(--ink); color: var(--bg); }
+.btn-solid {
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: 2px 2px 0 var(--blueprint);
+}
+.btn-solid:hover { background: var(--blueprint); color: #ffffff; border-color: var(--blueprint); }
+
+/* Architecture notes */
+.arch-sec {
+  margin-top: 48px;
+  padding-top: 16px;
+  border-top: 2px solid var(--ink);
+}
+.arch-sec h2 { margin: 0 0 16px; }
+.notes {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+}
+.note {
+  border: 1px solid var(--ink);
+  background: var(--bg-surface);
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 15px 16px;
+}
+.note h3 {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--blueprint);
+  margin: 0 0 6px;
+}
+.note p { margin: 0; font-size: 0.92rem; color: var(--ink-soft); }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  background: var(--code-bg);
+  padding: 0.06em 0.32em;
+}
+
+.iv-empty { color: var(--ink-mute); font-style: italic; padding: 14px 0; }
+
+.iv-site-foot {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+  border-top: 1px solid var(--rule-soft);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-mute);
+  line-height: 1.7;
+}
+
+@media (max-width: 900px) {
+  .iv-hero { grid-template-columns: 1fr; gap: 22px; }
+  .iv-group-head { grid-template-columns: 1fr; gap: 6px; }
+}
+@media (max-width: 640px) {
+  .iv-page { padding: 80px 16px 56px; }
+  .header-nav a[href^="#"] { display: none; }
+  .logo { font-size: 1.12rem; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> POST-TRAINING / 實驗室</a>
+    <nav class="header-nav" aria-label="站點導覽">
+      <a href="index.html" aria-current="page">目錄</a>
+      <a href="#track-1">SFT</a>
+      <a href="#track-2">Alignment</a>
+      <a href="#track-3">RLVR</a>
+      <a href="#track-4">Systems</a>
+      <a href="#track-5">Scale</a>
+      <a href="#architecture">設計原則</a>
+      <button class="theme-toggle" id="bpThemeToggle" aria-label="切換深淺主題" type="button"><span id="bpThemeIcon">N</span></button>
+    </nav>
+  </div>
+</header>
+
+<main class="iv-page" id="main">
+  <section class="iv-hero">
+    <div>
+      <p class="iv-kicker">Post-Training Engineer Interactive Curriculum · 2026</p>
+      <h1>LLM Post-Training 互動視覺化實驗室</h1>
+      <p class="iv-lede">
+        12 本 100% 獨立可執行的 Google Colab T4 實戰 Notebook 與對應互動視覺化儀表板。從 SFT Loss Masking 陷阱、4D Block-Diagonal Packing、DPO/SimPO 隱式獎勵幾何，一路深入 GRPO 群組優勢、DAPO Clip-Higher、vLLM Logprob Mismatch 與 LLM-as-a-Judge 偏差審計。
+      </p>
+    </div>
+    <dl class="iv-stats">
+      <div><dt>互動儀表板</dt><dd>12</dd></div>
+      <div><dt>單元斷言（NB 01–08）</dt><dd>217</dd></div>
+      <div><dt>免費 T4 顯存</dt><dd>15GB</dd></div>
+      <div><dt>外部 CDN</dt><dd>0</dd></div>
+    </dl>
+  </section>
+
+  <div class="iv-controls">
+    <div class="iv-search">
+      <label class="iv-search-label" for="filterInput">搜尋單元 / 演算法 / 失效模式</label>
+      <input id="filterInput" type="search" placeholder="輸入關鍵字，如 GRPO、Masking、VRAM、vLLM、Judge（按 / 快速聚焦）" aria-label="搜尋課程單元" />
+    </div>
+    <div class="iv-search-row">
+      <fieldset class="iv-filter">
+        <legend>軌道篩選</legend>
+        <label class="iv-chip"><input type="radio" name="track" value="all" checked /><span>全部 12 堂課</span></label>
+        <label class="iv-chip"><input type="radio" name="track" value="track-1" /><span>Track 1 · SFT</span></label>
+        <label class="iv-chip"><input type="radio" name="track" value="track-2" /><span>Track 2 · Alignment</span></label>
+        <label class="iv-chip"><input type="radio" name="track" value="track-3" /><span>Track 3 · RLVR</span></label>
+        <label class="iv-chip"><input type="radio" name="track" value="track-4" /><span>Track 4 · Systems</span></label>
+        <label class="iv-chip"><input type="radio" name="track" value="track-5" /><span>Track 5 · Scale & Agentic RL</span></label>
+      </fieldset>
+      <span class="iv-count" id="filterCount" role="status" aria-live="polite">12 / 12 堂課</span>
+    </div>
+    <p id="filterEmpty" class="iv-empty" hidden>沒有符合條件的實驗單元，換個關鍵字試試。</p>
+  </div>
+
+  <section class="iv-group" id="track-1" data-group-block data-track="track-1" style="--group:var(--t1)">
+    <header class="iv-group-head">
+      <div>
+        <p class="iv-kicker" style="color:var(--group)">TRACK 01</p>
+        <h2>SFT Foundations</h2>
+      </div>
+      <p>數據管線、Loss Masking 陷阱、VRAM 精算與 Block-Diagonal Packing</p>
+    </header>
+    <ul class="iv-grid">
+      <li class="iv-card" style="--topic:var(--t1)" data-filter-item data-track="track-1" data-search="01 SFT Foundations Tokenization & Loss Masking 互動解剖 逐 Token 檢視多輪對話 Chat Template、Next-Token Shift 對齊，並親手觸發 pad_id == eos_id 導致無限生成的經典線上事故。 Assistant-Only Masking EOS Suppression BPE Boundary Shift CE 彩色 Token 條帶＋滑鼠懸停梯度流向檢視器 Bug A (pad==eos) 故障模擬與 x_t → y_{t+1} SVG 弧線">
+        <div class="iv-card-top">
+          <span class="iv-card-count">NB 01 · 23 ASSERTS</span>
+          <span>T4 ~3 min · 0.5B</span>
+        </div>
+        <h3 class="iv-card-name"><a href="nb01_dashboard.html">Tokenization & Loss Masking 互動解剖</a></h3>
+        <p class="iv-card-sum">逐 Token 檢視多輪對話 Chat Template、Next-Token Shift 對齊，並親手觸發 pad_id == eos_id 導致無限生成的經典線上事故。</p>
+        <ul class="iv-samples"><li>彩色 Token 條帶＋滑鼠懸停梯度流向檢視器</li><li>Bug A (pad==eos) 故障模擬與 x_t → y_{t+1} SVG 弧線</li></ul>
+        <div class="iv-card-tags"><span class="iv-tag">Assistant-Only Masking</span><span class="iv-tag">EOS Suppression</span><span class="iv-tag">BPE Boundary</span><span class="iv-tag">Shift CE</span></div>
+        <div class="iv-card-actions">
+          <a class="btn btn-solid" href="nb01_dashboard.html">開啟互動儀表板 →</a>
+          <a class="btn" href="https://colab.research.google.com/github/cwleung-repo/post-training-colab-lab/blob/main/notebooks/01_sft_data_pipeline_and_masking_traps.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+        </div>
+      </li>
+      <li class="iv-card" style="--topic:var(--t1)" data-filter-item data-track="track-1" data-search="02 SFT Foundations VRAM X 光與 Block-Diagonal Packing 矩陣 精算模型權重、梯度、優化器狀態與 LM-Head Logits 尖峰顯存，並對照 Naive Packing 跨文件注意力洩漏與 4D Block-Diagonal 修復。 VRAM Accounting LM-Head Spike 4D Block-Diagonal Reset Pos IDs 五維顯存分解堆疊條＋T4 / L4 / A100 門檻線與實測對帳 三文件 N×N 注意力熱力圖＋跨文件洩漏即時警報">
+        <div class="iv-card-top">
+          <span class="iv-card-count">NB 02 · 30 ASSERTS</span>
+          <span>T4 ~6 min · 0.5B</span>
+        </div>
+        <h3 class="iv-card-name"><a href="nb02_dashboard.html">VRAM X 光與 Block-Diagonal Packing 矩陣</a></h3>
+        <p class="iv-card-sum">精算模型權重、梯度、優化器狀態與 LM-Head Logits 尖峰顯存，並對照 Naive Packing 跨文件注意力洩漏與 4D Block-Diagonal 修復。</p>
+        <ul class="iv-samples"><li>五維顯存分解堆疊條＋T4 / L4 / A100 門檻線與實測對帳</li><li>三文件 N×N 注意力熱力圖＋跨文件洩漏即時警報</li></ul>
+        <div class="iv-card-tags"><span class="iv-tag">VRAM Accounting</span><span class="iv-tag">LM-Head Spike</span><span class="iv-tag">4D Block-Diagonal</span><span class="iv-tag">Reset Pos IDs</span></div>
+        <div class="iv-card-actions">
+          <a class="btn btn-solid" href="nb02_dashboard.html">開啟互動儀表板 →</a>
+          <a class="btn" href="https://colab.research.google.com/github/cwleung-repo/post-training-colab-lab/blob/main/notebooks/02_sft_internals_packing_and_vram_accounting.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+        </div>
+      </li>
+    </ul>
+  </section>
+  <section class="iv-group" id="track-2" data-group-block data-track="track-2" style="--group:var(--t3)">
+    <header class="iv-group-head">
+      <div>
+        <p class="iv-kicker" style="color:var(--group)">TRACK 02</p>
+        <h2>Offline Alignment</h2>
+      </div>
+      <p>Bradley-Terry RM、DPO / SimPO 隱式獎勵幾何與離線對齊失效飛行模擬器</p>
+    </header>
+    <ul class="iv-grid">
+      <li class="iv-card" style="--topic:var(--t3)" data-filter-item data-track="track-2" data-search="03 Offline Alignment DPO & SimPO 隱式獎勵地形圖 從 Bradley-Terry Reward Model 推導到單卡 Reference Logprobs 預快取，直觀操控 β、SimPO Margin γ 與序列長度如何改寫梯度權重。 Bradley-Terry RM Implicit Reward Gradient σ(-z) SimPO Norm 可拖曳操作點曲線：-log σ(z) 損失與動態梯度權重 σ(-z) Colab 實測 DPO vs SimPO 獎勵差距、長度與峰值 VRAM 對照">
+        <div class="iv-card-top">
+          <span class="iv-card-count">NB 03 · 27 ASSERTS</span>
+          <span>T4 ~8 min · LoRA + Cache</span>
+        </div>
+        <h3 class="iv-card-name"><a href="nb03_dashboard.html">DPO & SimPO 隱式獎勵地形圖</a></h3>
+        <p class="iv-card-sum">從 Bradley-Terry Reward Model 推導到單卡 Reference Logprobs 預快取，直觀操控 β、SimPO Margin γ 與序列長度如何改寫梯度權重。</p>
+        <ul class="iv-samples"><li>可拖曳操作點曲線：-log σ(z) 損失與動態梯度權重 σ(-z)</li><li>Colab 實測 DPO vs SimPO 獎勵差距、長度與峰值 VRAM 對照</li></ul>
+        <div class="iv-card-tags"><span class="iv-tag">Bradley-Terry RM</span><span class="iv-tag">Implicit Reward</span><span class="iv-tag">Gradient σ(-z)</span><span class="iv-tag">SimPO Norm</span></div>
+        <div class="iv-card-actions">
+          <a class="btn btn-solid" href="nb03_dashboard.html">開啟互動儀表板 →</a>
+          <a class="btn" href="https://colab.research.google.com/github/cwleung-repo/post-training-colab-lab/blob/main/notebooks/03_reward_modeling_dpo_and_simpo_from_scratch.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+        </div>
+      </li>
+      <li class="iv-card" style="--topic:var(--t3)" data-filter-item data-track="track-2" data-search="04 Offline Alignment 離線對齊失效飛行模擬器 拖曳訓練步數時間軸，親眼目睹 Reward Margin 假象背後的 Likelihood Displacement 崩潰、長度灌水與 20% 雜訊標籤災難，即時套用 RPO / cDPO 修復。 Likelihood Displacement RPO NLL Aux Length Hacking cDPO 三大失效情境切換＋Step 0→60 時間軸與 α/ε 修復滑桿 雙圖同步對照（Margin 假象 vs Logps 崩塌）＋生成文本退化盒">
+        <div class="iv-card-top">
+          <span class="iv-card-count">NB 04 · 25 ASSERTS</span>
+          <span>T4 ~8 min · 3 Labs</span>
+        </div>
+        <h3 class="iv-card-name"><a href="nb04_dashboard.html">離線對齊失效飛行模擬器</a></h3>
+        <p class="iv-card-sum">拖曳訓練步數時間軸，親眼目睹 Reward Margin 假象背後的 Likelihood Displacement 崩潰、長度灌水與 20% 雜訊標籤災難，即時套用 RPO / cDPO 修復。</p>
+        <ul class="iv-samples"><li>三大失效情境切換＋Step 0→60 時間軸與 α/ε 修復滑桿</li><li>雙圖同步對照（Margin 假象 vs Logps 崩塌）＋生成文本退化盒</li></ul>
+        <div class="iv-card-tags"><span class="iv-tag">Likelihood Displacement</span><span class="iv-tag">RPO NLL Aux</span><span class="iv-tag">Length Hacking</span><span class="iv-tag">cDPO</span></div>
+        <div class="iv-card-actions">
+          <a class="btn btn-solid" href="nb04_dashboard.html">開啟互動儀表板 →</a>
+          <a class="btn" href="https://colab.research.google.com/github/cwleung-repo/post-training-colab-lab/blob/main/notebooks/04_offline_alignment_failure_debugging_lab.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+        </div>
+      </li>
+    </ul>
+  </section>
+  <section class="iv-group" id="track-3" data-group-block data-track="track-3" style="--group:var(--t5)">
+    <header class="iv-group-head">
+      <div>
+        <p class="iv-kicker" style="color:var(--group)">TRACK 03</p>
+        <h2>Online RLVR & GRPO</h2>
+      </div>
+      <p>可驗證推理獎勵、從零手刻 GRPO、DAPO Clip-Higher 與 Dr. GRPO 穩定化</p>
+    </header>
+    <ul class="iv-grid">
+      <li class="iv-card" style="--topic:var(--t5)" data-filter-item data-track="track-3" data-search="05 Online RLVR & GRPO GRPO 群組優勢與 Schulman k3 互動操場 在真實 Countdown 算術推理卡片上切換格式與正確性得分，即時觀察群組標準化 Advantage 與 Zero-Variance 零梯度警報，並探索 k1 vs Schulman k3 KL。 Group Advantage Schulman k3 KL AST Verifier Zero-Variance G=4 / G=8 可點選推理卡片 Advantage 計算器＋零變異警報 k1 負值危險區 vs Schulman k3 非負曲線＋2×2 實測軌跡">
+        <div class="iv-card-top">
+          <span class="iv-card-count">NB 05 · 37 ASSERTS</span>
+          <span>T4 ~10 min · Countdown</span>
+        </div>
+        <h3 class="iv-card-name"><a href="nb05_dashboard.html">GRPO 群組優勢與 Schulman k3 互動操場</a></h3>
+        <p class="iv-card-sum">在真實 Countdown 算術推理卡片上切換格式與正確性得分，即時觀察群組標準化 Advantage 與 Zero-Variance 零梯度警報，並探索 k1 vs Schulman k3 KL。</p>
+        <ul class="iv-samples"><li>G=4 / G=8 可點選推理卡片 Advantage 計算器＋零變異警報</li><li>k1 負值危險區 vs Schulman k3 非負曲線＋2×2 實測軌跡</li></ul>
+        <div class="iv-card-tags"><span class="iv-tag">Group Advantage</span><span class="iv-tag">Schulman k3 KL</span><span class="iv-tag">AST Verifier</span><span class="iv-tag">Zero-Variance</span></div>
+        <div class="iv-card-actions">
+          <a class="btn btn-solid" href="nb05_dashboard.html">開啟互動儀表板 →</a>
+          <a class="btn" href="https://colab.research.google.com/github/cwleung-repo/post-training-colab-lab/blob/main/notebooks/05_rlvr_and_grpo_from_scratch.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+        </div>
+      </li>
+      <li class="iv-card" style="--topic:var(--t5)" data-filter-item data-track="track-3" data-search="06 Online RLVR & GRPO Online RL 控制室（Clip-Higher & Dr. GRPO） 直擊線上 RL 最致命的四大異常：不對稱 Clip-Higher 搶救低機率探索 Token、Dr. GRPO 消除答錯時長回答稀釋懲罰，以及 Reward Hacking 法醫取證。 DAPO Clip-Higher Entropy Collapse Dr. GRPO Dynamic Sampling 不對稱 PPO/DAPO 裁剪死區曲線＋低機率探索 Token 探針 Dr. GRPO 答錯長度懲罰比較＋Regex 漏洞作弊 vs AST 乾淨推理">
+        <div class="iv-card-top">
+          <span class="iv-card-count">NB 06 · 17 ASSERTS</span>
+          <span>T4 ~10 min · 4 Labs</span>
+        </div>
+        <h3 class="iv-card-name"><a href="nb06_dashboard.html">Online RL 控制室（Clip-Higher & Dr. GRPO）</a></h3>
+        <p class="iv-card-sum">直擊線上 RL 最致命的四大異常：不對稱 Clip-Higher 搶救低機率探索 Token、Dr. GRPO 消除答錯時長回答稀釋懲罰，以及 Reward Hacking 法醫取證。</p>
+        <ul class="iv-samples"><li>不對稱 PPO/DAPO 裁剪死區曲線＋低機率探索 Token 探針</li><li>Dr. GRPO 答錯長度懲罰比較＋Regex 漏洞作弊 vs AST 乾淨推理</li></ul>
+        <div class="iv-card-tags"><span class="iv-tag">DAPO Clip-Higher</span><span class="iv-tag">Entropy Collapse</span><span class="iv-tag">Dr. GRPO</span><span class="iv-tag">Dynamic Sampling</span></div>
+        <div class="iv-card-actions">
+          <a class="btn btn-solid" href="nb06_dashboard.html">開啟互動儀表板 →</a>
+          <a class="btn" href="https://colab.research.google.com/github/cwleung-repo/post-training-colab-lab/blob/main/notebooks/06_online_rl_stability_and_debugging_lab.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+        </div>
+      </li>
+    </ul>
+  </section>
+  <section class="iv-group" id="track-4" data-group-block data-track="track-4" style="--group:var(--t7)">
+    <header class="iv-group-head">
+      <div>
+        <p class="iv-kicker" style="color:var(--group)">TRACK 04</p>
+        <h2>Systems & Evaluation</h2>
+      </div>
+      <p>vLLM Rollout 吞吐瓶頸、Logprob Mismatch、無偏 pass@k 與 Alignment Tax 審計</p>
+    </header>
+    <ul class="iv-grid">
+      <li class="iv-card" style="--topic:var(--t7)" data-filter-item data-track="track-4" data-search="07 Systems & Evaluation Rollout 瓶頸、KV-Cache 與 Logprob Mismatch 檢測器 模擬 MHA vs GQA KV-Cache 顯存如何撞上 T4/L4 天花板，並在 Token 層級熱圖上拖動截斷閾值 τ，觀察 TIS 如何壓制 vLLM 與 PyTorch 數值落差。 KV-Cache GQA Prefix Caching Logprob Mismatch Truncated IS KV-Cache 上限碰撞曲線＋HF vs vLLM Prefix Caching 加速對照 逐 Token |Δ_t| 熱力條＋τ 閾值即時 TIS / 整句遮罩統計">
+        <div class="iv-card-top">
+          <span class="iv-card-count">NB 07 · 17 ASSERTS</span>
+          <span>T4 ~7 min · vLLM</span>
+        </div>
+        <h3 class="iv-card-name"><a href="nb07_dashboard.html">Rollout 瓶頸、KV-Cache 與 Logprob Mismatch 檢測器</a></h3>
+        <p class="iv-card-sum">模擬 MHA vs GQA KV-Cache 顯存如何撞上 T4/L4 天花板，並在 Token 層級熱圖上拖動截斷閾值 τ，觀察 TIS 如何壓制 vLLM 與 PyTorch 數值落差。</p>
+        <ul class="iv-samples"><li>KV-Cache 上限碰撞曲線＋HF vs vLLM Prefix Caching 加速對照</li><li>逐 Token |Δ_t| 熱力條＋τ 閾值即時 TIS / 整句遮罩統計</li></ul>
+        <div class="iv-card-tags"><span class="iv-tag">KV-Cache GQA</span><span class="iv-tag">Prefix Caching</span><span class="iv-tag">Logprob Mismatch</span><span class="iv-tag">Truncated IS</span></div>
+        <div class="iv-card-actions">
+          <a class="btn btn-solid" href="nb07_dashboard.html">開啟互動儀表板 →</a>
+          <a class="btn" href="https://colab.research.google.com/github/cwleung-repo/post-training-colab-lab/blob/main/notebooks/07_post_training_systems_vllm_and_logprob_mismatch.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+        </div>
+      </li>
+      <li class="iv-card" style="--topic:var(--t7)" data-filter-item data-track="track-4" data-search="08 Systems & Evaluation 無偏 pass@k、Bootstrap CI 與 Judge 偏差實驗室 比較 Codex 無偏組合估計與天真偏差估計，逐題檢視本地裁判模型在 (A,B) vs (B,A) 交換下的 Position Flip 與 Verbosity 陷阱，並稽核 Alignment Tax。 Unbiased pass@k Paired Bootstrap Swap-Consistent Judge Alignment Tax 組合數學 pass@k 探索器＋Base vs RLVR pass@k / maj@k 曲線 15 題成對裁判位置翻轉審計器（即時重算 κ）＋Release Gate">
+        <div class="iv-card-top">
+          <span class="iv-card-count">NB 08 · 41 ASSERTS</span>
+          <span>T4 ~8 min · 4-bit Judge</span>
+        </div>
+        <h3 class="iv-card-name"><a href="nb08_dashboard.html">無偏 pass@k、Bootstrap CI 與 Judge 偏差實驗室</a></h3>
+        <p class="iv-card-sum">比較 Codex 無偏組合估計與天真偏差估計，逐題檢視本地裁判模型在 (A,B) vs (B,A) 交換下的 Position Flip 與 Verbosity 陷阱，並稽核 Alignment Tax。</p>
+        <ul class="iv-samples"><li>組合數學 pass@k 探索器＋Base vs RLVR pass@k / maj@k 曲線</li><li>15 題成對裁判位置翻轉審計器（即時重算 κ）＋Release Gate</li></ul>
+        <div class="iv-card-tags"><span class="iv-tag">Unbiased pass@k</span><span class="iv-tag">Paired Bootstrap</span><span class="iv-tag">Swap-Consistent Judge</span><span class="iv-tag">Alignment Tax</span></div>
+        <div class="iv-card-actions">
+          <a class="btn btn-solid" href="nb08_dashboard.html">開啟互動儀表板 →</a>
+          <a class="btn" href="https://colab.research.google.com/github/cwleung-repo/post-training-colab-lab/blob/main/notebooks/08_eval_passk_llm_judge_and_alignment_tax.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="iv-group" id="track-5" data-group-block data-track="track-5" style="--group:var(--t9)">
+    <header class="iv-group-head">
+      <div>
+        <p class="iv-kicker" style="color:var(--group)">TRACK 05</p>
+        <h2>Scale & Agentic RL</h2>
+      </div>
+      <p>FSDP / ZeRO 顯存數學、工具環境中的多輪 Rollout、PPO-RLHF 與獎勵過度優化，以及拒絕採樣與蒸餾</p>
+    </header>
+    <ul class="iv-grid">
+      <li class="iv-card" style="--topic:var(--t9)" data-filter-item data-track="track-5" data-search="09 Scale & Agentic RL 分散式訓練 FSDP ZeRO 顯存數學 在 2 個 gloo ranks 上從零手刻 FSDP 與 ZeRO-1/2/3 分片，對照顯存公式並重現 DDP 常見錯誤。 FSDP ZeRO-1/2/3 Memory Math Tensor Parallel DDP Bugs">
+        <div class="iv-card-top">
+          <span class="iv-card-count">NB 09 · 斷言數待實測</span>
+          <span>T4 ~8 min · 2 gloo ranks</span>
+        </div>
+        <h3 class="iv-card-name"><a href="nb09_dashboard.html">FSDP / ZeRO 分片與顯存數學</a></h3>
+        <p class="iv-card-sum">在 2 個 gloo ranks 上從零實作 FSDP 與 ZeRO-1/2/3 的參數、梯度與優化器狀態分片，對照顯存公式並重現 DDP 常見錯誤。</p>
+        <ul class="iv-samples"><li>ZeRO-1/2/3 顯存分解器與分片前後對照</li><li>Tensor Parallel 切分示意與 DDP 梯度同步錯誤排查</li></ul>
+        <div class="iv-card-tags"><span class="iv-tag">FSDP</span><span class="iv-tag">ZeRO-1/2/3</span><span class="iv-tag">Memory Math</span><span class="iv-tag">Tensor Parallel</span></div>
+        <div class="iv-card-actions">
+          <a class="btn btn-solid" href="nb09_dashboard.html">開啟互動儀表板 →</a>
+          <a class="btn" href="https://colab.research.google.com/github/cwleung-repo/post-training-colab-lab/blob/main/notebooks/09_distributed_training_fsdp_zero_and_memory_math.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+        </div>
+      </li>
+      <li class="iv-card" style="--topic:var(--t9)" data-filter-item data-track="track-5" data-search="10 Scale & Agentic RL 工具環境與多輪 Agent RL 多輪 Rollout 工具呼叫、Agent Loss Masking 與 Re-tokenization Drift 重現，並以 Trajectory-level GRPO 訓練多輪代理。 Tool Environment Multi-turn Rollout Agent Loss Masking Re-tokenization Drift Trajectory GRPO">
+        <div class="iv-card-top">
+          <span class="iv-card-count">NB 10 · 斷言數待實測</span>
+          <span>T4 ~10 min · Tool Env</span>
+        </div>
+        <h3 class="iv-card-name"><a href="nb10_dashboard.html">工具環境、多輪 Rollout 與 Agent 損失遮罩</a></h3>
+        <p class="iv-card-sum">建立可驗證的工具環境，展開多輪 Rollout，重現 Agent 損失遮罩與重新分詞漂移（Re-tokenization Drift）問題，並比較 Trajectory-level GRPO。</p>
+        <ul class="iv-samples"><li>多輪軌跡的工具呼叫、觀察值與遮罩位置視覺化</li><li>Re-tokenization Drift 重現與 Trajectory-level GRPO 對照</li></ul>
+        <div class="iv-card-tags"><span class="iv-tag">Tool Environment</span><span class="iv-tag">Multi-turn Rollout</span><span class="iv-tag">Agent Loss Masking</span><span class="iv-tag">Re-tokenization Drift</span></div>
+        <div class="iv-card-actions">
+          <a class="btn btn-solid" href="nb10_dashboard.html">開啟互動儀表板 →</a>
+          <a class="btn" href="https://colab.research.google.com/github/cwleung-repo/post-training-colab-lab/blob/main/notebooks/10_agentic_multi_turn_rl_and_tool_use.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+        </div>
+      </li>
+      <li class="iv-card" style="--topic:var(--t9)" data-filter-item data-track="track-5" data-search="11 Scale & Agentic RL PPO GAE 與學習型獎勵模型 手刻 GAE 優勢估計與 Value Head，以學習型獎勵模型驅動 PPO-RLHF，並排查 Reward Overoptimization 過度優化。 GAE Value Head PPO-RLHF Reward Model Reward Overoptimization">
+        <div class="iv-card-top">
+          <span class="iv-card-count">NB 11 · 斷言數待實測</span>
+          <span>T4 ~10 min · PPO-RLHF</span>
+        </div>
+        <h3 class="iv-card-name"><a href="nb11_dashboard.html">GAE、Value Head 與 PPO-RLHF</a></h3>
+        <p class="iv-card-sum">從零實作 GAE 優勢估計與 Value Head，以學習型獎勵模型驅動 PPO-RLHF，並觀察獎勵過度優化（Reward Overoptimization）的失效徵兆。</p>
+        <ul class="iv-samples"><li>GAE 優勢估計與 Value Head 逐步手刻</li><li>學習型獎勵模型驅動 PPO-RLHF 與過度優化排查</li></ul>
+        <div class="iv-card-tags"><span class="iv-tag">GAE</span><span class="iv-tag">Value Head</span><span class="iv-tag">PPO-RLHF</span><span class="iv-tag">Reward Overoptimization</span></div>
+        <div class="iv-card-actions">
+          <a class="btn btn-solid" href="nb11_dashboard.html">開啟互動儀表板 →</a>
+          <a class="btn" href="https://colab.research.google.com/github/cwleung-repo/post-training-colab-lab/blob/main/notebooks/11_ppo_gae_and_online_rlhf_with_reward_model.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+        </div>
+      </li>
+      <li class="iv-card" style="--topic:var(--t9)" data-filter-item data-track="track-5" data-search="12 Scale & Agentic RL 拒絕採樣與蒸餾 Best-of-N 與拒絕採樣微調，以 Monte Carlo 標籤訓練過程獎勵模型（PRM），並比較離線、Logit KD 與 On-policy GKD 三種蒸餾。 Best-of-N Rejection Sampling PRM Monte Carlo Distillation On-policy GKD">
+        <div class="iv-card-top">
+          <span class="iv-card-count">NB 12 · 斷言數待實測</span>
+          <span>T4 ~10 min · PRM + KD</span>
+        </div>
+        <h3 class="iv-card-name"><a href="nb12_dashboard.html">拒絕採樣、過程獎勵模型與蒸餾</a></h3>
+        <p class="iv-card-sum">以 Best-of-N 與拒絕採樣微調篩選高品質樣本，以 Monte Carlo 標籤訓練過程獎勵模型（PRM），並比較離線、Logit KD 與 On-policy GKD 三種蒸餾方式。</p>
+        <ul class="iv-samples"><li>Best-of-N 與拒絕採樣微調的樣本篩選流程</li><li>離線 / Logit KD / On-policy GKD 蒸餾對照</li></ul>
+        <div class="iv-card-tags"><span class="iv-tag">Best-of-N</span><span class="iv-tag">Rejection Sampling</span><span class="iv-tag">PRM</span><span class="iv-tag">On-policy GKD</span></div>
+        <div class="iv-card-actions">
+          <a class="btn btn-solid" href="nb12_dashboard.html">開啟互動儀表板 →</a>
+          <a class="btn" href="https://colab.research.google.com/github/cwleung-repo/post-training-colab-lab/blob/main/notebooks/12_rejection_sampling_prm_and_distillation.ipynb" target="_blank" rel="noopener">Open in Colab ↗</a>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="arch-sec" id="architecture">
+    <p class="iv-kicker">Architecture &amp; Portability</p>
+    <h2>架構設計原則：為何不依賴 ipywidgets 與外部 CDN？</h2>
+    <div class="notes">
+      <div class="note">
+        <h3>ZERO KERNEL LAG</h3>
+        <p>所有滑桿、曲線與矩陣皆由純 Vanilla ES6 JS 與內聯 SVG 在瀏覽器端 60fps 運算，免除 Colab Python Kernel 來回延遲。</p>
+      </div>
+      <div class="note">
+        <h3>100% SELF-CONTAINED</h3>
+        <p>零外部 CDN 腳本或字型依賴（像素字體採精簡子集內嵌），在沙盒化 Colab iframe、離線筆電與靜態 GitHub Pages 皆穩定呈現。</p>
+      </div>
+      <div class="note">
+        <h3>REAL TELEMETRY HYDRATION</h3>
+        <p>每份儀表板支援 <code>DASHBOARD_DATA</code> 注入：靜態版提供誠實標註的 T4 基準參考值，Colab 執行後自動切換為真實 PyTorch 實測結果。</p>
+      </div>
+      <div class="note">
+        <h3>BLUEPRINT PAPER + DARK MODE</h3>
+        <p>統一採用藍圖藍 <code>#3553ff</code>、報紙點陣紙面與硬陰影視覺語彙，支援站點深淺主題切換與嚴格 <code>#distill-nb0X</code> CSS/JS 隔離。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="iv-site-foot">
+  <p>Post-Training Engineer Interactive Colab Curriculum · 藍圖紙面視覺系統 · 100% 離線單檔 HTML5 · 0 追蹤腳本</p>
+</footer>
+
+<script>
+(() => {
+  // Theme toggle
+  const btn = document.getElementById('bpThemeToggle');
+  const icon = document.getElementById('bpThemeIcon');
+  const root = document.documentElement;
+  function syncIcon() {
+    const t = root.getAttribute('data-theme') || 'light';
+    if (icon) icon.textContent = t === 'dark' ? 'D' : 'N';
+  }
+  syncIcon();
+  if (btn) {
+    btn.addEventListener('click', () => {
+      const next = (root.getAttribute('data-theme') === 'dark') ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('ptlab_theme', next); } catch (_) {}
+      syncIcon();
+    });
+  }
+
+  // Filter & live search
+  const input = document.getElementById('filterInput');
+  const radios = document.querySelectorAll('input[name="track"]');
+  const cards = document.querySelectorAll('[data-filter-item]');
+  const groups = document.querySelectorAll('[data-group-block]');
+  const countEl = document.getElementById('filterCount');
+  const emptyEl = document.getElementById('filterEmpty');
+
+  function applyFilter() {
+    const q = (input ? input.value : '').trim().toLowerCase();
+    const checked = document.querySelector('input[name="track"]:checked');
+    const trk = checked ? checked.value : 'all';
+    let shown = 0;
+
+    cards.forEach((card) => {
+      const cTrack = card.getAttribute('data-track');
+      const hay = (card.getAttribute('data-search') || '').toLowerCase();
+      const ok = (trk === 'all' || cTrack === trk) && (!q || hay.includes(q));
+      card.classList.toggle('hidden', !ok);
+      if (ok) shown += 1;
+    });
+
+    groups.forEach((grp) => {
+      const vis = grp.querySelectorAll('[data-filter-item]:not(.hidden)').length;
+      grp.classList.toggle('hidden', vis === 0);
+    });
+
+    if (countEl) countEl.textContent = `${shown} / ${cards.length} 堂課`;
+    if (emptyEl) emptyEl.hidden = shown > 0;
+  }
+
+  if (input) input.addEventListener('input', applyFilter);
+  radios.forEach((r) => r.addEventListener('change', applyFilter));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement !== input && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      if (input) input.focus();
+    }
+  });
+})();
+</script>
+</body>
+</html>

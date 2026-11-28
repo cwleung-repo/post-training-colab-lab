@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang='zh-Hant'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>NB 09 · 分散式訓練記憶體與 ZeRO 互動操場</title>
+<style>
+#distill-nb09.distill-root {
+  --bg: #fafaf5;
+  --panel: #f3f1e8;
+  --ink: #1a1a1a;
+  --soft: #4a4a4a;
+  --mute: #6b6b69;
+  --rule: rgba(26, 26, 26, 0.16);
+  --blue: #3553ff;
+  --green: #059669;
+  --amber: #d97706;
+  --rose: #dc2626;
+  font-family: 'Iowan Old Style', 'Noto Serif TC', 'Songti TC', 'PingFang TC', Georgia, serif;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid #e5e5e0;
+  border-radius: 12px;
+  padding: 26px 26px 30px;
+  max-width: 1120px;
+  margin: 14px auto;
+  line-height: 1.65;
+  font-size: 15px;
+}
+#distill-nb09 *, #distill-nb09 *::before, #distill-nb09 *::after { box-sizing: border-box; }
+#distill-nb09 .d-header { border-bottom: 1px solid var(--rule); padding-bottom: 16px; margin-bottom: 20px; }
+#distill-nb09 .d-eyebrow { font-family: ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: 0.08em; color: var(--blue); font-weight: 700; }
+#distill-nb09 .d-title { font-size: 28px; margin: 8px 0 10px; line-height: 1.25; }
+#distill-nb09 .d-subtitle { color: var(--soft); font-size: 14px; max-width: 880px; margin: 0; }
+#distill-nb09 .d-panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 18px 20px; margin-bottom: 18px; }
+#distill-nb09 h2 { font-size: 17px; margin: 0 0 10px; }
+#distill-nb09 .d-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px 18px; margin-bottom: 14px; }
+#distill-nb09 .d-field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--soft); }
+#distill-nb09 select { font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 6px; background: #ffffff; color: var(--ink); }
+#distill-nb09 input[type='range'] { width: 100%; accent-color: var(--blue); }
+#distill-nb09 .d-check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--soft); }
+#distill-nb09 .d-readout { display: flex; flex-wrap: wrap; gap: 7px; margin: 4px 0 10px; }
+#distill-nb09 .d-pill { font-family: ui-monospace, Menlo, monospace; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--rule); background: #ffffff; }
+#distill-nb09 .d-pill strong { color: var(--blue); }
+#distill-nb09 svg { display: block; width: 100%; }
+#distill-nb09 .d-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--soft); }
+#distill-nb09 .d-legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; background: var(--c); }
+#distill-nb09 .d-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+#distill-nb09 .d-table th, #distill-nb09 .d-table td { border-bottom: 1px solid var(--rule); padding: 7px 8px; text-align: left; }
+#distill-nb09 .d-table th { font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: var(--mute); }
+#distill-nb09 .d-note { font-size: 12px; color: var(--mute); margin: 0 0 8px; }
+#distill-nb09 .d-foot { border-top: 1px solid var(--rule); margin-top: 18px; padding-top: 12px; font-size: 12px; color: var(--mute); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+#distill-nb09 .d-ring-controls { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+#distill-nb09 button { font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--rule); background: #ffffff; color: var(--ink); cursor: pointer; }
+#distill-nb09 button:hover { border-color: var(--blue); color: var(--blue); }
+</style>
+</head>
+<body>
+<div id='distill-nb09' class='distill-root'>
+  <header class='d-header'>
+    <div class='d-eyebrow'>TRACK 05 · SCALE &amp; AGENTIC RL · NOTEBOOK 09</div>
+    <h1 class='d-title'>分散式訓練的記憶體數學：ZeRO、FSDP 與 Ring All-Reduce</h1>
+    <p class='d-subtitle'>拖動滑桿，觀察 16Ψ 怎麼被 ZeRO 切成 params、grads、optimizer 與 activation 四塊；下方 4-rank 環形動畫展示 reduce-scatter 與 all-gather 的每一步。所有數字都在瀏覽器裡即時重算，不連任何 CDN。</p>
+  </header>
+  <section class='d-panel'>
+    <div class='d-controls'>
+      <label class='d-field'>模型大小 Ψ
+        <select id='nb09-model'>
+          <option value='0.5'>0.5B</option>
+          <option value='1.5'>1.5B</option>
+          <option value='7' selected>7B</option>
+          <option value='70'>70B</option>
+        </select>
+      </label>
+      <label class='d-field'>GPU 數 N <span id='nb09-gpus-val'>8</span>
+        <input id='nb09-gpus' type='range' min='1' max='64' step='1' value='8'>
+      </label>
+      <label class='d-field'>ZeRO 階段
+        <select id='nb09-stage'>
+          <option value='ddp'>DDP</option>
+          <option value='zero1'>ZeRO-1</option>
+          <option value='zero2'>ZeRO-2</option>
+          <option value='zero3' selected>ZeRO-3 / FSDP</option>
+        </select>
+      </label>
+      <label class='d-field'>序列長度 <span id='nb09-seq-val'>1024</span>
+        <input id='nb09-seq' type='range' min='256' max='4096' step='256' value='1024'>
+      </label>
+      <label class='d-check'><input id='nb09-ckpt' type='checkbox' checked> gradient checkpointing</label>
+    </div>
+    <div class='d-readout' id='nb09-readout'></div>
+    <svg id='nb09-bars' viewBox='0 0 760 330' role='img' aria-label='per-GPU memory stacked bar'></svg>
+    <div class='d-legend'>
+      <span style='--c:#3553ff'>params 2Ψ</span>
+      <span style='--c:#059669'>grads 2Ψ</span>
+      <span style='--c:#d97706'>optimizer 12Ψ</span>
+      <span style='--c:#dc2626'>activation</span>
+    </div>
+    <p class='d-note'>activation 以 Qwen2.5 的層數與 hidden、micro-batch 1 的簡化公式估算，只看量級；ZeRO 不會分片 activation。</p>
+  </section>
+  <section class='d-panel'>
+    <h2>Ring all-reduce：每一步只傳一個 chunk</h2>
+    <svg id='nb09-ring' viewBox='0 0 520 340' role='img' aria-label='ring all-reduce animation'></svg>
+    <div class='d-ring-controls'>
+      <button id='nb09-play'>暫停</button>
+      <label class='d-check'>速度 <input id='nb09-speed' type='range' min='0.2' max='3' step='0.1' value='1'></label>
+      <span class='d-pill' id='nb09-ring-phase'>reduce-scatter step 1 / 3</span>
+    </div>
+  </section>
+  <section class='d-panel'>
+    <h2>Colab 實測對照</h2>
+    <p class='d-note' id='nb09-source-note'>示意數據（未實測，Colab 執行後由 DASHBOARD_DATA 覆蓋）</p>
+    <table class='d-table'>
+      <thead><tr><th>量測項目</th><th>本次 Colab</th><th>說明</th></tr></thead>
+      <tbody id='nb09-colab-rows'></tbody>
+    </table>
+  </section>
+  <footer class='d-foot'>
+    <span>Post-Training Engineer Interactive Colab Curriculum · Zero-CDN 單檔 HTML5</span>
+    <span>NB 09 · 2-rank gloo 教學 · FSDP2 形狀演示</span>
+  </footer>
+</div>
+<script>
+(() => {
+  const DATA = {"notebook":"NB09","source":"示意數據（未實測，Colab 執行後由 DASHBOARD_DATA 覆蓋）","hardware":{"gpu":"Tesla T4","vram_gb":15.0,"compute_cap":"7.5","is_ampere_or_newer":false,"is_high_vram":false},"zero_measured":{"ddp":{"params":1748.0,"grads":1748.0,"optimizer":10488.0,"total":13984.0},"zero1":{"params":1748.0,"grads":1748.0,"optimizer":5244.0,"total":8740.0},"zero2":{"params":1748.0,"grads":874.0,"optimizer":5244.0,"total":7866.0},"zero3":{"params":874.0,"grads":874.0,"optimizer":5244.0,"total":6992.0}},"collectives":{"source":"示意","all_reduce_ms":0.82,"reduce_scatter_ms":0.31,"all_gather_ms":0.47},"dp":{"n_params":874,"atol":"1e-6","steps":6,"world_size":2},"tp":{"max_abs_err":2.4e-7,"hidden":8},"bugs":{"a_fixed_last":1.21,"a_bug_last":48.7,"b_same_order":true,"b_epoch_length":16,"c_norm_gap":0.12},"nccl":{"available":false}};
+  const modelSel = document.getElementById('nb09-model');
+  const gpusRange = document.getElementById('nb09-gpus');
+  const gpusVal = document.getElementById('nb09-gpus-val');
+  const stageSel = document.getElementById('nb09-stage');
+  const seqRange = document.getElementById('nb09-seq');
+  const seqVal = document.getElementById('nb09-seq-val');
+  const ckptBox = document.getElementById('nb09-ckpt');
+  const readout = document.getElementById('nb09-readout');
+  const barsSvg = document.getElementById('nb09-bars');
+  const ringSvg = document.getElementById('nb09-ring');
+  const playBtn = document.getElementById('nb09-play');
+  const speedRange = document.getElementById('nb09-speed');
+  const ringPhase = document.getElementById('nb09-ring-phase');
+  const STAGES = ['ddp', 'zero1', 'zero2', 'zero3'];
+  const LABELS = {ddp: 'DDP', zero1: 'ZeRO-1', zero2: 'ZeRO-2', zero3: 'ZeRO-3'};
+  const COLORS = {params: '#3553ff', grads: '#059669', opt: '#d97706', act: '#dc2626'};
+  const NS = 'http://www.w3.org/2000/svg';
+  // Qwen2.5 的 [層數, hidden]；activation = layers x seq x micro_batch(1) x hidden x k x 2 bytes
+  const SHAPES = {'0.5': [24, 896], '1.5': [28, 1536], '7': [28, 3584], '70': [80, 8192]};
+  function el(name, attrs, text) {
+    const node = document.createElementNS(NS, name);
+    Object.keys(attrs).forEach((k) => node.setAttribute(k, attrs[k]));
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function perParam(stage, n) {
+    if (stage === 'ddp') return [2, 2, 12];
+    if (stage === 'zero1') return [2, 2, 12 / n];
+    if (stage === 'zero2') return [2, 2 / n, 12 / n];
+    return [2 / n, 2 / n, 12 / n];
+  }
+  function bytesFor(stage, n, paramsB, seq, ckpt) {
+    const bundle = perParam(stage, n);
+    const params = bundle[0] * paramsB * 1e9;
+    const grads = bundle[1] * paramsB * 1e9;
+    const opt = bundle[2] * paramsB * 1e9;
+    const k = ckpt ? 2 : 12;
+    const shape = SHAPES[String(paramsB)] || [28, 3584];
+    const act = shape[0] * seq * 1 * shape[1] * k * 2;
+    return {params: params, grads: grads, opt: opt, act: act, total: params + grads + opt + act};
+  }
+  function fmtGib(bytes) {
+    return (bytes / Math.pow(1024, 3)).toFixed(2);
+  }
+  function renderReadout(series, stage, n) {
+    const current = series[STAGES.indexOf(stage)];
+    const ddp = series[0];
+    const saved = ddp.total > 0 ? (1 - current.total / ddp.total) * 100 : 0;
+    readout.innerHTML = `
+      <span class='d-pill'>per GPU <strong>${fmtGib(current.total)} GiB</strong></span>
+      <span class='d-pill'>params <strong>${fmtGib(current.params)}</strong></span>
+      <span class='d-pill'>grads <strong>${fmtGib(current.grads)}</strong></span>
+      <span class='d-pill'>optimizer <strong>${fmtGib(current.opt)}</strong></span>
+      <span class='d-pill'>activation <strong>${fmtGib(current.act)}</strong></span>
+      <span class='d-pill'>相對 DDP 節省 <strong>${saved.toFixed(1)}%</strong></span>
+      <span class='d-pill'>N=${n} · ${LABELS[stage]}</span>`;
+  }
+  function renderBars(series, stage) {
+    barsSvg.innerHTML = '';
+    const width = 760;
+    const height = 330;
+    const padL = 58;
+    const padT = 18;
+    const plotW = width - padL - 24;
+    const plotH = height - padT - 46;
+    const max = Math.max.apply(null, series.map((s) => s.total)) || 1;
+    const gap = plotW / series.length;
+    const barW = gap * 0.56;
+    for (let g = 0; g <= 4; g++) {
+      const val = max * g / 4;
+      const y = padT + plotH - (val / max) * plotH;
+      barsSvg.appendChild(el('line', {x1: padL, y1: y, x2: padL + plotW, y2: y, stroke: '#e3e1d8', 'stroke-width': 1}));
+      barsSvg.appendChild(el('text', {x: padL - 8, y: y + 4, 'text-anchor': 'end', fill: '#6b6b69', 'font-size': 10, 'font-family': 'ui-monospace, Menlo, monospace'}, fmtGib(val)));
+    }
+    series.forEach((s, i) => {
+      const x = padL + gap * i + (gap - barW) / 2;
+      let acc = 0;
+      ['params', 'grads', 'opt', 'act'].forEach((key) => {
+        const h = (s[key] / max) * plotH;
+        const y = padT + plotH - acc - h;
+        barsSvg.appendChild(el('rect', {x: x, y: y, width: barW, height: Math.max(0, h), fill: COLORS[key], opacity: 0.92}));
+        acc += h;
+      });
+      barsSvg.appendChild(el('text', {x: x + barW / 2, y: padT + plotH + 20, 'text-anchor': 'middle', fill: STAGES[i] === stage ? '#3553ff' : '#4a4a4a', 'font-size': 11, 'font-weight': STAGES[i] === stage ? 700 : 400}, LABELS[STAGES[i]]));
+      barsSvg.appendChild(el('text', {x: x + barW / 2, y: padT + plotH + 34, 'text-anchor': 'middle', fill: '#6b6b69', 'font-size': 10}, fmtGib(s.total) + ' GiB'));
+    });
+  }
+  const RING_N = 4;
+  let phase = 0;
+  let playing = true;
+  let lastTs = 0;
+  function ringPos(i, radius, cx, cy) {
+    const angle = -Math.PI / 2 + (2 * Math.PI * i) / RING_N;
+    return {x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle)};
+  }
+  function drawRing() {
+    ringSvg.innerHTML = '';
+    const cx = 260;
+    const cy = 168;
+    const radius = 108;
+    ringSvg.appendChild(el('circle', {cx: cx, cy: cy, r: radius, fill: 'none', stroke: '#d8d5c9', 'stroke-width': 2}));
+    for (let i = 0; i < RING_N; i++) {
+      const p = ringPos(i, radius, cx, cy);
+      ringSvg.appendChild(el('circle', {cx: p.x, cy: p.y, r: 26, fill: '#f3f1e8', stroke: '#3553ff', 'stroke-width': 1.4}));
+      ringSvg.appendChild(el('text', {x: p.x, y: p.y + 4, 'text-anchor': 'middle', fill: '#1a1a1a', 'font-size': 12, 'font-family': 'ui-monospace, Menlo, monospace'}, 'r' + i));
+    }
+    const cycle = 2 * (RING_N - 1);
+    const step = Math.floor(phase) % cycle;
+    const inGather = step >= RING_N - 1;
+    const local = step % (RING_N - 1);
+    const from = ringPos(local, radius, cx, cy);
+    const to = ringPos((local + 1) % RING_N, radius, cx, cy);
+    const t = phase - Math.floor(phase);
+    const tx = from.x + (to.x - from.x) * t;
+    const ty = from.y + (to.y - from.y) * t;
+    ringSvg.appendChild(el('circle', {cx: tx, cy: ty, r: 9, fill: inGather ? '#059669' : '#d97706'}));
+    const label = (inGather ? 'all-gather' : 'reduce-scatter') + ' · step ' + (local + 1) + ' / ' + (RING_N - 1);
+    ringSvg.appendChild(el('text', {x: cx, y: 316, 'text-anchor': 'middle', fill: '#4a4a4a', 'font-size': 11, 'font-family': 'ui-monospace, Menlo, monospace'}, label));
+    ringPhase.textContent = label;
+  }
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(60, ts - lastTs);
+    lastTs = ts;
+    if (playing) {
+      phase = (phase + (dt / 1000) * 0.7 * parseFloat(speedRange.value)) % (2 * (RING_N - 1));
+    }
+    drawRing();
+    requestAnimationFrame(tick);
+  }
+  function renderColab() {
+    const zero = DATA.zero_measured || {};
+    const coll = DATA.collectives || {};
+    const dp = DATA.dp || {};
+    const bugs = DATA.bugs || {};
+    const rows = [
+      ['DDP 等價 atol', dp.atol || 'n/a', '2-rank 與單進程權重'],
+      ['TinyMLP 參數量', dp.n_params ? String(dp.n_params) : 'n/a', 'Stage 3/4 實測'],
+      ['ZeRO-3 per-rank', zero.zero3 ? (zero.zero3.total / 1024).toFixed(1) + ' KiB' : 'n/a', '配置的 tensor bytes'],
+      ['all_reduce (gloo)', coll.all_reduce_ms ? coll.all_reduce_ms.toFixed(2) + ' ms' : 'fallback', '2-rank CPU'],
+      ['reduce_scatter (gloo)', coll.reduce_scatter_ms ? coll.reduce_scatter_ms.toFixed(2) + ' ms' : 'fallback', '2-rank CPU'],
+      ['Bug B 同序', bugs.b_same_order ? '重現' : 'n/a', 'DistributedSampler 未 set_epoch'],
+    ];
+    const note = document.getElementById('nb09-source-note');
+    if (DATA.source === 'colab_run') {
+      note.textContent = '本次 Colab 執行實測（' + (DATA.generated_at || '') + '，' + ((DATA.hardware || {}).gpu || 'GPU') + '）';
+    }
+    const tbody = document.getElementById('nb09-colab-rows');
+    tbody.innerHTML = '';
+    rows.forEach((r) => {
+      const tr = document.createElement('tr');
+      r.forEach((v) => {
+        const td = document.createElement('td');
+        td.textContent = v;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+  function update() {
+    gpusVal.textContent = gpusRange.value;
+    seqVal.textContent = seqRange.value;
+    const paramsB = parseFloat(modelSel.value);
+    const n = parseInt(gpusRange.value, 10);
+    const seq = parseInt(seqRange.value, 10);
+    const ckpt = ckptBox.checked;
+    const series = STAGES.map((s) => bytesFor(s, n, paramsB, seq, ckpt));
+    renderReadout(series, stageSel.value, n);
+    renderBars(series, stageSel.value);
+  }
+  [modelSel, gpusRange, stageSel, seqRange, ckptBox].forEach((node) => {
+    node.addEventListener('input', update);
+    node.addEventListener('change', update);
+  });
+  playBtn.addEventListener('click', () => {
+    playing = !playing;
+    playBtn.textContent = playing ? '暫停' : '播放';
+  });
+  update();
+  renderColab();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

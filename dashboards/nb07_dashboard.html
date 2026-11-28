@@ -1,0 +1,2366 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NB 07 · Rollout 瓶頸、KV-Cache 與 Logprob Mismatch 檢測器 — Post-Training Lab</title>
+<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('ptlab_theme')||'';}catch(_){}r.setAttribute('data-theme',s||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<style>
+@font-face {
+  font-family: "Fusion Pixel";
+  src: url("data:font/woff2;base64,d09GMk9UVE8AAD1QAA0AAAAA4egAADz+AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAADYOLABuEEBxsBmAAlXgBNgIkA45QBAYFhBQHIBckGIcqGwXhB9i4irHbAaR+6b0VMxF6nAzC0j4qaheppUT8/5+x3IAxsBrQ7us/SBZHsFpIu4XZZ3pE050WBUEoZPnJB/Ja+vaoOLYrWDjp2uSnCFrFRSlE4jN1KIVIKx0ZYei73U6f+FE/gGtxrz74mgXDu/GHENFHZVQaQtr3wOgujF2Gltzv8qnV78VnYNvIn+TkHaCbXVdfFyY1Gg2tgU0NQjXh14QGPYEJ8M//Ufv3vvenbaVtpTQrjQLKVtWEYs3mzDzr+sB06SKr9r9ujbyeHeub/QAmiFEhmefxb/y57bW1EmnevHkCYVuYSIARBsGHL5jAn39/CzezROJEIH7/rqrAIBCgtEv04ovQ+BB+fBEaH8KPd+hyLRCKIP4L+Nb8MQZ9nGXhU6KtLWHSkY4pr8tYgkNh4A1I23op3SCEsP7PD4gYB3ZpVPRF5LGI9eYiAfrw4v+Tu3n2bQa0wHXZCk9nupP+B+G3yRhwEvCgk8DzxO/k+9Q7QCwLLMvGwxnp4L9vb8v26zF1i9Q1ConFcRAOh5QTHCnXJ2yQe/zqlYwrOVLuX2u/+h8umaSNEPHQmE5I1LvdZXf25IujmlT37ptGhkpKNCJRNGVyxiM9EXKjB/z/V60yBapqZgo961y4G2WyNoiUpMX/zN0mSGJFEIBOuT6n2oyMMXjvA2yyqnoEmho1e1beB7HxoYJUUa44kq0hu3/MrRJtAkI2FmrQdE1RgVOR2PxqKWqGM3xJvlRJpli2zixlIppWitPPd/+Rt4gQKzAYgPuCaQNwz7erclGiiefsZU1N+U+MQ9UsTwjz56zZ3LbbuFdzDgAXT04hVtoB7L4IFrbs44EnSoo8FZr0GLPQawiMwMopUZg8sXEzKtVp1qpLvyHjZixYddoFV91y3xMvvfPZD3+BTWAPBtDCMDA2GDcCiCCJHMpooIsR5vQwCAQOQxYeGQOXiDGmqaCWJuh00geDMaaZZ4VTnIdFQschJGPmYJsDQRAF4kAOeRVUTGkVVNVIc3scFBKXMSuvrKFr5JjTVlhrk3Q77XNSpkue8Ky0gqqWvomlnbOH2x4EhKPgODhHeCMYsUhHIboxinl6MhgoeJhkw0dOkJFMpi7Nac1gRjOVuSznZM6FiRgtdoK0mbJnK/tFI1gRXOWvdBWqWq3q16SW7SteptnylWvUbdSxTreitW0qvZ3t62SZXeqJni1doWqt+k1atuvco9s9sAtMTS1xMhTpMWahF4aWUSTxJSbMqlKvRZtuA4ZNmLVozRk3PfPaB19t2gv1jy9bqX6TlvsOZ2Zr7cGRk8tWb0jdvufxIyevPv3Gux99/s2P/926r2QoJAqLYufByyqp6xiadQ+AGJ0pSroTjk6V1zTSOnoHR6fmlk+eu3zj7qPnbz5++72ehEMsxC8sIaukrmNo1j0AYnSmKPnJxCxUBdVDLVAb1A2NQdPQPLQCnYKu33n47PP6zqGU5OTm8QmJq2jqWQ+AGJ0pSn4ysdpE7+xjjE3Pr5w6f+Xms9cfvv76L6D8h7EEyFCkRpsBU1ZgBFZOicI0agkmZN4dH4AgQYQJZVxIT2ljc2WACBPKuJCe0sbmKgARJpRxIT2ljc1VASJMKONCekobm6sBRJhQxoX0lDY2VweIMKGMC+kpbbIt/PqP/79//v7156+/R3icH05hizBNtwHi6Af5DlD6JK9kCn8TBFLjOSZ0OvIv1U/KAnxKWSeS/DOSGhoeZWQj1nzoJB6KZxT/sd0vQvpLDfjwqmvzZ7oRR0ydOnkfAyCEVo3SxlZHBwKID1fYLjL1t04ayDoTRRIpPGH5dRVMyl5JHoO4jNZV1eQc3/0UuF389jRcqC/9UgTgM72W9m9CYVIWC4GBHhOBkbwjJM7QTYU4aoyWJe2DTh8YCDQMi3Of4Dya6VfGMDzwNusmgchqR9CaT1Ud4dC3aRagxKfahqNBAQNRzNm9eQDJnFHyfWBOiUZ6UMKIugXNS11BNPl4QiVzvtaz1VZD4Z4ahrQVrQVeVPdM9M8Ocijha99WKhcYM+6m2PA+xJHan53lwQEjoj1d6y+1f7Y+g/2UCAekXjpxLf1zR0kIhB7KdazZrr84CdVSzr4LzRteqShTWlJgCDZs5NZ+fXpvTGb77oShnC6qQNFdFFYeJjS7zu22HABVOjWqXybhrgwRhM6hLjkdR7wb2ZUPE04oRo8UHpUquSx4cGOpyntsI4bSImKpLS0ODhQcjt9+DtL4WL1AQsytcFBDsKyFh4DpQh0sXpg3IQz5SYtwPLjx1EZYr2yNhJ0eAKmgdcbbWaGFf84yS4Wk83ClM9sE1NpVDD6IEMGRZN4wb4VxLM/WOei3e78CgGndA0+CwK1wCA8eJXT//4qwgDVGgpP2+t4yjchaQkNDXW4uF/z0IJIeyNCgiqMXtYuSLGYwsg3Bg3Kic5pFahHbbRdxwNDzwX9EfiUAoGOVbUHzwYkU2sBXs+7TLhgEOnMNjSL5pRbukjadxkgU3FiCeynsHTa5FmGJ5XIGLgNB4EDa7OKp/z3y3QHmFX9hCRBS6dyiDdcMpQ7V/rK0/zsfT6z64r0cv4rLysBUcA9TBNO6E2qiXYsAFGYY444oKKGmptrreMHz/tELMRu5kKp4g2p0oUu9Xphys2iem9NXFSmHdEeqyCnkjvwif6FYUG6oLGo/6g2xQ2pQObShb2g+tDY6Hf0ao4UhY05iNsyB2cCKYOWxBtgI7Ay2xX6wR7hwdjgVt4grcQfuH4swiykLiWWeJWLZWS+sUqy2rD7rTdY/29hC2BbZINvO9mOH2PnZg9gT9pvsOxzKHDEcSxzjHHc49jnxnDKcmpwBnDbnWc5bnP+5tLhauPq4vnDbc89x7/OI8iTwfOfl5HXhPcx7l0+EL5LvNN8ef7EATIBPwEzgiMAR/nhJvBVewM/iB/BM/EP8X0G8YLLgJyG0UILQNaHPwhXCn0UCRc6K/BX1En0gBol5iX0VTxB/IeEocU+SS5ImJSpFkHolrS49I6MqUyzzUdZH9rGctNyqvIh8sfyuQoUiu2KQ4g3FH0pWSueVXZW/qYSpbKjcVlVRJakeUd1SC1f7qW6sztRw0ljUWNbk0ozVfKulr3VR21L7tI6ozrCusu6wHoder/4x/TT97wYeBgcNNg1dDU8YIYwajEWMq0zQJrUmX0zJpt/MgszmzQ3a2yxgHRkWlzvFOlMsn3bZW/VaU6xv9hj1zNtK9BbagX199jz9Mw4GAw8GrR17nISHHg4nuogDPa4GYLbrZyjU7Rwc6v4Tiff4ilI8v2DRXi/xYO/HRLTPLtnrp0TN+yvRn5imQDS7EBQZdC4tmG4I4cg0h+xmqwgfczFhrPmFcLPwx0VCxAZfGslfGifFkXbFhWi76McyIEfEfFPSYx+rpLiPWlr8nl6QiDTKk6TMMxadjLevOBGpfC41Td07ka7kj2RIBvOUfMqbKDiTkYWIw7LeJoTsqyNBOZ9G0/K4xyrzecZnC9QmFgqVCqmFP0FysWjx8L0lCuexkOTeJfyw5T0VZvre6iv/e4G/gy2+REDczJB8W9716BU18DStUZ6rTebz/J+y7EtcCl+GktQTNE3aGN2Wfpaktb6hpW2vWFEHyGmdaNHc5d7N2Z3Vg9a0Xpfeq9ar743L6f/l5xxnCUjHz4R5DD7G0pDiUOMw3/DiiPhIxyhLRh2D5c3jIuPny8BJRFU+xVafa5ym99rrHXG2dPZzz9brMD2YMUwm80b/cxCdU54zFULMsPrDqvtX8XuPZ1gQVhw/F7XTITLyQRlMFUGey0L7uA5CQ/dDI7rkaUP8+/de+L5HZEgaAfszodEGW86K1XWw2l/d0MSGQOSuQjdFMPJx6zzpIqSSVKTWzUNJHhcx15Ov7UGexvr94fV3B5pFd2L+2+YNQKMrvkgY/0fjwlcg8Zm0oGl+30mYnVTApFI1VUCkS0Id0cR0wtvchDqcui48s1MnTce/RpWRzIIs6IUB7RYfK7+m8qsybUdDgMh9UToW9XAtmhIaax6sAU65xwcXFdTHXDH7sxsl71Nn/Qdah+rUkan1Oyj8VStMRXWFz5is9dcBB75wjmzm/P9/YpAQCa6meQZ91mjOfihttL66VdFsYZUtx3viW+2BX8HEuG2PZhXfeIYjs44tBlU9Grvq+L86Q2yNa9KO53msczkJK6bSutVV4xAjy7ZmAW74Vgvc8Q/pnp9IXG1/x2GMU4FnZxAZs/NvXueu/0TdE6ZUQk05FyN+ZFJ5nL1phhUcMY/uVDKnkeYdHjvOo8hes71e18XBvgVMUyn9nK7q3jHNxO8e40i6ZgOcQA39vNCeceNgYY1QVIAoua/RpHdd44MnsMjbbniCzFNjpmbAY3DsFP+aivdR0fyVNz39XXImXlR74hQHkeCEOovrjpODUjaZ9rYmFknivqbb/cqzYWYOWzNvTIXRhB75gzVvoMgmZt0RORXQY9qjMyKcew2zqAOgUi8nZQCn1cDsni61dSisE5xpqYbq5jNuEHWu4X8AYGO8YQvWyFmEUGJfpDW3cCsGcq7BLbXZhbxO8z3u/XuWvc5wFmEQ6jNWxtuKu6YRNLa4Kdn3GQHLHJx5D15xiplUZGOurUVh8cuuJqb4cGedy4P2PqzOdNx7qPjyB5MQcdNgmBJlmahrknXSkzv+fpz7Qt6rvp9N4OjEd8DdP3z/VuttGiwRX76HjNoJhpGngWRVnS/Mo/VLhNKMuAYC0GxeT/4hP7klfamgQkTjOW3ycxoEsfK+AT9eiXaoCWRMqIl6/Na3QDecURp7UbTHm8qZHMSDYqYjtuCZjZ4EKFv+N5jC3hx3plwpSI5DNrRSNj0HMPgzr1lzv74wTFo2foETAGxuYEYqyEGNF+w14Iu6nzlxesFcJ7zLqJzjjrL3kmV1VR+dWMVNLoEuJqDuBG7bEvQfuITvoKguU/EVbtWM6XYNw7DtRav8JEe5cjoOL4CWLIZ7ftjqe7f0DgN1o4Xc5XAmA70aTnIzbo7FJR0Vq4qGtwc0Po6p9w/dMDVV6aS56h/tCjwso4Rhdy0TKwJrxYnQaR6CV90/u+l9i/B97BGYC0zAjWVWDnGG96XAFETvp2H+r5bWQ4v+An5F3k3w0pInlkJcfbBvPA/Nm5A1FoYCw0O604sMg8hEbUSw3M6uUYdVBm91j6PeDqetfU+DHynFJggNdwp6D1aVHDOFuuqO4E/eBDoEk3dhfn5pQMOLEzsYsgwWDO51J16dF7FPz0B+xu/7uf95obGwkiKnnF04mHKkX8ScklSCiynVzHifeNzwERp4GFjiF7/HfSS/c5uPqN1H96Zylenvvs/vLb4IT//DqlOiE/c40D6onjXfC85JSnJQ7Y0KJP6yVeYkXhYOrXsOJxIAEbHylnO26XkVoZ7PhOsn/kOsLJ4yl02Jl3s0GdNVrivegKOMrQsO0hcEVmfHyL6XcEJ6hJLDPUVxwCNGAQJhZRh6ZCU5Ct+eBJqrq2WoelqNOgun68E+mBYyqOMUqzkJ79grlnIy12x6fn9N7cozkfEs52v8GH+O2vi/UeGS0mGYMSkmF6RdrTPTsHogTpifUIRl/BCs+7WyhQFBvMYqTZVxFW3k02Kx98q792XfB2sVzV8mAtGfcbapK1XU0+6NgU+0uZ8fgw2R5yOSUtDhiX+gLbd/5XtZN41+TtGFq1ghZHPHV3++x3/wmfb6X3jf3NPnGcbr7L1mz62P/abWk4+waPUuTjybk5QFswnEb0x3cyOVPCZVnQHAYgEhVoxGeczhh4n+3f6sev9faS+tfPr8vqZd6XtI05qa4QXiOUewaTJO9zVjLtX3O69yp19ed/b+e2vuFzyTcxd/jlz5XgqFKBVzUAZPULq92ksRMyRWtbsnZwhXlGzQDvnisqV2nxBWQrY8qBSpSTyIvFvwWbD38Dv8ggnf/0ZAwInVNW2eStuogKwqtKdIwSD8t2zcTV0AHvHv7dEpnl2G5xLrCUbWhHTzYw3yc/+4A2Ajn23D4T128Ujk4ltp5r/gA53b4mVHiM/C/cIKpLjHF6UYP9kQBh2FmI7b1UzbZY5rLpJTC5eDjljmbIyhOGgEcLEXF5gSjoFbRKbLxC61f6oaLKSfgYBTFhUU3s6JG0t9aDVeR6fJm7HYvll1ph+4HzLSZk/xGgem7TgmeXorpwbX7NmiAAjskSVtx4hQtoJyQ/T/UmOlTJTIAeKH5TlzJUS+FYx83nzzMbJANKHuOQ3hjAQgNiRg3UWqJk6be0/uO5yumJrHRJgZUTylbkJN3YbEllTDSqQMdHERgiG7l+db3PlZXSuREOGHcyYgCwtxLvwte5LBXAQlzZsgm2gWCGMIy+yvxMNo0ybgilcrLaomHdXVG3efAVBZMABHvmrJE02IsDLHYJGP6uo6GT6K1zZbf8DG5BTjE26A5qdnngGLiAF8I2ZjB3U2S7+3hG84hzuttVuAGQ6R6lIFJABPEPjH0jCgJ6TjoqcfZjpn1vIzTKgtnjSMge74EzaESuDIvZ8WrqNqbNUchD9W6cGdbXokHK4hUz4VjvBowtCIt8rt6M0etR5DhEfhTGpc0D9nD9yv4jmfggMj08SryqAWHdr2hLVxUT7BHH0ZsBhMt8YHukuZA+quVk8wMJLvcS+mLIqtPIaJtzQ8KjaJdyO2Fq5oBOkZmtTAwk2m2Gcov+Z+WD6udfsQnDtuxjnvc4JHnp810lVa103PyOhHqPi3a9Q6CQIC9LWmUEaNadFHSw/UMOHIE6dWgwj6GRt8TArNcEpd3cY4Q9Y7LbBsCXI11w8OfgZ8L+aPc6qozBjEkzbz9E+QCDEsp1BS89NmbjmLKDMTKonrL/YmH94Geu9o6KlRFO+1See5r0rod4XmtJDj1wwHi4oSA1a/nYUlSf5evGC4NVLFi9PcNe1I+F9YJJMUPHQAU3ethDIDuufVaJmCoXgllBimulGXmoC36GmM7Pu/MA1Ecps6ljdefN5avwFj563e/DWSlDP1M61uk4PNgtxanGTz9T7T4Zach3GV9gER7BQtoFzxrdpczHY+Z8Oxz4QYMHQRXnO9MlwF3e3WQiTYp9KSxWiB1GxJRmsDoL3lVGdSXWkLfWdTSPFNor1h8EzAHLmcP98DrPPHJ0Z6xYLNb4RCQ1XpFTR7eqS3nFjFs9jgXOHZ16t9Rq2cs5Z1q4gGxWAJdhS03dZSbI+P4wmuYWUK2X34gLvTKe3kGZMMirzNW8zXJD1giCnT4lxp/ikceeGLuIbTUlahUZrVTcgCv08Dc+diEPdOBrYzzO+jZ2F3rRxO6JrRnnuvQsxPEdedP/GBOHLcp1rEk6Zv9+Qg5puzZzgpJ5I9K7PiHYTxH3Og9nzSjQX4a/+jnGHZtMl4tn9W+cQ6w92flMYLZaZfMLeMuRsE+IaGqwSUQ42Cnluh3dhBk83DbE7PEInWGh1fSVaI/TmYhg4PGy7N8mCayXTPKvr0GBlQzqlqUPN1FYaTJ824TEOXb1ROUOoGoTZMAgEmHlrgMwUlIDqeUpUJhrQihjHrQiQ0gpte1h3ZtvneVERGMPWe0uCbe4befaE6ocLmx+oCtD5/bHPYvQcKU8ykCEzzO2hEXMNNCOb6l9Kqgpqy3RYwNXYyFib0rOkORY2wIjyxO5WDTL9VaG3z+AuPw5x5YTL1njbzZpkGAwInlB+WM59OVkvAgZj9TCf3sepE6ntTTlaO+4MrcG0j/VxgNPX3tzkA6cFbAkOcBztEKEpOr1N4Zk20WS8iT6QO4Bruk/b9h+aDutHkPeGij7ee3apGRPvQZtKYoetG63COf7qhEchF74K9+OmVn4TDI8HQ/o+oe9OzAtOqig9kMx6YJajTYfP994FR9mnT0sV9Nkql9VmZ6Ft+pPLjdZzJz1VlA2gMgKnOPmL+5bdldVf3MeDLh4HB5ed9+HN13wyzPVhPc/8fwUXCiVQi95GVPdqDbSON4/Pqdxib6tmh7kr5TKr3LQyurk6GK/8XeMpbTsGj5DGR985UHsHPqs3ZraH+orqIBv4vTmVFvnYthYSL4Afi/odMPZdKhtdAzSdnSy0EPt2Hr2ID8qsV41LT1LVlOC3NLM6+sj1mLevuSslG7LwCtDl6kHlpQZMiOfvBRH+glCV7KXTkX2t1P590An9RWSRBUs0hQFmlnCZR3lnhL1bfhvTze86ccUCtrfprqht6yt9VkzVnPk7A41OlKbrIhMfYoT1VGTlV5t7w9q9Pf78RDnJ2UVqR5+MD1S9bspj0h/tXfZU/csKWQZfbA+I+u3iaEafyb6ESH8GA1g7YogFVY4eiHYmn36u6iHR3ZagUV3+NngzJY/PGr1+hu31jrOag5+toBhc+L/nbCWUw1hMCYMJQUXiriveChBX6ut6slDxaC+owyoK3+ajkj2lrUiuEgAgXREGeVmcqqyaMYMXKSByeaeyqSmcqAp1LffS4omyPqqjqNWTtJJsw7pSuiaAOGCrwdd8WG2AYXAMWbLPabFp6gBip5DBFHSQK6uFpIptnjAFq3HDtzX14Dkq0PR9ta4KSxAy4bNFKr4i3thBRKjSAvLvbSg4KQmUk7NN/joKSV8H9cFSeUTNngdLAtYSbxjiJ9UNUbvvUjxaBIATskCe3qu1wSn3Rr9IT1V4Yhm+13Qk2ixIX1TIxSMAdJeRhEtNqouKP4aHGC1UOrYg7IkT20Ykp+m5JOph36LLEJMFHXBlka4cqz1flTXa0uFp5th7T4KftcSa3/JxEGiVhrwqmLfYZKTN1tCrGpy8SXd6nPY4G9Em7WO44y3uCcqB6ajnBywvIzrZWrEqKbk/athrtBlqEltjjfFCprQZkyEviwxyv71EGEwZz/39tBRvai09KCNO8rTLWjJdbItYYtnnBJGNWWYWrU07novVn2rmqWB+wliH636gWNk73riOGgCheP7V633Spupm33M+b2MDPV1Tnt95WMwkGr2tqWKBuh/8fY4k5dcVVA2sgoTq7LmbRI+TCPSgI2Ew2Vm8xwSrIGvEyMpMe0CmV5YEa3rnnYN5fEla+QkW+CX71vJTHdWLP0IeoXnoLrLgcnYzmmLtZV8IBUXVMi/pyDxoaY+sKbmHhNfS635QYW6yN1RGdc6VhdE1gIQWCcnrJFOFySUIquemQ9DBGTZ6E13Qhx0oGmL3Dexhkrpi+RDobkGMyF0qZqb7PFOqyYRqfqGlnU3vb0Z3uqc984JU2Wd9FSLEjJH66vG9u4B+LWCdpt4XYNim0nznj9zPWnNbtbFLz1MNW6/h64kTjgdpruXaYps0HlrfVnu8/MRGKDI8VaHI/ttemwCumUpx/T+Dt8RrzVeu6XKljYkAg9tA1eEXruiebVmdZ0bl3iA4AJsmESRlh7KzXcKPXuMYFs1PxesgCbZP1NkbPNqJDUq8aNLuZ6P3Mvh5KjcNqzuC+mhI1+L5AH6VTRnl5Wdt3kKNJ8+/nTeOgj2yKVnv17qqicMvEKCFL007bMw9eX21z4tS23ajPqgJ6QFvc2o7DE+1tddtDrM8hrvlbQcZnBg5uKbqKeYFwqFwqRo3WyrfDjdzrKQFepIgSgrVo3AV0I9bu0LHrOi02RRzBrSs/xvgEbmQC2z53ToIxUEf44FgKB08OtX96v/AMnvYDZoKJ8sWyiiLcw3tNZZeVCYh1CtP3HKQvbmZvEE4LTO2VJQpBfbDwMKh01bRFWHsQF6NadeTVnahRyEGYTU5dgzPn7qGFWKtvTeSLplFagJtKyOndaGVzq/OAX4DhoKoaejQvWaNBqmI+PMsxb0Hvg+4Q4xo2+ped5GAoN+C9YYcI/HLP8P12QAERF457WhxIrfDIGClxKzj0eVi98TPGTV/rREGUHijxxszZuJ82oroObiIklDst9xV1YeGOmRwlz27ldcU5XbfSZOlWgQx30GUOM85QTr4OdKiqfU3HH8L3NGgIBQDcnngOGtTw7NPrOiezmS0HSwfPtRM7ClfmX1F6bomYj2T6vmSu7GaiEFlGKDtg9YpIplBJYmoadiXsR2cVlbpaIaiDOXYONEfKb0AsaNrASGnZ0QVxxC6nIJhjg13wfd24jmhEzM/4+YCnhHYMdazgEwdxvnEvJD6qS73SFg9foAOZQAxuIsFZ+Xspg/z5ynEQj2CqzpTOLn58ae5b+COk5Hdi8TCFEddcEC1ygrgJ+zxppvCh6qw+l+Gzabc3toMT0ZEyPrYngSbgdxnEkm+/ZQQD9Us7KrT/I8lCIr/psW4Yicu3mZ7a08XUKLjRD+zzbG0N7g37ECgWUKj9bbq/rZKFhA2K40QHk9gNtY5lMAht2xmaHCTTuqAHdGOHQRjLf6PhwX5GJXNPQlgj+0vna2GxcOBm3ZQ8NYDsqmo0cNpFhM5keYSvuC8XcaFzHp0F7GNCC1cyCSqVYxQm8Bp8XPLoR9GOaHgiyizP8KpXf0RJl1scVWd0mYnyTblcDdc00Ypmkk2lNQE2C7uCCpEimV7viGVQ28gf+pWsfGRItfrynRfcLkqSHfP20Vjd52j/Es4BdTBR+fwgDbXjo9Y45/bKY+9kOEnV9xPdLoU7xFL4fVS1sqvpj4BtP1kC3d4KODs7szqKXmms1dZxkeXrjtbpozBTW8KaVAA0HDAhlqKLl9JTaJxRsVjD4tQpvctLeLamuAhUgdJi8aeVWwFrnG9IZKv3/t691Yba0hIF/ACFYlQjt+p8wiPYTxrGKJqjQF+wfzwItLxvMhPZYTuRvTbQgLfJNrlZXstmkuJ7ilu/YXvbKVBcboOpVxFHVO2sHIAE4fHBQXOiGWOBflwOxkmdABDwQd3Q+qAgMDXtLnyDo5hx2Flx28gFL90uZ22Qt/Za3kloJ9an1p42TUqC/mVPSkHEee0R5gDqBO6XJRSSxcUeXo4HTd0XnwEeIKtPm0XDRneyengA+ldBcoYxWUIvYHMYhlvhY1bo9Uce8CgrfPsbJ8A0S5RH66sO/yyl0sSDs9l4x98f+mFPb2a25/31bdWZjCuQ/AZBR1EEdaJrsWq6vOJv6my9LI/wU/5jFQ4qYsJYenqaPuFR/WuDoIQ/oMuYTcPptw+3AgIutyseBXG/P9YgiHso2e+jlE2AzzmlJ3ZWGPtPBe3cENoLCM6iUEAK9ltUm38bvLlZCwvgA2zGX0od3MuI57p00vxVGJdGOTDRHFsn7H9vBSujPq6OYF7ppWsXKrjWy4lAEhKYJLg3AuusnC/L62Kv25rNK/a3rOVTS5G1WHeYDKvm+zcRncbXCOofZ/MeKz873Yd0nE2tN4dmRNuw3s6zJrzdZka8I0JtBnAs9y899nspe4PEc+dFgOpivoqhqYt0Nl2R1aymWrHAZxiby5+0uVtBE+fSX2MSalW1w1r77QNBi0Y6AKMN1hXCWYhUo6YTYoq4MRZ1nChD7diYaPQWZrC39PEnQnkythUzQJqqWoLVxEhr0y9dT8XnR9qR1LrTVyH9xJyWupj0qMWBSB6b10UKWZDm4nDXIFP8Mc/CuVNiZWy9r7LwZAhPMx24K6IUD9uxaDNS2Et7ELkSdWugKSOmxr57WrgLmO8YcAmbC1j798vU4Q27m+Lb+ZE57RaZRd8cKXrKWNtAhyCDtHT+eMvvHQeSrSy7eECKB5IWtf5MTCOwiDebW4lcEgjK63+946S2VwGjFphYExvlDQFY25NA88VtMVYI/mmjqKrP6XwFnNtgcZVxwLJjcawdd74Cnapsp61wZPl/6+asCc/avP/ERz44OOPkRkJtuz3A4i9tJTGEPUrKFdep7uayYbUkaprTocmGwthXlHKnM7uJsnnI+aDhWS1UEcHAaP+91chPuhMqAvzwnKTI2D0HNPS714znwAfo4TnLpeJC/XM1eUmv1NRntrgFxoclgJTrOhIE2T870jombhC/Dna1E79P0yWSbfP8OSWSBxNcn5wQ673lg6pIlNVZXt2EesoZrovmGwIYY4HSwA+M4y9/A5rytiiyMJl5iddxDUCAPTqz/h/WxK72v0RExT/0jGLpp57VdsZjlpOcY/lyAn+CsH2jHi3M9lKiH62k2eTbbNNYz3/nRJF9QkFCB+FshFLDOsdFw9xEgedEcCb4nu4HfQFLvCHqkQzI4aea/EdjjfHYD3mBZHCuhiIiYbEXkcdRoFq8NlUCFEiIiMfuQoBjXa3P5QzsNMZDrwf0HGN2F8aM4Cv5tjpp83D3Dee9w6sgolVpUOBfzTNhAoorNzik+mDgGPp8CKgSEL6dxasggfRLqqepxrqiNqtWCQS1PmdMa3/qdTyTQRZNiggYrPSnkgvXJkXznTiVKi2gaWu+fAi6db7EqirbrYTqAMit3M2W1yw0QFx4a1546K//gIlfqDNpZX4Ve9+kll0TWwCFa8cPK94408x1KzsF9YF46mlpZT+v6lLnl0e41Bl3s9zjNzJHrGpjdZn6ezGgfeoC7iPREFbVLo1vGwJjxAKu/qHrfRU314XwRdKeMWQQ5tNAGrVXo5AOUv1M1XEQDsb3GzsU9I/48F/2kLFTG+BuIR1X8WPH+mPTWxMPpgtuOQhIN5lEb5oG7iSBDlI6OeA9erVNV0oac/iPXE4Zax01Dybazr0LODYMMPa3QlBhFQJPUcznJsCAfoIKRuyqylleUdUaIOzXGQwkwFQ2L5Oy5d+dKpsXHkab59vXvnCjsFq3alh1O6Glp8zpLVALWELL/FsxydfOM7LdAvhrTlvPmUocN4zRusV3xpixlLtp7TbvK67Zw45CIGr2fbh9dXrBmpQSk4yEKMQKsw/3piAJJzbPatFvIKUmT1JWp9y0Bo/SS4FiAo1b0UacsxV5Tuj6OEvJdarYtiwUUwWboQehxIib2S4o8Zg5k7rEPdg2xcQ5OpL3QLENKPbeTNUDwpnHySWk+BUz36v/gKLc1FXtAX3OPtGdyyR5nmgRAjAlIw5NHNjfhVZ3TPIghBkxuM7hejs6SZIGIbzix34vJyJooViPVgGZ0EHpHOau/e4bMTmzD4dk28IWgTW7I44inFmbAx3ztlAnwHyOzQnWDSCTMa9t5AGaK02XBgsmKqeV9r8X0T5deQgX700YvpbcGe+y8UUMXdLkdFjumga6VtuysH0Gla2NivXFmV1A8V/WPd910yTI1OfzX3DL8sOD4lG1E90/6gEpz84EL5wYXTuADohwOau09eXqoYZaYmz7ng964/5EBW6XbtnqijUf+ya1M23tHGKajz4Cv1uzu01GsHJGLyLFuHkBkGrRCzhbXyzDQP2ta6XrD2sq1xiTGxu8wruZiQgbaVh5WT8T4Sq8by+1RhFyLKQjOVKrk7mLIO9rOq2Qjdvlt9q9myIJ9rvGlF+qqRPhdFdUklYKIIFTMnEvYMLxgnZohCwC4zUcsgmFGR/C9h2dNlRMJ0HMhPqlqwETpPbNxYWamG5uDuEM310QF+EZnKzpgOi8R+tpjiZHm8u/qqtbz+oabzwHu09zordwWcLT4iSeVXMaOub581ZJVCKpFMmgxaC1yFQsMr798Lhb6hmv4R8TBMS8kM4xf+FULkZCQ6wbeFvt4fO+J+1M+FTAB79Low634l3QSrAwdz/ceiZdgzYFPPFIGr0RjXSTG6mTU7Id67GCC6lW8oqOKZplYAqDMsljDqt8m9M4aJxsLdPP+yBGvw+zimz00azBmolXHBKYBKRPXFWzDLU3z+HJrhqs9CXn+imHtr+0TXVJJJFCptF9yWnp2tclQRh1lw2CrjS5k2lnfIDAYCdE/3nd/VmcoSKiqBFVtGbZW5kU0CYcbfo+Iibpjmn+kB1Vme0Xcru5VYh4lVA25YrC6k+JK4pzayEf9B1fgt/QEPTMEkdB//XB+3g2ZIjQTDyrha7YNcNPn3QaWzyT0AGp/Qx1rlhBVndOwWrWArQNf1TWQd4WdEKiHwZh5rd6vAK2aL+v5k0SPuBSpRAaUhw8KFnpVOtQc+lOocIwxdF1V9WcSKnmkdSf+jiUbHhPU7lua+epUDR50GCaCROD/hY1GLBTJi8f66+k4KrbD1xh5KuCxsqo0F9PZN132kABlnWSOgh9ZUFY6NY5JAT9YKKOvSFhLO/oz4yErnEfRKd5LkERRF3GUm/j1lWTWY4s7FmSIrTGerkISVc2EQRWxKiDFO9HfD0GNo12QUBtgzP8BoAEXYotMMF7J//ccyoUqq0H1WvXffIYhfBV97oLN2VxAD70r2bqGvmsrUyJPQS89WUzNYHpglpKmt1BbFnTA+Hvpgmj12XMZi/DtK49BAmaOvCHs+xDjqfWmTz0TUABki2BY7NXzd0APDHoGIM53MjDc10bAaxwEhiRQnSj8eqQ1oZNG3sn+CMOSHVfv8/2eCUXUqBn/MnVT9VOsuEZZfXhmDh97glU0r5FgWhZzmlL5VlPYxUf/NoKqsSjSXrLrjoEQiBSmVqQ4IYKDex4suWcN5aonqTkWK4U2ITDQvefcIl+bzilkmBm7F/a67T+Gv3Schm0FlUA2ljPjI6KURMbOoX0WG/hmsqkm5gmfDN6r5HkfcfEW7v2ksc0xDe52eU8aEUSRtcAc3xQJaR61kzOZjeVV4PD4m/GVNXlu6JZ7Tns2XwaIAe7h5AYa5UQdFyC4fwBLDB6Dt5jegcYfG3rPbav1v2a24eRde6jHSpyWOFohOr7vnbVLe635QUh7qLpnqmpQPbC4D7UHf1OPdHWmy2uPbqwlyD21kBRQVaTUICSFXJp8+oB62zKnyYyhJiDWxsJrCvOv3ZNLmV7CiTFCQxfrBNUabtTt5NQYdurKgif3EJTfrqFpWcV3Hbm2u4wMseTfY27Okt1dKLPZw0Y9odWNxNJPtuR5A7zz5P44miIVIkPw7vkSmAG6SCk2h0mUsKYkLaixBcxY5qmUmEdKEKoom+FjKn9w43smKjmoDuNnzBWIf9VABqzg81MbNYU7CJhpwnNArZWx4HnnjbjJ4BXEa0svAXssaxFVhAkNP2J+1WeFwjhRFHZHLpQInct4wt55afUDGroNKLC8/2vN4DUE/0BU95M0wASC+e0IMl64HGbwCY95pvmV06SZopvetxByqerZMHtjcF1Ps0T2RG1mIM33qvTiEb10scjvYFq7RlROdVi9L2ukOTb/jrRqSIJt8JRl9dkghwayGq/TNa8nzpBJdicqEeDsKkLw7EYjazP0uL4wOmy58cy2OzdTQz9SfXgEd4HHYmEMeqg3CCndwLBRw+PpYJUe1SbooN1PynIRqCYr2o/zNsuRe/wut9iSo52Cvr53FWojwcWIOOuGmwFFykdzatUe9YUOSd9ayIIBSatOYTvJ6QcTeeBxMT8gh9aDENbuRXhuClJQ16PgN6P1tkaXouDiynqQVFzHs4ZWhIALG6dy2fE6S9WGvfonqXsA/ENnd/rTNT8R88c0O71YhFHJDWpg4iRmKRBNXDeBEZFd8vBU0JFhW+1rNBORpNsQveoe8jJLKTecZNLu+XeNAQWP0HtveqB5k0zpvacFc3QgWa74JWQRxTSadF9tN6bnT+uKxo6GJCdEprVKMA1TeFmiw2EgmPpNmHk2yo1ZFPfqRzd6dQ7yRzqH1IU3rTJk2IdSmLIKak46pB3UacoxEBGU8vGkhtmZx2AddY3Oj1nFosJQY/iV89Qgb3K/Cykx6SJxXif5N8HqCQAuVu8kBOE0OI1IaXbtSCtaK0Shydn0L/awHzFkjKrmHx75nRbQqPx5QODt0SrHH4+UBaNC27BGYKnk67VI8JNKdoqvc2hBu+9rbPrRv8NpKJ8Z5DouErdPzhMjQKP3UJEcBrwlr6trqND2Ttss/ucLNmwU3QxNh8HEVMrULUGOAwiQyicFiSuxX1jpakk/GqRTYMBymPiJZVy7v2GsL6miPl9H+gp53WPSV4w4WIn5wySHd4n3dlCU5xN2JUjVieW+7zKjbLx7yTgmncphj3YeYdNP5sq3D3aZFSxeCkdpkb3iDsLQotcVnUP9npKUYgI2dpnbkIADRsNLRPcb9mDOlwM3VuZ0kBgGE/4AIlBti39Vhv3SbiVh/Pa9bLRNJ2XCV8+ZpTyVkgmeTPlGK0e+/l16+V0bvMug7dzB0XVi4/r7bAdqi3cvS9o/lkyV7Tf6iOhlkFjoGDAHDSE7b+BiTZxLwEhNIbiIyuH3cjeIC6pjca1bMgTyVJZVBbLq++xfTiZ1p73nIYe6w5UTO7/i0dsQgq8g+bHETm0uWi4JFzMNQgMULfLw61a62tcVszRVNc71ifIGIk3xZ7+Xdkr1uB7Q0NU62aFh0bdjOWgv+waiXoi/cAj9G1XJHv1C//DnsL6brl7dWO2gdTQ2s6uDuyGNhDPu6jbnYcSdX9IvOSos4l8qarrQ980MqzwtkIC8u4lwp7sFf8SphkVKasGq7CIBSrxHOu2XMSCCd1D9XDd5s94SFdwjRZt1f3brCmFmkmkt7xCTw6HzPw+vgKTUF3DdP+gOfm2bFQWJpD1lQdJ0YNee4cqms8QiVnOe4aEFD2YD52qcmezA7QuDtHLSdsr1mrXGeFtx7NaIA67sHDJSO28wmv1aRx4ca+cJff3QSqv/6tu5XbTFyKzrC0p8esVGtPW5p8Pr+Pf0C4d2RV9RIKeqqwZpAmeLZMfzH78A6nOoJhu14wQD/UVxwZnaIhSG2/COeGSnGIBG6o7Qqeh36H+EOJkHmfiVfwdp4pU8fvTeixjkeUcBCQ5E3TXMVObzPfHZ0YFDPIFg69n6ekVVb4YvGgpbcrGMMFmE+IqCOWG3xjMRiOaak5kE/aviNM9SGvpRkEcnnUviZxVgR+P9NQmzumAMQiOvVePOLc3aapxgk/k4xKuVOqBa05guiChxKqy9K0t8gaVgJKYaDDME3WouNJZnK6VzRR7aRFdUtDQwRmQh2b4lkqOQ/NCuHbex1zyYBO91CbWwlOYBIwyWiJc/Am7Tc3ieRvgczBVb53Y3HB+qIMpKGuadB5sGgq+MrgEfcHO3AfKThAacuGjvUThUilbvT9BqQoTQQ0EoG9rgTi74ZRgkXtN9tIZnejukb33V0FeFT6xOWXXdCp9T25JxCbpw44p996C/4cBZ+q1uNEInSIJePIFcRkznF0zoMP79vUlWs+MYbLEs4+DLj/DrqKZ3c+bsqVvfM3ANwNaXNzNyk6S2vYIHIbd5oDAgIKgEcZeQZW+U6558RIBX4erZvL2UpH1VDcmb23ZMdhbz9yYrva9X5vObwN9EyRzYw9iV5iXrgmhAv9vLDYd2xbWZkI5NNBwXoCARcvGl25X59rg4DV0SraC14lkLpfV1K6XzBZTr6ruGhUTzYZHn2UxFNGxflpetyZ5mJIt8jING8GmIH8pOXz7l5ZmOWT2B9vc9f5lZ3ss42JVr6fmKB3GbL09tuZCqQrDdK3f+AsB2/TNgJvieWt4Ddr/oZVAkiPv6Xc/xQ8UtBlHrU272Moy7wd3pjx+JHIKoXVXS3Z13+ZzB1BQaC6zabiq7bz2O2T7KZsm/evMgeoJOY6cPno/u7AN2BaUD3NTdRYrA8bUrLw2tR3ti8Sy9qy1YNVUxR84PuTvepqouAIM2048o53MLr98OmOt2xfUwx/iVJHkYSa40sh43/WtapAxdhwKHMaeOlaaWhehzbZZXtSGk1Fx5r+RtgwPFGn6yQSsQ3+vCoUixt/HAeKVlp2NgwlxzU9bZkXoGmmfRefbPQmXxK0W9UMS8XU2b28D39GgNtXT22BktYdRvN5LsvQL0IGRZLeuAit+TiQ/kxZkaXWlTvJI8AeI3X0Ii6MFPSsuf3M/rqJMfAQc6/2tANWdp9SuVjEI/32L6ay1aNdpVIwVZsybrgUywQF4MVCUNX2H1SLjMvnN2vcz2eyYHhzGNjSh9OvYCAlx8NnoziYN0mghM5LjPI+zke+FswgPdQE6DOc+mZE2Hvsy7Fn3m1/uJXRobn59+ayU6gb3Mv7A8asTH+ID+vFEZ3uFWFVMguBaGBZS+mrbzp3HZ638Qpm7v9xgGddQnAznKPaiHJB+yCaNfYX3OoP1oT3+4DfvLGhoRVlrXj1Z1eZ7Q4eDEC/nQIp4tJd8qVV+H7h3Zq0rhn3dtyA7x99xrXhtjlL53/gWX9PulfIOYAAYF5TAltchrKxOg4NW4N8yaXX8OEZZHa6Qj1WLfF3Vx86Xc/BABRjjLjgVF3ZtSzc4A9FrziA7BizxOdlJkKVMnTZdegwYszVgGIpEYZTbr13QngyuK6AHBmALjuAM3uCbPDZxP0DAEMIOgA0kwCI2fyW3IljrNup0B5XgAq7gBu7gwT2pe5mK9DGn+5tUA0EGbATswE33UJacAKR028EahnkpYDU2uFGwsIEVwbhEw/6heUOgRaqO/OAx1GPXIB8wVJdfxbPUdZYWWR4wHDwFL100jmNGxO9TxPyvWSwElHSpcJ3Dzk1pAXaK1SBbVw8AwPCgZGYZANfMNmNnRb8ArnIDRMUqRP/hz0/wERiQP/muWvLYFpyauSzkRM6GvOIWkxErEisRbxRvFm9VA9UO1PZcAGAAdoAHwBCoAZoBKjAIvAc+ApugGugC4iAHHgR/QUaQLQRCHFwGP0EF2NLd3j3aPdMDhfAhUogaooMYIrYePh6dHg+Rd8gGegzlRcM8Uz17Pc+j19BH6G/0PwZhOIwdE8HyvAneUz7RPvM+z4lXJC8pR6qRNb6vyV0KpJCUOqVF3ad5aTwtS8vT6rSvf3GgX2BtYEfgYOBK4Gv2E/uV/c5hOVaOlzPhvIOIQX/S8ulP6V8ZeEYzo5PRy+SHNITQQoZCNrNs2XBCLaGV0EMYJUwRvudk82x5x7Cr+X8F9oJCwTHcM/xRYb/YHDEQwYgYiXjOs/BCvA7fQ7zG3+Sf8T/49ZJ+yTrSLtI9Mi0yM7IicolkQfovAqKSWBDVGLUYLS7pSUZSd/R0zHVFQBFXJBVCLDV2IHYtDqNGxEXGLcQ90LS0h9oXXV6vTFQy6ElsJreZnHRoOSXnJa+Sxe0o8myKbcoZ1yW1Ig3pbfqivpyfnF6dkZtRmnEv+BWsB9uhaGgUZlG+RvGZq1msCZBgE5VEPTFOYnK8clpz+nO+jhJzT+XujeHHJMas8sh5LXmTec/G1seNJ5ILBgvh3g2w/pwaVTxbaqx1lU7madF21lFV9KqxqtWqk1Vn/L1vA6rGVHNBGd4gg1l9usY+SBmWfbXr9ba+vBtvu+ENCn23HxDgPl3ozxRm8suMN12fm3N7ES2qm/5RvkJaDa2FRvinaC+wOt2NTqRT6LP0p/gFfo83SUhreBt7m16bU1tS23Pu2/HAOBwFEhoOG0GiglQAIOa4uX3/F/y8GFctTA3THXT3nT8+8tKV70diufTGcN//CUffvfBLYUR331VDsHn4/zk1R281xtSI//sP+/1+uZ/tp2/ub/pf/3r969W7V29fvbxTcce7TZgZzGpmFZPMDGay9lCP6ra71dmV2dHZ5FmvWZdZu1moXZ6JmwmbCZhxmR6fLp6OnY6ctp3Wmxqf6ppqnCqbKpzKnSJPRUy+qD5WT6vL1fLkyGTIpPOkxMTRROWv8lF5vzw9cWJiZWJiwmU8YVx0jDQmOLqR/c9OjI6PDo46jGylL9NH6f10dGR4BJ1cTi4k7sOLw9PD1cOhjFqGP8OJYclQZWAiRARGsPBd+DZ8Fs4Ndg82DCKCGwH7cbS/4V/yL/jn/fyBxIGYAf8BjPvn+vop/Qn9Uf3B/f79wn3vzJ45Yyx7BXsO9Uet0nOyx7CHt7uoO6U7uTup27gbJw/lR5nf5dnl3mXdpdWl3PlVvBIvxAPB7Jzu+C/IHZ+5XodyB8hm2vvac9o52vboNm1rq2iNbxVt5W/lo7/AI/ROegldG0B7geqoI1R7aiI1iCrUcqpFsJnZbNCMUmeej8vAGu+S1qja37q/Xve11CPrbpVbhkVo+MWXuI1XeIzqqpbqGJBgBin/4lm2ZWOVvkrSIDVQPVVWsJz/Pro3b3kZrnSulCL+4iHqcqzkw7l+ekvKSxhhUowDT0FO4VxBbUF2/t0xm6ytSCfWiEWiS1ER5X/4Jrwb3g5vhuOUVkolpYJSQCFRTEOp4EPwJHDN0PT1vT1vJPVE6mLKfWckpSclk3zPvmMzyHSyP9mVrGtrWOctmPnOfGu+MSYSixONlUMVrslp4uqW+kwtj4uO84mzisMqH5R3ykvluiwjS8rMmJqYzBifqPGoJNL/vHHFZfA8eA48C54GJ7AHH9kZ5b5/4rB5/sdy0nbcvnicaf1rAlvTPwRHzFD15+ahxXWHDzDr5D4iqyYLjByoV2A/A9ibTzDcBE7Yq8oBrs7QNYhd2rTbVdPwcQAsa8KZdmdFVi10MUtMBIk7YX/CmZpjJgP5xcwaQDQuGldnwX8mKFSaGRQz+DQzEoZOVJqKiKJmXdXvNKCpZmbtiLvI/JF9CEVK6Bf6wwoTrqLVjA0uBy+mEclNY/boVxVzvRhys29d/AKi5YrXE+wgxQDIyXpob6HMTfk7DaC830nlKGjWhytrxLPwRu365TnQL1BjvWXL/HQcVXxxdB1jdDJZYg6ZSOLZRU6E3eaSBjUanSu5F3vJU5FMGqEb7s698iVXA9WHmtYpPxyqFyGrdbvZ8JXLAW6UcjdnKFKS1buo05AsqEF1oEjO7mySFDv5grYuRInIl0PRjrL2qcJUYaqzVKzUk944wCEdKn/A1QzJTZ823Bi7ngI2Ef5BaJXHrnMcScQzMvp4keUbAEBvK+so9juRg59E/IMV0aFEoield5XGIVJxNgeCEusoDSK9I9dZhhQKv4wMMTKoIhow5a6LIqSJ/VCVoOKjVFDJAR+VqNemX1j0lcQn3R7qFVfkVx4KkQAA") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "VT323";
+  src: url("data:font/woff2;base64,d09GMgABAAAAABwYAA4AAAAAxZgAABu/AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGlQbh0AchXIGYACFABEICoLgRIKUPguDWAABNgIkA4ccBCAFgzAHhVgbyZyjoqSyzkUUpYM1aWQg2DgAKO9N2X85nsjwY6uClRPVtPC4KO8z4wnW1FKCyHhgGBGv+MjCZB/9i3/4m1uhnFb7yppX+eQYHHeXIk9Uv7f17Dti0CEKFS2FTElICiMRwkP5JE8j7z+Dcq7ZJFXEiniQEyup4F6smBXxQnoQTkQ5EdeX8fz/35v73Ok2qcsj2IqNfk7VT2kCQ2naFcLhAGet5/9X93lD9zm/J6hANVAFegN1zqz+C9TbVOgONFA6dAXierAK5I7015r+K8tE5QrkgHZLuNeJLNwVV5XwlckBXS1vCgCusv+z/O6iv9rMRN8kwd/SGges/p+Va8683P1IW6EqmYwFI2v1JXniK/ifY+qfTL8qYpqCpBSAB8RGA57fTQoACowfl/7sveavNYX7sBVK4n9f2ndtGsKa49KUcbDdVDgkwu0t95BYtl4OizBIJAihwf/aq1/0V3tTgDQSsojt+Mk+43g3WW+jtck16APet8/tlnS735Osn2X/2ZQIW4CRNMhiM2x956fy5Hb7skxwljmEUY1RdaNrfPxlXsPpPUlnlt88VSjyaEzWa0xrSLuav5kJX676FysgdgQEhDX6f1MCjgCLiDvkKFAoiOkU8uuVYAxADDQYZYihiH1uI+64g3bPfbRHnqIRME+rBHWaoMuBW18htMASA/T/CkEnaVDe5zwE3j6uqTnKZQio3y8IaI6aREpcQEgRRlqEnjkL3tzm5d7cara4HuyjrhHSqGEWN4mFO2a//0cee+KFV15746133hND/dGehLhkqDj66Z05ATuTIq7uGvHNG6I89RKBekYQTzHk7WpCqVFlWLF3seVSirKMYCml2yCVIo8hL3/IbyKDdL9d8jU3OO/zCATCJNN4Y4hIroPadfKyFHkcn8chl22nEyzJlyHtbn573YB8jemKXIfrwT/w5311N6+oh1qOWqTJw5Yf62+i4P00JBej56tBrsvgNNbgOkdDEgWISZYZD2tYfDrE2S07O/IrxXEJMKgpaswhzg5M4ioBmwF4Zgh8/n7uVmBNT+aUknSVokCsIvX0GhlVaDFANQnCN4yErffmQGjQjlvyjpZPP7vZW7MwevZhBxEfFcWzaDmJznHphhP9SvpFdBGLuK7VP6BLRrHo+olec0TCiiN3NBez5MCtuYgFe67NGeYUXJrTzNhxbkyRs+W0bEPI2HxrQPsczbLmcV3VbMLrpfNoMfoQnvZVfXUVuF95lRE32WV2lh1nBxvvBsEwmlFMxAgTMymTrAvzkeKkrfMlBXEcEFEaRYHfzKsOka3IUCvK3o7hK5xeIYMZ3z+DeMdymoLllx6MUmIQit5AlAwEkSG9mZ4oDuQIRgfaMqNQLIlNTcQUEiP6Mna4kabQg+hGCT0xKL7kaIQCoXTlMIcIlgWXkAIEMcO7S8pnQYT1e9OegKcS/VO2Psy39yiCGpHzM+lIBxHUsgoAV/HkOYPaV4CpGWa9z7ivL4v8dByFvQ2a7cBo7iuLvAB5LA7soEEBKjfRyJvKlBFwjsVwAkv8BBviP0lMNnWwTtf9etgIzdAy2mdHwbqwHqw325kNYePYjV573rbe9v8HS1icEEujir6oHPSAllbasU6sW5fBTyAtcA90bxg6D56D1T/Lv/cm92FyCL7fAN83eusrmbV7szkvP4qAOIZ1d/e8ehiWZTDgf1wz12LzHXDOBUustc40R8y20QLLzLLUKSectNB5DHMWrNhw4MiJMw+eWF68+epJyQ9HRS1QkGAhwqw23Ro3LfdGuHgJkqTIkCmLXqFiJUqVMajXqIlRC56gXR99DbDSdaucsdc8+xyy32E3XPLaZUNsdtYmV7x1zWkTTfLCbRfN8NIEQ20x1RQdFpESEZOTkDFjyZ4tOwruXLhyY81HV5101l0Xx3QTQEPLX6hemkWLEClWlBhxEqVLpZOmQI5ceZKVq1ahUq0qx9VoY9Jbq34a9NdDnTue2GC9HXbajiBtK4AxkB/IA3CxCVzuAumBzAEAhf4uDjR4Eyz3/RfsXHsazg0pECpNQBN5iKHRGFSLbZvQdRBOfTKTQZDwmqrV5aCM1vInuHYzLG/TDRbFiixCPaJInoNKHTb1UVBQoSI+KtTqJ6qK7ynJbEmiGaWxDzdbVOoJUZMAeR9naiglY23J40KSBHBseHrpZ3p2J3g2ik2juMDsippWa5yHWVzdFgOsHVqiJQCPuHKes6GBZJKSAJ4uBYTtSEt/B2of6GYQkB0tPhvicLvJDbAFIpGJsIu/LOrXkl8LsNOntUgoMVVVTyb821E3p2YQAE+kutO3QAvAAkGxNb7uAYQS4Byy3B40hyCsqThjVgHu94f4BA95FX0YIHAV38fiLAg4wS5vrIAIbFt9C9frxSKiYKMA/1WM5e5N9WnnGOsr0pjAGAMD0mmBsiqthRY7bEOzm06QUgCtiG3GqrCyvNEY6otS1iPSakFnU4AU7wd44JQ8HYuTdY6S3hF+pfBYIAUn2blTAk0dbuDwWQGHkdNCHN/7xqB6L+Dy+xP3FjIroRhFJ3fXk9NQcVpMDMGdSUlCXlYsmntX1N3nRemYyVllABAPNEqpdOhUBIq6CjTds/gvSSzS6dC210iiY85K+URgDh6l87dAQAlFtLOubqGNdkFnAiV10461usC9Jd0peTYqd/faKDRoEzY7S3qAPH2wcm6kKPQDbfW8Ba1uq21aHhWvouGCbwQaoS1oju45+sDaA2Ttqr1zA5prpQLhtoIvclA7bAfSokDDJHNQmsfHTcGQgfzR7mCSzc8wr19NPzqGCj4V2McOvvo6uJg+Lu8zwNBeQbLt1WD422leDR6hdtHOiRXidxK4zHGOrBpzE6HF1WPe8gtXpeZdzxiJp2AVVpExXGNl0vGta8UaY7TDTYfOCUWTZnLfT1I5+H3qig7ZFzbYPq2hciP7FWwfoBNr4RnLLMzXLwdmyeO631+A/j0C9DmGHDidfVnAqcDog8XfodiA2M6nneRgGwdipDMCgIx/JVeKGLrt4zczCLXs+STn/W5Xqci8AbGmcPqNR6XuqtK2j2+jlgFLNM9qv1UttZ0gGVd7JxDVDXNHG9/z5OZOkpFRJpm8juSBHhKe8LxMmUbRVJRSc9iqBAwQVShzzvJ5Um1WFcm185IVzOBSQN3SBL52dbmPW8eQO4T5pYQT2AbJGd8WxUfMPBGXkzkhmc6VA3k0QaFbPRHer7TD8nm+ShMUD1802fRs3FXWeq2BSROKpsQzF6+ijLhAva7gILdJ35ZmjobNFgBCdPzvbGBMJstCQoGzzVGps19NfNDLFUU259DlrttklFHB4Zw/bkqT7CbXPM3OZ8ZcY/MxsWPktdTsHKIja6eQanejNUE1dqG9vEPlWXYUBo/xWQMUWjqk81VVqMg45otXdqeqMAPNqDzYY5PpuU+LjvZI1jRO+2fQ+wBKl4jfrrUvSNI2KOBoAOklDZaa95Gm6vnGtNvrA7ybrLNQxfVUI0q6/3YWcTdhN1GrBmiKww6r0AAMr4Z1gCUf289UjPrJbotYW4cWnttgpFqaMp8J7ddLdHWv0KJ23+dNELhJAHU4KM2NSm6syWRbzPhwpVd+fgeBKwu1I1t5yppePuQjcg6XemaRY6sgN28tTUzue35I9KQNjuYhw4qJgj5GnwPfWJ8av0HIGnGkoVirkKk+bzEnn2BTe+M+I4CcPTt9xAHSNTx6VZpWJIpQrgs5XIcBsccGeFcJhLM1nD2cnNdjKq3it+TKOjQyJ4Kz1Uo0S4Bbahvri3Mna9MTAly9z57sWVaiHXLcHHN4V5emKbGCFJGG1rwcL2WZ+XAXrLKtxy0A3qiutc6xSHftdsmWv93LrBmJXFVALtXHQhXqR/7r+k82RvHZyLkvJVSNipB4/7XNmJi0CmV5YX6FvQ5KrQkW3MwJPPLcyRsolllI0kRZAgy+U4lN180Z4TKTbW1RSzc+2yVO8e2XXeZf8jlW2fX2zm7814wFdVa6alhVuGAG01ADBHBDpE5atmt6lRfF6aXRBxDxZ74Q3ihq/X/PuLQD1fKXwpGzDVq6ftI6SclebYgrvolKIvUg2ufRq0yjcdNFySHLq7rEkfIq572PaJMCKijG0bgt+cF+9A6+VOdu6VJSOWu1V1CLJ/LMTz6tbCKDPWo5w8dmGbJCyBbo2Bp0z7ZY2esIWFowjN1im/eQImMbn9/2tn1rVo2bH7K3QeAjswjbPWidvxmRupAqeETpUn+TvQ7GhqNCVuexIM5FgpNlA5SIdVPWPS5P7kV5v8L7VIo3+b0RjatV4HKb1BrX0staf8FOWEYZQtQuNRrV225uMwaqrJfmzphrUjIvTdNy+DrcJmUI4Jlms7iYDXn+imi+rpsVqVhbucvQLMAp0eAKFocBfzcv32YsmHsI9LT1BmCJ7VnqqzOruN3iVIfsg/IYCzuXTQ6O5m5DZId+AnD+TLAjIpwHLss4WVSpYfttsJ06M1FNW2k4JF5SoJ5Si0YAkkjxSp8lBo/a8eSxIbanGP5tQrmC2lVPGVYNy235o1PW/X/wmDJE/VnbhXeiaK0IsdeebCakUX/nqfHERPurhaZGwTZU8OlDitO5THZqYmWlZP8TOthEU+xQAtOQnVKcm5LeuRZfwRKxOfcEzi0UwU5K02nLHF+k32kQCzvnEs8ZziV8NmZHUwdtYlb4+0Ci2Tcn/orU/tmo6Ic7BMock69ro3WZDYIKGVCqyp2w6Y44DhCdFr8E6iFOEF9ic7Ni0b7bOMgRj1sTsPkXts/QKcSltG2JVKh3nNK0i/eknQveLZDsApsDu48CwL1+m+QgUjnyNgkipUkpz9jnOVUDl/zYC5nCAmEtG1FDT36DYUMh7579VgHAUuoNfW6Fj6285yS70Fji/Kiud67ddmcF+lMf8O9Jm62FvAiMPH1whqSwJ1WSFXoIpApji3qDveIV9sdbLanfqjSrl7CZvCOQIUOTeoOLFux8AffshXbHpKWZ72bo1E6L2LsCp5LFOVvEowgPRGGgVwMO8YFpMbC0sWroLNAzHxLuW6fLhC06tNCgC1caBB50jouiBC8kljYNOJI8ftEYIiL9jqFGArBPDJ8v5gxHUC+laL7QRy0ruIPSXLCs5PYLLCu6gxKgGmPabDQKAC30ia79c/HOt3Harv+k7Wm48eONTYfQBzsMbZeZiqw+BwURCYESX9/T8djxGO6Cehvoml1p57OvQK8H0ahZexGiGjzxQOXIJ6dVvfb94sJbct0JLu3OInGBVe5yU9JTB/hLxg8NwaHLlJtsyK59RX/mA7qnue8QfME0l66BhUNGXf9eAj2JLzSfILEfpoL0KOJcwdmt3QhbRtbDubfA8rRHYHk6IB/gSQTWrI4YrM8LTqgncyLIyJAhFzJTo13oygtZhLjtsj3qqra06NGBOeWIEymPfbmQ1N6wrCZXRMcdG3+Ahq7tSCD/jl0+bOmIT3bT3Dp3Laq/SFK6nMbYLoRBhNJLW3MPzFPTj2Oc6f4Gv3Lyv+SDEG7fVy7UBi09uswfXjhBxoyVS/g9PlA9PUZTfvQNDFp4qpzsxpcncqaP9GHx8zBmjGW+vTOLxHtfrRsTQLseSNChu59jmfdsA83yAYeo1jnzoCNhVXfb5m5SbyfoMH5B5cHHx4xnNnTCk4o4nzsoOc1dEzr9y8uN4PzaKUlFTk6ay5z6XsDp/Co272eN1psOcpB5MAeepeqNjTCLq7ZK0+pCqLomRW/sTCrq2VKpwwBRomfTm2LyoN/ZGBDjtumsvA+v3L2h5CGYYUZPXDhk8tKfljI4Oe75GkTfTfsJV+aLDDAvLV8fGzhZUqLRS9Pjqnu0ZTwYVHTYUejxW742VWmMYUrK5wGGb/5JBiLiM0aAl/gpxqOhgotD5slhLqq6o42tRFrrqn4w5x3+i0qxxznS+ZTmFFK1D/Sggnskfzqk/8mUqX+cw+zfMvSS+AC38Jmx9sWTk1B3NrhATyqVhcUi2i1kcY6e1jzS3SD+WSRKFez4ZRJBA7HCSFRRvw44krUM14wEZfjzS13o8IemtMhW64aYmnIKyDnxFgZ5tlpRFlyvLBpiXUuqyutyELOa49Mwd9DlSmm8EEzfwosRQ8Syi0OWdFjzBwHe9CPcl5OOe8Qm3F86WXu6HK2VO/7gkwU24gLF7eYObQELexoGSsIFp22k/4DtJqrl0hxmeIUr7264zmPQbp/SAfPUuJp7qrsQ13ef0mp/0GtEHS5qZ3jogsV2jnBQI8M/bQT3dEy9apCnoqqisW7lmtqL2pE2wisbmfnN1v0xJLFM44eySd9i4PcH3RCEyRVI34c7eJnOWAKaUOh5aSUNU3ZjuxNrF5GqIzaY55uLq3mL5PlzSYBqpW44M4NXmHYI3kbe/EwLl7sINq2Md+Qn3Xm9ZAq81ezIpLdwvwgRbMlykGMI6GXm04smeGd9pTp2OnRiDBOS6eGw+YxxA64t4WbdzRlfXX5AZq9GCDfy0zMeVITCmgubGUNo1wYy1nVuJzilAipeIwJHfhsnCWcO17sDdYcTo3mY5+N1zs0zIwh3fANe1BewSbL1e2862Dnpr3o5uqIbhMrmf47MgPNZb140scDLlFHU1wt2G0+81sKfa78CPfekpxjMOEIY/B7KhwOb2ZBnPcPRKxC/oIOOP3boL6zqVPv+6KHgnST90ZUcYDXAIdFmd///M5/go/E/Zh7uyP7bAiVFB4nAQddy2nMGZem75KQSB9NMHzQDYwd9r9Tx+D5YJHVQl5d6K6sz3gCWSFPrxm/B8rzGXmGKGq/vNR21oB0LeXoh7t6MzoWBC+ubh/Ah6Y8xoOueemzppiHkgJdEu+hWXRNTXKL+p7RG+paF1lLfrGPsDGiToGwMucpFt7AwtiH7P0VEdNGsmdwOa2mabdIO7e6DNYEcETDacQ0TVnat9PU94b1imwCIRY5NwgiR5hewBTplkEXolelLUcUL7RJ6d2M/e0f/FYJlaOCvcBcycnoLfomUaV0b0Vnhb1lbnz0fVHBlmXlJT8NQW3E80EDb+Lj4y39kNrxRUbtQ2IXg/QHV4Tl2ysCfANQh9aNUkDJ7D3U6toYmCCwNRJzgh+CE6zWvME7R81DHqkdox2RdxLcyTOixCImJAZVmOgodnyM2lSqbbZoYsnsbIuwiiXDtqhEsZxGJYcv5FhcDb70au7ER2SIG6pA6IPndFo2phxmQCIF+75NS5KTHu/sLzARWG8dXOKLEsqK24Fl+yc352h4Vp+3wGiI1a2qqDlTj1cw3iIWvHcomCqfQM/HeuDXG+KsfN04H67dbldS6RP3A0gtiaP3/X3D7ydWrW57sXoPFExoe+bTQOUx816JocH1u37UxWtz1gjDsCch90t2o5kAlbqK4FRVl4HuNN3amVkGKS8lxs9RUjXVta1RLR9W+v6QZQqzjdc3IYLVKhEPekWasMb701Qu2vARdIX8fO8cUKrrvgf/kTHGCtQUAS0LiCaKd0kngCy4qgT4vlZuLvGmh/BU4FIOiEgf02Am7WzgJ0PFRALa1PtoSR1T3rTEJdiRksRW7Lg5mfNx4vzn13sG5hVI9SLUW/Ej1X1EMqlwzI8ZgVehjRX44H0ePQ0FKA9dC3TE944ODruyV4XrJUsMuLZa34ujQllgi5roZde3V2VUns7QgJZakxPZmLfajUMIoy4ZLYv2903ad/YXdokFseMH+7rTNdGGP+0sBfH5xQQcP9cDztTWGL60n/3mNQK7KlLlLIONfOICNC8FvIHBaERBLTWLHUxSB48WH1HSwtnSie3UdLx11LGqEX0DDjMaj3I5VlTR0fAO+3i+87J6D5zi9BiwvQ39dqwRHKYoXZU/08nNEpFLTZxu3KgAwLixcmURbxVe/yGgppL5vlD0hTdJkdalBjqsGvN8VfzEzkD8h+F93i/WMFkASof8LJoOSrWVqVesFkfE0AYz36Q0by7badB50hhrzS+1aBOd2ko1Nf1uRF9xy4LcbNmd0wKcvBV6/q/D6BpBheQB5BM2eBCsS0m5ZI9+yAt7dGft028jG+LEGkMFs7UZT1iNhz7F259+STC9JWgle1yC+eQi7MW12gxF1qf/6EGpjgCQuqeoDKtSqgqQLkfopQLvhXt1kQmDBsEWOlUCDe+cUb9FuKI1xXUK7II3eiztBWCJDsCShxBea9S3OZLlEL7GHATMepMPSkUmXD6MfgUV68wzgtnl0O8PtDeXLExG6VEO4aIhFlw+jH7kTbMiUErZSZVdwuOi77jIog4iI+I58ZtkI90mTmjHNnRh9z3pMtqneQ6sra2tbVkpUsyLiLQpgBLD9CziA9DRLm5jSuGY+xdHB6bw8yLZkfSiZGqauEtYaRjqANSkqjosIRzb4SrhEYWGexg0rTm+GSAGvKYTYOmANW6De/eS5tKt8kV4cAQVv/6O7cquwfylNvwU+v/s3AF9ba4//GbfO2pE1mEEBAodFMyCPGestkjYTfyOeBgo927c7dOSkATKPUwYiyd/hdnAQmW1vk45I8mdbJygXZyiReZAxdkJBoDKpiTJmC0Ok4KDYYx/ODkyXgpPTIRY6yuljpRa2SUYE46SguQX+fUQk+dAxpuP0rcf4GF4fmUWRjrF5HKmPnI7Q/8BwELp5jH4pTwc1k+cQ1PdL+ULT5X1bAp08vggYu0fsNOnnVrT0QrNq0chQBvhwfltNyB2tpljaXk3jjKhmuKgHUXQ6iKO1v1dLWvBOIDAJ4cdPmyqtGpgI2ii1aWCkxGtVx0+GBDp5cmioafSiV6NOO6MKrfLUaNWmAa8FS02Jw+HkXWGd+Y81VK5U+dKF1tcTp2TRWDyT/taDdX1C7fYcFZWe2IPr1WBNBDKxKK9RjSrpqtHaCerxPViV1ZVJDaFHo5TqFVc1isJr0LT8AZWq8Jp1QwH0UdQgZq97DClQaL7OOaPSJlU269BJZ9W6eKerGmedd0E33fXQ00WXXHZFr4Myel611K66ps4N02yxlcYnWv4CBApy0y31bgsWIlSYD8LFabj5x9KoRbOl4iXgJXoviUmrNr0lS5FK5w5BH31Do11aGKTLkClLP3r9DTTIAMsMtk22z3LkyjNevgJDDDPcUIWKFCvx0X6lEeGoYxZZzI6CPQeOnDhz4cotYiIhUhz0E7/wGxYinTCWOysbMFYQs+FtORE5D7ZiIkMZgwhRzJjbYTvryLHOeocdccpOu+y2x8mYYZRDJDHHaLNZ+uIr9mJ58TRDhZWkfMiMM8ZEE0wyUrm3omNBLIkVsY5NbGMXRezjEMc4xTkuJnvsrili3ffIvWF6rk4na1Aa+Spjjj5V0t7SwKk1gXRtee12DBcTHKPVgzUOByEnq/Y+D5+WGRudM4aLjsNAjjlBBu9jsVqt8ufI1nBBuwbKzgePu+bS5MySVVS1C2sfL9V0iGiZ0GCs9qtrLep5vqmiki+aZF7NC3s+57gfrA7sxMCYWA==") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-display: "Fusion Pixel", "VT323", ui-monospace, Menlo, monospace;
+  --font-display-latin: "VT323", "Fusion Pixel", ui-monospace, Menlo, monospace;
+  --font-body: "Iowan Old Style", "Noto Serif TC", "Songti TC", "PingFang TC", Georgia, serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  --bg: #fafaf5;
+  --bg-surface: #f3f1e8;
+  --ink: #1a1a1a;
+  --ink-soft: #4a4a4a;
+  --ink-mute: #6b6b69;
+  --rule: #1a1a1a;
+  --rule-soft: rgba(26, 26, 26, 0.16);
+  --rule-strong: #8a8a86;
+  --blueprint: #3553ff;
+  --paper-rule: rgba(26, 26, 26, 0.08);
+  --header-bg: rgba(250, 250, 245, 0.94);
+  --t1: #1f5f8b;
+  --t3: #85590c;
+  --t5: #336b40;
+  --t7: #5b4fa3;
+}
+[data-theme="dark"] {
+  --bg: #0a0d1a;
+  --bg-surface: #131830;
+  --ink: #e8e6dc;
+  --ink-soft: #a8a6a0;
+  --ink-mute: #8f8d8a;
+  --rule: #e8e6dc;
+  --rule-soft: rgba(232, 230, 220, 0.18);
+  --rule-strong: #6e6e6a;
+  --blueprint: #6b8eff;
+  --paper-rule: rgba(232, 230, 220, 0.08);
+  --header-bg: rgba(10, 13, 26, 0.94);
+  --t1: #8fb3e8;
+  --t3: #e2b663;
+  --t5: #8fcf98;
+  --t7: #b3a8ee;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--paper-rule) 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s, color 0.2s;
+}
+.site-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  background: var(--header-bg);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--rule-soft);
+}
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.logo-icon {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  flex: none;
+  background:
+    linear-gradient(var(--blueprint), var(--blueprint)) 0 0 / 8px 8px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 10px 0 / 8px 8px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 0 10px / 8px 8px no-repeat,
+    linear-gradient(var(--blueprint), var(--blueprint)) 10px 10px / 8px 8px no-repeat;
+}
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.03em;
+  overflow-x: auto;
+}
+.header-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  text-decoration: none;
+  color: var(--ink-soft);
+  padding: 0 2px;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+.header-nav a:hover,
+.header-nav a[aria-current="page"] {
+  color: var(--ink);
+  border-bottom-color: var(--blueprint);
+}
+.header-colab {
+  border: 1px solid var(--ink) !important;
+  padding: 4px 9px !important;
+  min-height: auto !important;
+  background: var(--bg);
+  color: var(--ink) !important;
+  box-shadow: 2px 2px 0 var(--blueprint);
+}
+.header-colab:hover {
+  background: var(--blueprint);
+  color: #ffffff !important;
+}
+.theme-toggle {
+  font-family: var(--font-display-latin);
+  font-size: 1.25rem;
+  line-height: 1;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.theme-toggle:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.bp-standalone {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 86px 24px 56px;
+}
+.iv-crumbs {
+  max-width: 1120px;
+  margin: 0 auto 14px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.iv-crumbs ol {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  color: var(--ink-mute);
+}
+.iv-crumbs li + li::before {
+  content: "/";
+  margin-right: 6px;
+}
+.iv-crumbs a {
+  color: inherit;
+  text-decoration: none;
+}
+.iv-crumbs a:hover { color: var(--blueprint); }
+.iv-pager {
+  max-width: 1120px;
+  margin: 36px auto 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  border-top: 2px solid var(--ink);
+  padding-top: 16px;
+}
+.iv-pager a {
+  text-decoration: none;
+  color: var(--ink);
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+}
+.iv-pager a span {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-mute);
+}
+.iv-pager-up { text-align: center; }
+.iv-pager a[rel="next"] { text-align: right; }
+.iv-pager a:hover { color: var(--blueprint); }
+.iv-site-foot {
+  max-width: 1120px;
+  margin: 36px auto 0;
+  padding: 24px 0 36px;
+  border-top: 1px solid var(--rule-soft);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-mute);
+  line-height: 1.7;
+}
+.iv-site-foot a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--blueprint); }
+@media (max-width: 720px) {
+  .header-nav a[href^="nb"] { display: none; }
+  .bp-standalone { padding: 78px 14px 40px; }
+  .iv-pager { grid-template-columns: 1fr; }
+  .iv-pager-up, .iv-pager a[rel="next"] { text-align: left; }
+}
+</style>
+<style>
+#distill-nb07.distill-root {
+  --bg: #fcfcfb;
+  --panel: #ffffff;
+  --hairline: #e5e7eb;
+  --ink: #1a1a1a;
+  --slate: #64748b;
+  --blue: #3553ff;
+  --emerald: #059669;
+  --rose: #dc2626;
+  --amber: #d97706;
+  --serif: Georgia, "Noto Serif TC", "PingFang TC", "Songti TC", serif;
+  --sans: system-ui, -apple-system, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  background: #fcfcfb;
+  color: #1a1a1a;
+  border-radius: 12px;
+  border: 1px solid #e5e5e0;
+  font-family: var(--sans);
+  line-height: 1.55;
+  padding: 24px 26px 28px;
+  max-width: 1140px;
+  width: 100%;
+  margin: 16px auto;
+  box-sizing: border-box;
+  overflow-x: clip;
+  box-shadow: 0 2px 14px rgba(15, 23, 42, 0.04);
+  -webkit-font-smoothing: antialiased;
+}
+#distill-nb07 * { box-sizing: border-box; }
+
+#distill-nb07 .d-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 20px;
+}
+#distill-nb07 .d-header-main { flex: 1 1 320px; min-width: 0; }
+#distill-nb07 .d-eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--blue);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+}
+#distill-nb07 .d-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--emerald);
+  display: inline-block;
+}
+#distill-nb07 h2.d-title {
+  font-family: var(--serif);
+  font-size: 23px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 6px;
+  line-height: 1.28;
+}
+#distill-nb07 p.d-lead {
+  font-size: 13.5px;
+  color: #334155;
+  margin: 0;
+  max-width: 740px;
+}
+
+#distill-nb07 .d-source-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+#distill-nb07 .d-source-toggle {
+  display: inline-flex;
+  background: #f1f5f9;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+#distill-nb07 .d-src-btn {
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+#distill-nb07 .d-src-btn.active {
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+}
+#distill-nb07 .d-src-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+#distill-nb07 .d-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+#distill-nb07 .d-pill {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: #ffffff;
+  color: #334155;
+}
+#distill-nb07 .d-pill.live {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+  font-weight: 700;
+}
+#distill-nb07 .d-pill.ref {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #b45309;
+  font-weight: 700;
+}
+
+#distill-nb07 .d-section {
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 18px;
+}
+#distill-nb07 .d-sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #f1f5f9;
+}
+#distill-nb07 .d-sec-title {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#distill-nb07 .d-sec-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--blue);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+#distill-nb07 .d-sec-tag.rose { background: var(--rose); }
+#distill-nb07 .d-sec-tag.emerald { background: var(--emerald); }
+#distill-nb07 .d-sec-sub {
+  font-size: 12.5px;
+  color: var(--slate);
+}
+
+#distill-nb07 .d-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  align-items: flex-end;
+  background: #f8fafc;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+#distill-nb07 .d-ctrl {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 140px;
+}
+#distill-nb07 .d-ctrl.grow { flex: 1 1 180px; }
+#distill-nb07 .d-ctrl label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #475569;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+#distill-nb07 .d-ctrl-val {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--blue);
+  font-size: 12px;
+}
+#distill-nb07 input[type="range"] {
+  width: 100%;
+  accent-color: var(--blue);
+  cursor: pointer;
+  margin: 2px 0;
+}
+#distill-nb07 .d-seg {
+  display: inline-flex;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #ffffff;
+}
+#distill-nb07 .d-seg button {
+  border: none;
+  border-right: 1px solid #e2e8f0;
+  background: transparent;
+  color: #334155;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+#distill-nb07 .d-seg button:last-child { border-right: none; }
+#distill-nb07 .d-seg button:hover { background: #f1f5f9; }
+#distill-nb07 .d-seg button.active {
+  background: var(--blue);
+  color: #ffffff;
+}
+#distill-nb07 .d-seg button.active.rose-act {
+  background: var(--rose);
+  color: #ffffff;
+}
+
+#distill-nb07 .d-grid-a {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(290px, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+@media (max-width: 860px) {
+  #distill-nb07 .d-grid-a { grid-template-columns: 1fr; }
+}
+
+#distill-nb07 .d-svg-card {
+  position: relative;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 12px 12px 10px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+#distill-nb07 .d-svg-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+#distill-nb07 .d-svg-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+#distill-nb07 .d-status-chip {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+#distill-nb07 .d-status-chip.safe { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+#distill-nb07 .d-status-chip.warn { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+#distill-nb07 .d-status-chip.danger { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+#distill-nb07 .d-side-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#distill-nb07 .d-mini-card {
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 12px 14px;
+  flex: 1 1 auto;
+}
+#distill-nb07 .d-mini-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+#distill-nb07 .d-mini-meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--slate);
+  font-weight: 500;
+}
+
+#distill-nb07 .d-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  padding: 8px 10px;
+  border-radius: 7px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+  opacity: 0;
+  transition: opacity 0.1s ease;
+  z-index: 20;
+  white-space: nowrap;
+}
+
+#distill-nb07 .d-eq-bar {
+  margin-top: 14px;
+  background: #f8fafc;
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--blue);
+  border-radius: 7px;
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 18px;
+}
+#distill-nb07 .d-eq-bar.rose-accent { border-left-color: var(--rose); }
+#distill-nb07 .d-math {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+#distill-nb07 .d-math em { font-style: italic; font-family: var(--serif); }
+#distill-nb07 .d-math strong { color: var(--blue); }
+#distill-nb07 .d-math strong.danger { color: var(--rose); }
+#distill-nb07 .d-math strong.safe { color: var(--emerald); }
+
+#distill-nb07 .d-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+@media (max-width: 720px) {
+  #distill-nb07 .d-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+#distill-nb07 .d-kpi {
+  background: #fcfcfb;
+  border: 1px solid var(--hairline);
+  border-radius: 7px;
+  padding: 9px 11px;
+}
+#distill-nb07 .d-kpi-label {
+  font-size: 11px;
+  color: var(--slate);
+  margin-bottom: 3px;
+}
+#distill-nb07 .d-kpi-num {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+#distill-nb07 .d-kpi-sub {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--slate);
+  margin-top: 2px;
+}
+
+/* Panel B Token Heatmap & Inspector */
+#distill-nb07 .d-seq-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+  align-items: center;
+}
+#distill-nb07 .d-seq-tab {
+  border: 1px solid var(--hairline);
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+#distill-nb07 .d-seq-tab.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+#distill-nb07 .d-seq-prompt {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--slate);
+  margin-left: auto;
+}
+
+#distill-nb07 .d-b-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  #distill-nb07 .d-b-layout { grid-template-columns: 1fr; }
+}
+
+#distill-nb07 .d-token-box {
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: #fcfcfb;
+  padding: 12px;
+}
+#distill-nb07 .d-legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  font-size: 11px;
+  color: var(--slate);
+  margin-bottom: 10px;
+}
+#distill-nb07 .d-swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  vertical-align: -1px;
+  margin-right: 4px;
+}
+#distill-nb07 .d-token-stream {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  line-height: 1.4;
+}
+#distill-nb07 .d-tok {
+  position: relative;
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.15s ease;
+  user-select: none;
+}
+#distill-nb07 .d-tok:hover,
+#distill-nb07 .d-tok.selected {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 2px var(--blue);
+  z-index: 2;
+}
+#distill-nb07 .d-tok.tis-clipped {
+  border: 1.5px dashed var(--rose);
+  box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.25);
+}
+#distill-nb07 .d-tok.seq-masked {
+  opacity: 0.36;
+  text-decoration: line-through;
+}
+#distill-nb07 .d-tok.seq-culprit {
+  opacity: 1 !important;
+  text-decoration: none !important;
+  border: 2px solid var(--rose);
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.22);
+}
+#distill-nb07 .d-tok-flag {
+  font-size: 9px;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--rose);
+  border-radius: 3px;
+  padding: 0 3px;
+  margin-left: 4px;
+  vertical-align: 1px;
+}
+
+#distill-nb07 .d-inspector {
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 13px 14px;
+}
+#distill-nb07 .d-insp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f1f5f9;
+}
+#distill-nb07 .d-insp-tok {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  background: #f1f5f9;
+  padding: 2px 8px;
+  border-radius: 5px;
+  color: var(--ink);
+}
+#distill-nb07 .d-insp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+#distill-nb07 .d-insp-table td {
+  padding: 5px 0;
+  border-bottom: 1px dashed #f1f5f9;
+}
+#distill-nb07 .d-insp-table td:last-child {
+  text-align: right;
+  font-family: var(--mono);
+  font-weight: 700;
+}
+#distill-nb07 .d-insp-note {
+  margin-top: 9px;
+  font-size: 11.5px;
+  color: #475569;
+  background: #f8fafc;
+  border-radius: 6px;
+  padding: 7px 9px;
+  border: 1px solid #e2e8f0;
+}
+
+/* Colab Comparison Table */
+#distill-nb07 .d-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  margin-top: 8px;
+}
+#distill-nb07 .d-compare-table th,
+#distill-nb07 .d-compare-table td {
+  text-align: left;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--hairline);
+}
+#distill-nb07 .d-compare-table th {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--slate);
+  background: #f8fafc;
+}
+#distill-nb07 .d-compare-table td.mono {
+  font-family: var(--mono);
+  font-weight: 600;
+}
+#distill-nb07 .d-callout {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #475569;
+  background: #f8fafc;
+  border: 1px solid var(--hairline);
+  border-radius: 7px;
+  padding: 9px 12px;
+}
+</style>
+<style>
+
+/* === Blueprint Paper + Hard Shadow Theme Override (#distill-nb07) === */
+#distill-nb07.distill-root {
+  --bg: #fafaf5;
+  --bg-surface: #f3f1e8;
+  --bg-surface-hover: #ece9dc;
+  --panel: #fafaf5;
+  --hairline: rgba(26, 26, 26, 0.16);
+  --rule: #1a1a1a;
+  --rule-soft: rgba(26, 26, 26, 0.16);
+  --rule-strong: #8a8a86;
+  --ink: #1a1a1a;
+  --ink-soft: #4a4a4a;
+  --slate: #6b6b69;
+  --blue: #3553ff;
+  --blueprint: #3553ff;
+  --blueprint-tint: rgba(53, 83, 255, 0.08);
+  --emerald: #1f6b3a;
+  --rose: #b0344d;
+  --amber: #b8870f;
+  --code-bg: #efece0;
+  --paper-rule: rgba(26, 26, 26, 0.08);
+  --track-accent: #5b4fa3;
+  --font-display: "Fusion Pixel", "VT323", ui-monospace, Menlo, monospace;
+  --font-display-latin: "VT323", "Fusion Pixel", ui-monospace, Menlo, monospace;
+  --serif: "Iowan Old Style", "Noto Serif TC", "Songti TC", "PingFang TC", Georgia, serif;
+  --sans: "Iowan Old Style", "Noto Serif TC", "Songti TC", "PingFang TC", Georgia, serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+  background-color: var(--bg) !important;
+  background-image: radial-gradient(var(--paper-rule) 1px, transparent 1px) !important;
+  background-size: 16px 16px !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--ink) !important;
+  border-top: 6px solid var(--track-accent) !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 var(--ink) !important;
+  font-family: var(--serif) !important;
+}
+
+/* Standalone page blends outer root into page paper & supports dark mode */
+.bp-standalone #distill-nb07.distill-root {
+  background: transparent !important;
+  border: none !important;
+  border-top: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 auto !important;
+  max-width: 1120px !important;
+}
+
+[data-theme="dark"] .bp-standalone #distill-nb07.distill-root {
+  --bg: #0a0d1a;
+  --bg-surface: #131830;
+  --bg-surface-hover: #1b2244;
+  --panel: #0e1326;
+  --hairline: rgba(232, 230, 220, 0.18);
+  --rule: #e8e6dc;
+  --rule-soft: rgba(232, 230, 220, 0.18);
+  --rule-strong: #6e6e6a;
+  --ink: #e8e6dc;
+  --ink-soft: #a8a6a0;
+  --slate: #8f8d8a;
+  --blue: #6b8eff;
+  --blueprint: #6b8eff;
+  --blueprint-tint: rgba(107, 142, 255, 0.12);
+  --emerald: #7fd39a;
+  --rose: #f08aa0;
+  --amber: #d4a83d;
+  --code-bg: #131830;
+  --paper-rule: rgba(232, 230, 220, 0.08);
+  --track-accent: #b3a8ee;
+}
+
+/* Strict 0px sharp geometry (except tiny dot markers) */
+#distill-nb07 *:not(.d-eyebrow-dot):not(.eyebrow-dot):not(.dot):not(input[type="range"]):not(circle) {
+  border-radius: 0 !important;
+}
+
+/* Editorial left-bar header with Fusion Pixel display heading */
+#distill-nb07 header,
+#distill-nb07 .d-header,
+#distill-nb07 .nb-header,
+#distill-nb07 .distill-header,
+#distill-nb07 .hdr,
+#distill-nb07 .hero {
+  border-left: 6px solid var(--track-accent) !important;
+  border-bottom: 1px solid var(--rule-soft) !important;
+  padding: 4px 0 16px 18px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#distill-nb07 h1,
+#distill-nb07 h2,
+#distill-nb07 .d-title,
+#distill-nb07 .nb-title,
+#distill-nb07 .hdr-title {
+  font-family: var(--font-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.02em !important;
+  line-height: 1.16 !important;
+  color: var(--ink) !important;
+}
+
+#distill-nb07 h3,
+#distill-nb07 h4,
+#distill-nb07 .d-sec-title,
+#distill-nb07 .d-viz-title,
+#distill-nb07 .panel-title,
+#distill-nb07 .sec-title {
+  font-family: var(--font-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.015em !important;
+  color: var(--ink) !important;
+}
+
+#distill-nb07 .d-eyebrow,
+#distill-nb07 .eyebrow,
+#distill-nb07 .kicker,
+#distill-nb07 .nb-badge,
+#distill-nb07 .d-badge,
+#distill-nb07 .d-sec-tag {
+  font-family: var(--mono) !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+}
+
+#distill-nb07 p,
+#distill-nb07 .d-lead,
+#distill-nb07 .subtitle,
+#distill-nb07 .desc,
+#distill-nb07 .d-sec-sub,
+#distill-nb07 .d-callout,
+#distill-nb07 .d-diag-box,
+#distill-nb07 .d-note,
+#distill-nb07 .intuition-box {
+  font-family: var(--serif) !important;
+  color: var(--ink-soft) !important;
+}
+
+#distill-nb07 label,
+#distill-nb07 .d-ctrl label,
+#distill-nb07 .d-ctrl-label,
+#distill-nb07 .d-svg-label,
+#distill-nb07 .d-mini-title,
+#distill-nb07 .d-insp-head,
+#distill-nb07 .d-insp-tok,
+#distill-nb07 .d-kpi-num,
+#distill-nb07 .d-math,
+#distill-nb07 .d-seq-prompt {
+  color: var(--ink) !important;
+}
+
+#distill-nb07 .d-kpi-label,
+#distill-nb07 .d-kpi-sub,
+#distill-nb07 .d-mini-meta,
+#distill-nb07 .d-legend,
+#distill-nb07 .d-legend-row,
+#distill-nb07 .d-insp-note {
+  color: var(--ink-soft) !important;
+}
+
+#distill-nb07 .d-ctrl-val {
+  color: var(--blueprint) !important;
+}
+
+#distill-nb07 .d-pill {
+  background: var(--bg-surface) !important;
+  color: var(--ink) !important;
+  border-color: var(--rule-strong) !important;
+}
+
+/* Hard-shadow Blueprint lab panels & cards */
+#distill-nb07 section,
+#distill-nb07 .d-section,
+#distill-nb07 .d-panel,
+#distill-nb07 .panel,
+#distill-nb07 .card,
+#distill-nb07 .viz-card,
+#distill-nb07 .d-viz-card,
+#distill-nb07 .d-card,
+#distill-nb07 .d-inspector,
+#distill-nb07 .inspector-card,
+#distill-nb07 .gen-box,
+#distill-nb07 .diff-box,
+#distill-nb07 .forensic-card,
+#distill-nb07 .d-colab-panel,
+#distill-nb07 .colab-panel {
+  background: var(--bg) !important;
+  border: 1px solid var(--ink) !important;
+  box-shadow: 3px 3px 0 var(--ink) !important;
+}
+
+#distill-nb07 section,
+#distill-nb07 .d-section,
+#distill-nb07 .d-panel,
+#distill-nb07 .panel {
+  border-top: 6px solid var(--blueprint) !important;
+}
+
+/* Nested cards inside sections keep crisp 1px ink border without double-stacking thick top bars */
+#distill-nb07 section .d-svg-card,
+#distill-nb07 section .d-mini-card,
+#distill-nb07 section .d-viz-card,
+#distill-nb07 section .d-token-box,
+#distill-nb07 section .d-inspector,
+#distill-nb07 section .d-card,
+#distill-nb07 .d-panel .d-viz-card,
+#distill-nb07 .d-panel .d-svg-card,
+#distill-nb07 .panel .viz-card {
+  border-top: 1px solid var(--ink) !important;
+  box-shadow: 2px 2px 0 var(--ink) !important;
+  background: var(--bg) !important;
+}
+
+/* Control strips & readouts on warm newsprint surface */
+#distill-nb07 .d-controls,
+#distill-nb07 .controls,
+#distill-nb07 .control-strip,
+#distill-nb07 .ctrl-strip,
+#distill-nb07 .d-eq-bar,
+#distill-nb07 .eq-bar,
+#distill-nb07 .readout-bar,
+#distill-nb07 .d-readout,
+#distill-nb07 .d-kpi,
+#distill-nb07 .kpi-card,
+#distill-nb07 .stat-box,
+#distill-nb07 .d-insp-note,
+#distill-nb07 .d-diag-box,
+#distill-nb07 .d-callout,
+#distill-nb07 pre,
+#distill-nb07 code {
+  background: var(--bg-surface) !important;
+  border-color: var(--rule-soft) !important;
+  color: var(--ink) !important;
+}
+
+#distill-nb07 .d-eq-bar,
+#distill-nb07 .eq-bar,
+#distill-nb07 .readout-bar {
+  border: 1px solid var(--ink) !important;
+  border-left: 5px solid var(--blueprint) !important;
+  font-family: var(--mono) !important;
+}
+
+#distill-nb07 label,
+#distill-nb07 .d-ctrl-label,
+#distill-nb07 .d-kpi-label,
+#distill-nb07 .d-kpi-num,
+#distill-nb07 .d-ctrl-val,
+#distill-nb07 .d-mini-meta,
+#distill-nb07 .d-pill,
+#distill-nb07 .d-status-chip,
+#distill-nb07 .d-legend,
+#distill-nb07 .d-legend-row,
+#distill-nb07 th,
+#distill-nb07 button {
+  font-family: var(--mono) !important;
+}
+
+/* Sharp ink-bordered buttons, tabs, segmented controls & presets */
+#distill-nb07 button {
+  border: 1px solid var(--rule-strong) !important;
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease, color 0.14s ease !important;
+}
+
+#distill-nb07 button:hover:not(:disabled):not(.active):not(.is-active):not([aria-pressed="true"]):not([aria-selected="true"]) {
+  border-color: var(--ink) !important;
+  background: var(--bg-surface-hover) !important;
+  color: var(--ink) !important;
+}
+
+#distill-nb07 button.active,
+#distill-nb07 button.is-active,
+#distill-nb07 button[aria-pressed="true"],
+#distill-nb07 button[aria-selected="true"] {
+  background: var(--ink) !important;
+  color: var(--bg) !important;
+  border-color: var(--ink) !important;
+  box-shadow: 2px 2px 0 var(--blueprint) !important;
+}
+
+#distill-nb07 button.active:hover,
+#distill-nb07 button.is-active:hover,
+#distill-nb07 button[aria-pressed="true"]:hover,
+#distill-nb07 button[aria-selected="true"]:hover {
+  background: var(--blueprint) !important;
+  color: #ffffff !important;
+  border-color: var(--blueprint) !important;
+  box-shadow: 2px 2px 0 var(--ink) !important;
+}
+
+#distill-nb07 button.active-rose,
+#distill-nb07 button.rose-act,
+#distill-nb07 button.danger.active,
+#distill-nb07 button.bug-on,
+#distill-nb07 button.active-rose:hover,
+#distill-nb07 button.rose-act:hover {
+  background: var(--rose) !important;
+  color: #ffffff !important;
+  border-color: var(--ink) !important;
+  box-shadow: 2px 2px 0 var(--ink) !important;
+}
+
+#distill-nb07 .d-seg,
+#distill-nb07 .d-seg-group,
+#distill-nb07 .d-source-toggle,
+#distill-nb07 .tab-bar,
+#distill-nb07 .d-tabs {
+  border-color: var(--ink) !important;
+  background: var(--bg-surface) !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  align-self: flex-start !important;
+}
+
+#distill-nb07 input[type="range"] {
+  accent-color: var(--blueprint) !important;
+}
+
+#distill-nb07 select {
+  font-family: var(--mono) !important;
+  border: 1px solid var(--ink) !important;
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+}
+
+/* Crisp table borders matching ai-interview-zh */
+#distill-nb07 table {
+  border-collapse: collapse !important;
+  color: var(--ink) !important;
+}
+#distill-nb07 th {
+  background: var(--bg-surface) !important;
+  color: var(--ink-soft) !important;
+  border-bottom: 1px solid var(--ink) !important;
+  text-transform: uppercase !important;
+}
+#distill-nb07 td {
+  border-bottom: 1px solid var(--rule-soft) !important;
+  color: var(--ink) !important;
+}
+
+/* Details / collapsible Colab drawers styled like .iv-answer */
+#distill-nb07 details {
+  border: 1px solid var(--ink) !important;
+  background: var(--bg-surface) !important;
+  box-shadow: 2px 2px 0 var(--ink) !important;
+}
+#distill-nb07 details[open] {
+  background: var(--bg) !important;
+}
+#distill-nb07 details > summary {
+  font-family: var(--mono) !important;
+  color: var(--ink) !important;
+}
+
+/* Native Blueprint Dark Mode for inline SVGs, cards & controls (matching ai-interview-zh dark theme) */
+[data-theme="dark"] .bp-standalone #distill-nb07 svg[viewBox] {
+  background: #0e1326 !important;
+  border: 1px solid rgba(232, 230, 220, 0.16) !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 svg rect[fill="#fcfcfb"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg rect[fill="#ffffff"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg rect[fill="#fff"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg rect[fill="#f8fafc"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg rect[fill="#f1f5f9"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg rect[fill="rgba(255,255,255,0.92)"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg rect[fill="rgba(255,255,255,0.94)"] {
+  fill: #131830 !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 svg rect[fill="#fef2f2"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg rect[fill="#fee2e2"] {
+  fill: rgba(240, 138, 160, 0.16) !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 svg rect[fill="#fffbeb"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg rect[fill="#fef3c7"] {
+  fill: rgba(226, 182, 99, 0.16) !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 svg rect[fill="#ecfdf5"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg rect[fill="#d1fae5"] {
+  fill: rgba(127, 211, 154, 0.16) !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 svg rect[fill="#eff6ff"] {
+  fill: rgba(107, 142, 255, 0.16) !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 svg rect[fill="#1e293b"] {
+  fill: #6b8eff !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 svg rect[fill="#3553ff"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg rect[fill="#2563eb"] {
+  fill: #6b8eff !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 svg circle[fill="#ffffff"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg circle[fill="#fff"] {
+  fill: #0a0d1a !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 svg [stroke="#e5e7eb"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg [stroke="#f1f5f9"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg [stroke="#f8fafc"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg [stroke="#e2e8f0"] {
+  stroke: rgba(232, 230, 220, 0.16) !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 svg [stroke="#cbd5e1"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg [stroke="#94a3b8"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg [stroke="#64748b"] {
+  stroke: rgba(232, 230, 220, 0.34) !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 svg [stroke="#3553ff"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg [stroke="#2563eb"] {
+  stroke: #6b8eff !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 svg [stroke="#1e293b"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg [stroke="#1a1a1a"] {
+  stroke: #e8e6dc !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#1a1a1a"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#0f172a"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#1e293b"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#334155"] {
+  fill: #e8e6dc !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#475569"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#64748b"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#6b6b69"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#94a3b8"] {
+  fill: #a8a6a0 !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#3553ff"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#2563eb"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#1e40af"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#1d4ed8"] {
+  fill: #8aa5ff !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#059669"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#047857"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#065f46"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#1f6b3a"] {
+  fill: #7fd39a !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#dc2626"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#b91c1c"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#991b1b"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#b0344d"] {
+  fill: #f08aa0 !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#d97706"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#b45309"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#92400e"],
+[data-theme="dark"] .bp-standalone #distill-nb07 svg text[fill="#b8870f"] {
+  fill: #e2b663 !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-token-stream,
+[data-theme="dark"] .bp-standalone #distill-nb07 .token-strip,
+[data-theme="dark"] .bp-standalone #distill-nb07 .tok-strip,
+[data-theme="dark"] .bp-standalone #distill-nb07 .strip-wrap {
+  background: #131830 !important;
+  padding: 10px !important;
+  border: 1px solid rgba(232, 230, 220, 0.2) !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-tok,
+[data-theme="dark"] .bp-standalone #distill-nb07 .tok-pill,
+[data-theme="dark"] .bp-standalone #distill-nb07 .token-pill {
+  color: #1a1a1a !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-status-chip.safe {
+  background: rgba(127, 211, 154, 0.16) !important;
+  color: #7fd39a !important;
+  border-color: rgba(127, 211, 154, 0.4) !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-status-chip.warn {
+  background: rgba(226, 182, 99, 0.16) !important;
+  color: #e2b663 !important;
+  border-color: rgba(226, 182, 99, 0.4) !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-status-chip.danger {
+  background: rgba(240, 138, 160, 0.16) !important;
+  color: #f08aa0 !important;
+  border-color: rgba(240, 138, 160, 0.4) !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-tooltip,
+[data-theme="dark"] .bp-standalone #distill-nb07 .tooltip {
+  background: #0a0d1a !important;
+  color: #e8e6dc !important;
+  border: 1px solid #6b8eff !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-insp-tok {
+  background: #1b2244 !important;
+  color: #e8e6dc !important;
+  border: 1px solid rgba(232, 230, 220, 0.24) !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-bpe-chip,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-code-pill,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-colab-banner,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-colab-footer,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-diagnosis-bar,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-eq-formula,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-forensic-text,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-hw-chip,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-kl-card,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-kl-diag,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-kl-row,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-metric-pill,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-puzzle-strip,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-rc-text,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-rollout-card,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-sample-card,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-slider-wrap,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-svg-box,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-svg-wrap,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-tel-card,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-trace-box,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-val-box,
+[data-theme="dark"] .bp-standalone #distill-nb07 .nb04-eq-bar,
+[data-theme="dark"] .bp-standalone #distill-nb07 .nb04-gen-body,
+[data-theme="dark"] .bp-standalone #distill-nb07 .nb04-meta-chip,
+[data-theme="dark"] .bp-standalone #distill-nb07 .nb04-prompt-box,
+[data-theme="dark"] .bp-standalone #distill-nb07 .t-act {
+  background: #131830 !important;
+  color: #e8e6dc !important;
+  border-color: rgba(232, 230, 220, 0.22) !important;
+}
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-hw-chip strong,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-kl-card strong,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-metric-pill strong,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-rollout-card strong,
+[data-theme="dark"] .bp-standalone #distill-nb07 .d-tel-card strong {
+  color: #e8e6dc !important;
+}
+
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> POST-TRAINING / 實驗室</a>
+    <nav class="header-nav" aria-label="站點導覽">
+      <a href="index.html">目錄</a>
+      <a href="nb01_dashboard.html">NB01</a><a href="nb02_dashboard.html">NB02</a><a href="nb03_dashboard.html">NB03</a><a href="nb04_dashboard.html">NB04</a><a href="nb05_dashboard.html">NB05</a><a href="nb06_dashboard.html">NB06</a><a href="nb07_dashboard.html" aria-current="page">NB07</a><a href="nb08_dashboard.html">NB08</a>
+      <a href="https://colab.research.google.com/github/cwleung-repo/post-training-colab-lab/blob/main/notebooks/07_post_training_systems_vllm_and_logprob_mismatch.ipynb" class="header-colab" target="_blank" rel="noopener">Open in Colab ↗</a>
+      <button class="theme-toggle" id="bpThemeToggle" aria-label="切換深淺主題" type="button"><span id="bpThemeIcon">N</span></button>
+    </nav>
+  </div>
+</header>
+
+<main class="bp-standalone">
+  <nav class="iv-crumbs" aria-label="麵包屑">
+    <ol>
+      <li><a href="index.html">目錄</a></li>
+      <li><a href="index.html#track-4">TRACK 04 · Systems & Evaluation</a></li>
+      <li aria-current="page">NB 07 · Rollout 瓶頸、KV-Cache 與 Logprob Mismatch 檢測器</li>
+    </ol>
+  </nav>
+
+<div id="distill-nb07" class="distill-root">
+  <!-- 1. Editorial Header -->
+  <div class="d-header">
+    <div class="d-header-main">
+      <div class="d-eyebrow"><span class="d-eyebrow-dot"></span>NB 07 · POST-TRAINING SYSTEMS &amp; INFRA LAB</div>
+      <h2 class="d-title">Rollout 瓶頸、KV-Cache 擴展與 Logprob Mismatch 互動檢測器</h2>
+      <p class="d-lead">Online RL 有 70–85% 牆鐘時間耗在受記憶體頻寬主導的自迴歸 Rollout；唯有同時掌握 GQA KV-Cache、vLLM Prefix Caching 與 TIS 比率截斷，才能在不爆 VRAM 且不觸發 Off-Policy 梯度崩潰的前提下放大吞吐。</p>
+    </div>
+    <div class="d-source-box">
+      <div class="d-source-toggle" role="group" aria-label="資料來源切換">
+        <button type="button" class="d-src-btn" data-src="live">Colab PyTorch 實測數據</button>
+        <button type="button" class="d-src-btn active" data-src="baseline">T4 基準模擬參考值</button>
+      </div>
+      <div class="d-badge-row" id="nb07-hw-badges"></div>
+    </div>
+  </div>
+
+  <!-- 2. Panel A: Interactive KV-Cache Scaling Simulator + Profiling & Throughput -->
+  <section class="d-section">
+    <div class="d-sec-head">
+      <h3 class="d-sec-title"><span class="d-sec-tag">PANEL A</span>互動式 KV-Cache 顯存擴展模擬器 ＋ 實測吞吐剖析</h3>
+      <span class="d-sec-sub">即時觀察 MHA vs GQA 在長序列與 GRPO 群組批次下如何撞擊 T4 (15 GB) 與 L4 (24 GB) 上限</span>
+    </div>
+
+    <div class="d-controls">
+      <div class="d-ctrl grow">
+        <label for="nb07-ctx">Context Length (S) <span class="d-ctrl-val" id="nb07-ctx-val">8,192 tok</span></label>
+        <input id="nb07-ctx" type="range" min="512" max="65536" step="512" value="8192" />
+      </div>
+      <div class="d-ctrl grow">
+        <label for="nb07-batch">Batch Size (B × G) <span class="d-ctrl-val" id="nb07-batch-val">16 seqs</span></label>
+        <input id="nb07-batch" type="range" min="1" max="64" step="1" value="16" />
+      </div>
+      <div class="d-ctrl">
+        <label>Model Preset</label>
+        <div class="d-seg" id="nb07-model-seg">
+          <button type="button" data-model="0.5B">0.5B</button>
+          <button type="button" data-model="7B" class="active">7B</button>
+          <button type="button" data-model="32B">32B</button>
+        </div>
+      </div>
+      <div class="d-ctrl">
+        <label>Attention KV Heads</label>
+        <div class="d-seg" id="nb07-attn-seg">
+          <button type="button" data-attn="gqa" class="active">GQA</button>
+          <button type="button" data-attn="mha">MHA</button>
+        </div>
+      </div>
+      <div class="d-ctrl">
+        <label>KV Precision</label>
+        <div class="d-seg" id="nb07-prec-seg">
+          <button type="button" data-prec="2" class="active">FP16</button>
+          <button type="button" data-prec="1">FP8</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-grid-a">
+      <div class="d-svg-card" id="nb07-kv-card">
+        <div class="d-svg-top">
+          <span class="d-svg-label">KV-Cache VRAM vs Context Length（實線：目前配置 ／ 虛線：對照架構）</span>
+          <span class="d-status-chip safe" id="nb07-oom-chip">T4 安全</span>
+        </div>
+        <svg id="nb07-kv-svg" viewBox="0 0 600 305" style="width:100%;height:auto;display:block;" role="img" aria-label="KV-Cache VRAM Scaling Chart"></svg>
+        <div class="d-tooltip" id="nb07-kv-tip"></div>
+      </div>
+
+      <div class="d-side-stack">
+        <div class="d-mini-card">
+          <div class="d-mini-title">
+            <span>Online RL Step 牆鐘耗時佔比</span>
+            <span class="d-mini-meta" id="nb07-prof-meta">CUDA Events</span>
+          </div>
+          <svg id="nb07-prof-svg" viewBox="0 0 360 122" style="width:100%;height:auto;display:block;" role="img" aria-label="Online RL Step Profiling"></svg>
+        </div>
+
+        <div class="d-mini-card">
+          <div class="d-mini-title">
+            <span>HF vs vLLM Rollout 吞吐對照（tok/s）</span>
+            <span class="d-mini-meta" id="nb07-tp-meta">G=8 共前綴</span>
+          </div>
+          <svg id="nb07-tp-svg" viewBox="0 0 360 132" style="width:100%;height:auto;display:block;" role="img" aria-label="HF vs vLLM Throughput"></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-eq-bar">
+      <div class="d-math" id="nb07-kv-eq"></div>
+      <div class="d-math" id="nb07-kv-saving"></div>
+    </div>
+  </section>
+
+  <!-- 3. Panel B: Token-Level Train-Inference Logprob Mismatch Inspector -->
+  <section class="d-section">
+    <div class="d-sec-head">
+      <h3 class="d-sec-title"><span class="d-sec-tag rose">PANEL B</span>Token 層級 Train-Inference Logprob Mismatch 與 TIS 檢測器</h3>
+      <span class="d-sec-sub">點選或滑過 Token 晶片檢視 Δ_t = log π_HF − log π_infer，拖動閾值 τ 即時觀察截斷與遮罩效應</span>
+    </div>
+
+    <div class="d-controls">
+      <div class="d-ctrl grow">
+        <label for="nb07-tau">截斷 / 遮罩閾值 τ <span class="d-ctrl-val" id="nb07-tau-val">τ = 0.40 (C = exp(τ) = 1.49×)</span></label>
+        <input id="nb07-tau" type="range" min="0.05" max="1.50" step="0.05" value="0.40" />
+      </div>
+      <div class="d-ctrl">
+        <label>Off-Policy 穩定化策略</label>
+        <div class="d-seg" id="nb07-fix-seg">
+          <button type="button" data-mode="tis" class="active">TIS 比率截斷 (Clip ρ_t)</button>
+          <button type="button" data-mode="seq" class="">Sequence-Level 整句遮罩</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-seq-tabs" id="nb07-seq-tabs"></div>
+
+    <div class="d-b-layout">
+      <div style="min-width:0;">
+        <div class="d-svg-card" style="margin-bottom: 12px;">
+          <div class="d-svg-top">
+            <span class="d-svg-label">逐 Token 對數機率落差軌跡 Δ_t（含即時 ±τ 警戒線）</span>
+            <span class="d-status-chip warn" id="nb07-seq-status">檢視中</span>
+          </div>
+          <svg id="nb07-delta-svg" viewBox="0 0 620 138" style="width:100%;height:auto;display:block;" role="img" aria-label="Per-Token Delta_t Chart"></svg>
+        </div>
+
+        <div class="d-token-box">
+          <div class="d-legend-row">
+            <span><strong>色階 |Δ_t|：</strong></span>
+            <span><span class="d-swatch" style="background:#ecfdf5;border:1px solid #a7f3d0;"></span>&lt; 0.08（吻合）</span>
+            <span><span class="d-swatch" style="background:#fef3c7;border:1px solid #fcd34d;"></span>0.08–0.30（輕度飄移）</span>
+            <span><span class="d-swatch" style="background:#fee2e2;border:1px solid #fca5a5;"></span>≥ 0.30（嚴重異常）</span>
+            <span><span class="d-swatch" style="background:#fff;border:1.5px dashed #dc2626;"></span>觸發 TIS / 遮罩</span>
+          </div>
+          <div class="d-token-stream" id="nb07-token-stream"></div>
+        </div>
+      </div>
+
+      <div class="d-inspector" id="nb07-inspector">
+        <div class="d-insp-head">
+          <span style="font-size:12.5px;font-weight:700;color:#1a1a1a;">Token 法醫檢視器</span>
+          <span class="d-insp-tok" id="nb07-insp-tok">—</span>
+        </div>
+        <table class="d-insp-table">
+          <tbody>
+            <tr><td>Token 位置 t</td><td id="nb07-insp-pos">—</td></tr>
+            <tr><td>訓練前向 log π<sub>HF</sub></td><td id="nb07-insp-hf">—</td></tr>
+            <tr><td>推理採樣 log π<sub>infer</sub></td><td id="nb07-insp-inf">—</td></tr>
+            <tr><td>對數落差 Δ<sub>t</sub></td><td id="nb07-insp-delta">—</td></tr>
+            <tr><td>原始比率 ρ<sub>t</sub> = exp(Δ<sub>t</sub>)</td><td id="nb07-insp-rho-raw">—</td></tr>
+            <tr><td>修復後權重 ρ<sub>fix</sub></td><td id="nb07-insp-rho-fix">—</td></tr>
+            <tr><td>處置狀態</td><td id="nb07-insp-state">—</td></tr>
+          </tbody>
+        </table>
+        <div class="d-insp-note" id="nb07-insp-note">滑過或點選左側任意 Token 晶片即可檢視訓練與推理核心的逐點數值落差。</div>
+      </div>
+    </div>
+
+    <div class="d-eq-bar rose-accent">
+      <div class="d-math" id="nb07-tis-eq"></div>
+      <div class="d-math" id="nb07-tis-summary"></div>
+    </div>
+
+    <div class="d-kpi-strip">
+      <div class="d-kpi">
+        <div class="d-kpi-label">受截斷 / 遮罩 Token 比例</div>
+        <div class="d-kpi-num" id="nb07-kpi-pct">—</div>
+        <div class="d-kpi-sub" id="nb07-kpi-pct-sub">跨全部軌跡統計</div>
+      </div>
+      <div class="d-kpi">
+        <div class="d-kpi-label">最大重要性比率 max ρ<sub>t</sub></div>
+        <div class="d-kpi-num" id="nb07-kpi-rho">—</div>
+        <div class="d-kpi-sub">原始 → 修復後</div>
+      </div>
+      <div class="d-kpi">
+        <div class="d-kpi-label">重要性比率變異數壓縮</div>
+        <div class="d-kpi-num" id="nb07-kpi-var">—</div>
+        <div class="d-kpi-sub" id="nb07-kpi-var-sub">Var(ρ<sub>t</sub>) 降幅</div>
+      </div>
+      <div class="d-kpi">
+        <div class="d-kpi-label">保留有效軌跡數</div>
+        <div class="d-kpi-num" id="nb07-kpi-seq">—</div>
+        <div class="d-kpi-sub" id="nb07-kpi-seq-sub">Sequence Retention</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Colab Telemetry Comparison Section -->
+  <section class="d-section" style="margin-bottom:0;">
+    <div class="d-sec-head">
+      <h3 class="d-sec-title"><span class="d-sec-tag emerald">TELEMETRY</span>Colab 實測數據對照（Live PyTorch vs T4 基準模擬參考值）</h3>
+      <span class="d-sec-sub" id="nb07-compare-status">載入中...</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="d-compare-table">
+        <thead>
+          <tr>
+            <th>系統指標（System Metric）</th>
+            <th>Colab PyTorch 實測數據</th>
+            <th>T4 基準模擬參考值</th>
+            <th>工程判讀重點</th>
+          </tr>
+        </thead>
+        <tbody id="nb07-compare-tbody"></tbody>
+      </table>
+    </div>
+    <div class="d-callout" id="nb07-compare-callout"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const ROOT = document.getElementById("distill-nb07");
+  if (!ROOT) return;
+
+  const DASHBOARD_DATA = {"source": "colab_live", "active_label": "Colab PyTorch 實測數據", "live": {"hardware": {"gpu_name": "Tesla T4", "compute_capability": "sm_75", "total_vram_gb": 14.56, "model_id": "Qwen/Qwen2.5-0.5B-Instruct", "dtype": "float16", "backend": "vLLM (half, eager=True)", "peak_vram_mb": 3767.6}, "profiling": {"rollout_ms": 4239.19, "ref_fwd_ms": 185.99, "policy_fwd_bwd_ms": 373.62, "rollout_pct": 88.3, "ref_pct": 3.9, "policy_pct": 7.8, "group_size": 4, "max_new_tokens": 96}, "throughput": {"hf_tok_s": 173.5, "vllm_off_tok_s": 129.5, "vllm_on_tok_s": 211.63, "speedup_off_vs_hf": 0.75, "speedup_on_vs_hf": 1.22, "prefix_cache_gain_pct": 63.4, "backend_label": "vLLM (half, eager=True)"}, "mismatch_summary": {"total_tokens": 1071, "mean_abs_delta": 0.0027, "p95_abs_delta": 0.0121, "max_abs_delta": 0.0276, "max_rho": 1.028}, "sequences": [{"seq_id": "Seq #1（最高偏移實測）", "prompt_preview": "Solve Countdown: Target = 42 | Numbers = [8, 6, 3, 2]. Provide <think>..", "tokens": [{"pos": 0, "t": "Think", "hf": -1.3935, "infer": -1.3974, "delta": 0.0039, "rho": 1.0039}, {"pos": 1, "t": ":", "hf": -0.0532, "infer": -0.0536, "delta": 0.0003, "rho": 1.0003}, {"pos": 2, "t": " ", "hf": -0.1313, "infer": -0.1299, "delta": -0.0015, "rho": 0.9985}, {"pos": 3, "t": "8", "hf": -0.2764, "infer": -0.2828, "delta": 0.0064, "rho": 1.0065}, {"pos": 4, "t": " *", "hf": -0.2963, "infer": -0.2967, "delta": 0.0004, "rho": 1.0004}, {"pos": 5, "t": " ", "hf": -0.3086, "infer": -0.3086, "delta": 0.0, "rho": 1.0}, {"pos": 6, "t": "2", "hf": -1.9999, "infer": -1.973, "delta": -0.0269, "rho": 0.9735}, {"pos": 7, "t": " =", "hf": -0.5062, "infer": -0.5056, "delta": -0.0006, "rho": 0.9994}, {"pos": 8, "t": " ", "hf": -0.0007, "infer": -0.0007, "delta": 0.0, "rho": 1.0}, {"pos": 9, "t": "1", "hf": -0.0233, "infer": -0.0234, "delta": 0.0001, "rho": 1.0001}, {"pos": 10, "t": "6", "hf": -0.0017, "infer": -0.0017, "delta": -0.0, "rho": 1.0}, {"pos": 11, "t": ".", "hf": -1.8745, "infer": -1.8709, "delta": -0.0037, "rho": 0.9963}, {"pos": 12, "t": " Remaining", "hf": -4.2158, "infer": -4.2336, "delta": 0.0178, "rho": 1.0179}, {"pos": 13, "t": " is", "hf": -2.854, "infer": -2.8521, "delta": -0.0018, "rho": 0.9982}, {"pos": 14, "t": " ", "hf": -0.0863, "infer": -0.0863, "delta": -0.0, "rho": 1.0}, {"pos": 15, "t": "6", "hf": -0.7438, "infer": -0.7444, "delta": 0.0006, "rho": 1.0006}, {"pos": 16, "t": " *", "hf": -1.3595, "infer": -1.3703, "delta": 0.0108, "rho": 1.0109}, {"pos": 17, "t": " ", "hf": -0.1002, "infer": -0.1002, "delta": -0.0, "rho": 1.0}, {"pos": 18, "t": "3", "hf": -0.4164, "infer": -0.416, "delta": -0.0004, "rho": 0.9996}, {"pos": 19, "t": " =", "hf": -0.4186, "infer": -0.4198, "delta": 0.0012, "rho": 1.0012}, {"pos": 20, "t": " ", "hf": -0.0003, "infer": -0.0003, "delta": 0.0, "rho": 1.0}, {"pos": 21, "t": "1", "hf": -0.0031, "infer": -0.0032, "delta": 0.0, "rho": 1.0}, {"pos": 22, "t": "8", "hf": -0.0009, "infer": -0.0009, "delta": 0.0, "rho": 1.0}, {"pos": 23, "t": ".", "hf": -0.5515, "infer": -0.551, "delta": -0.0005, "rho": 0.9995}, {"pos": 24, "t": " So", "hf": -3.1962, "infer": -3.1852, "delta": -0.011, "rho": 0.9891}, {"pos": 25, "t": ",", "hf": -0.556, "infer": -0.5551, "delta": -0.0009, "rho": 0.9991}, {"pos": 26, "t": " ", "hf": -0.1916, "infer": -0.1889, "delta": -0.0028, "rho": 0.9972}, {"pos": 27, "t": "1", "hf": -0.6424, "infer": -0.6428, "delta": 0.0004, "rho": 1.0004}, {"pos": 28, "t": "6", "hf": -0.1161, "infer": -0.1128, "delta": -0.0033, "rho": 0.9967}, {"pos": 29, "t": " +", "hf": -0.182, "infer": -0.182, "delta": -0.0001, "rho": 0.9999}, {"pos": 30, "t": " ", "hf": -0.0014, "infer": -0.0013, "delta": -0.0, "rho": 1.0}, {"pos": 31, "t": "1", "hf": -0.0164, "infer": -0.0163, "delta": -0.0001, "rho": 0.9999}, {"pos": 32, "t": "8", "hf": -0.0009, "infer": -0.0009, "delta": -0.0, "rho": 1.0}, {"pos": 33, "t": " =", "hf": -0.029, "infer": -0.029, "delta": 0.0, "rho": 1.0}, {"pos": 34, "t": " ", "hf": -0.0007, "infer": -0.0007, "delta": -0.0, "rho": 1.0}, {"pos": 35, "t": "3", "hf": -0.2632, "infer": -0.2596, "delta": -0.0036, "rho": 0.9965}, {"pos": 36, "t": "4", "hf": -0.002, "infer": -0.002, "delta": -0.0, "rho": 1.0}, {"pos": 37, "t": ".", "hf": -0.3084, "infer": -0.3114, "delta": 0.003, "rho": 1.0031}, {"pos": 38, "t": " The", "hf": -3.4787, "infer": -3.4946, "delta": 0.016, "rho": 1.0161}, {"pos": 39, "t": " numbers", "hf": -4.1656, "infer": -4.1776, "delta": 0.012, "rho": 1.0121}, {"pos": 40, "t": " are", "hf": -1.4579, "infer": -1.4531, "delta": -0.0047, "rho": 0.9953}, {"pos": 41, "t": " already", "hf": -3.1726, "infer": -3.1744, "delta": 0.0018, "rho": 1.0018}, {"pos": 42, "t": " used", "hf": -0.9132, "infer": -0.9165, "delta": 0.0033, "rho": 1.0033}, {"pos": 43, "t": ",", "hf": -0.4951, "infer": -0.4957, "delta": 0.0007, "rho": 1.0007}, {"pos": 44, "t": " so", "hf": -0.2966, "infer": -0.2963, "delta": -0.0003, "rho": 0.9997}, {"pos": 45, "t": " the", "hf": -1.8045, "infer": -1.8048, "delta": 0.0003, "rho": 1.0003}, {"pos": 46, "t": " only", "hf": -2.6399, "infer": -2.6397, "delta": -0.0001, "rho": 0.9999}, {"pos": 47, "t": " solution", "hf": -2.252, "infer": -2.2564, "delta": 0.0043, "rho": 1.0043}, {"pos": 48, "t": " is", "hf": -0.0733, "infer": -0.073, "delta": -0.0003, "rho": 0.9997}, {"pos": 49, "t": " ", "hf": -0.3118, "infer": -0.3161, "delta": 0.0042, "rho": 1.0043}, {"pos": 50, "t": "8", "hf": -0.4802, "infer": -0.4744, "delta": -0.0059, "rho": 0.9942}, {"pos": 51, "t": " *", "hf": -0.1976, "infer": -0.1976, "delta": 0.0001, "rho": 1.0001}, {"pos": 52, "t": " ", "hf": -0.0224, "infer": -0.0227, "delta": 0.0003, "rho": 1.0003}, {"pos": 53, "t": "2", "hf": -0.2935, "infer": -0.2937, "delta": 0.0002, "rho": 1.0002}, {"pos": 54, "t": " +", "hf": -0.2373, "infer": -0.2351, "delta": -0.0023, "rho": 0.9977}, {"pos": 55, "t": " ", "hf": -0.0027, "infer": -0.0027, "delta": -0.0, "rho": 1.0}, {"pos": 56, "t": "3", "hf": -0.953, "infer": -0.9654, "delta": 0.0124, "rho": 1.0124}, {"pos": 57, "t": " *", "hf": -0.2204, "infer": -0.2196, "delta": -0.0008, "rho": 0.9992}, {"pos": 58, "t": " ", "hf": -0.0035, "infer": -0.0035, "delta": -0.0, "rho": 1.0}, {"pos": 59, "t": "6", "hf": -0.513, "infer": -0.5222, "delta": 0.0092, "rho": 1.0092}, {"pos": 60, "t": " =", "hf": -0.1017, "infer": -0.1012, "delta": -0.0004, "rho": 0.9996}, {"pos": 61, "t": " ", "hf": -0.0006, "infer": -0.0006, "delta": -0.0, "rho": 1.0}, {"pos": 62, "t": "3", "hf": -0.635, "infer": -0.6314, "delta": -0.0035, "rho": 0.9965}, {"pos": 63, "t": "4", "hf": -0.0173, "infer": -0.0174, "delta": 0.0002, "rho": 1.0002}]}, {"seq_id": "Seq #2（中位偏移實測）", "prompt_preview": "Solve Countdown: Target = 42 | Numbers = [8, 6, 3, 2]. Provide <think>..", "tokens": [{"pos": 0, "t": "Think", "hf": -1.3935, "infer": -1.3974, "delta": 0.0039, "rho": 1.0039}, {"pos": 1, "t": ":", "hf": -0.0532, "infer": -0.0536, "delta": 0.0003, "rho": 1.0003}, {"pos": 2, "t": " ", "hf": -0.1313, "infer": -0.1299, "delta": -0.0015, "rho": 0.9985}, {"pos": 3, "t": "8", "hf": -0.2764, "infer": -0.2828, "delta": 0.0064, "rho": 1.0065}, {"pos": 4, "t": " *", "hf": -0.2963, "infer": -0.2967, "delta": 0.0004, "rho": 1.0004}, {"pos": 5, "t": " ", "hf": -0.3086, "infer": -0.3086, "delta": 0.0, "rho": 1.0}, {"pos": 6, "t": "3", "hf": -1.2811, "infer": -1.2855, "delta": 0.0044, "rho": 1.0044}, {"pos": 7, "t": " =", "hf": -0.7977, "infer": -0.7942, "delta": -0.0035, "rho": 0.9965}, {"pos": 8, "t": " ", "hf": -0.0009, "infer": -0.0009, "delta": 0.0, "rho": 1.0}, {"pos": 9, "t": "2", "hf": -0.0045, "infer": -0.0045, "delta": -0.0, "rho": 1.0}, {"pos": 10, "t": "4", "hf": -0.0007, "infer": -0.0006, "delta": -0.0, "rho": 1.0}, {"pos": 11, "t": ",", "hf": -0.4621, "infer": -0.4645, "delta": 0.0024, "rho": 1.0024}, {"pos": 12, "t": " ", "hf": -1.2086, "infer": -1.1996, "delta": -0.009, "rho": 0.991}, {"pos": 13, "t": "2", "hf": -0.1218, "infer": -0.1211, "delta": -0.0007, "rho": 0.9993}, {"pos": 14, "t": "4", "hf": -0.0138, "infer": -0.0143, "delta": 0.0005, "rho": 1.0005}, {"pos": 15, "t": " *", "hf": -0.9742, "infer": -0.9903, "delta": 0.016, "rho": 1.0162}, {"pos": 16, "t": " ", "hf": -0.0648, "infer": -0.0639, "delta": -0.001, "rho": 0.999}, {"pos": 17, "t": "6", "hf": -0.7584, "infer": -0.7651, "delta": 0.0067, "rho": 1.0067}, {"pos": 18, "t": " =", "hf": -0.0143, "infer": -0.0143, "delta": -0.0001, "rho": 0.9999}, {"pos": 19, "t": " ", "hf": -0.0002, "infer": -0.0002, "delta": 0.0, "rho": 1.0}, {"pos": 20, "t": "1", "hf": -0.0025, "infer": -0.0025, "delta": 0.0, "rho": 1.0}, {"pos": 21, "t": "4", "hf": -0.0004, "infer": -0.0004, "delta": -0.0, "rho": 1.0}, {"pos": 22, "t": "4", "hf": -0.0002, "infer": -0.0002, "delta": 0.0, "rho": 1.0}, {"pos": 23, "t": ".", "hf": -1.3737, "infer": -1.375, "delta": 0.0014, "rho": 1.0014}, {"pos": 24, "t": " ", "hf": -1.6459, "infer": -1.6369, "delta": -0.0091, "rho": 0.991}, {"pos": 25, "t": "1", "hf": -0.1497, "infer": -0.1474, "delta": -0.0023, "rho": 0.9977}, {"pos": 26, "t": "4", "hf": -0.0036, "infer": -0.0036, "delta": -0.0, "rho": 1.0}, {"pos": 27, "t": "4", "hf": -0.0022, "infer": -0.0022, "delta": 0.0, "rho": 1.0}, {"pos": 28, "t": " -", "hf": -0.3811, "infer": -0.3764, "delta": -0.0047, "rho": 0.9953}, {"pos": 29, "t": " ", "hf": -0.0034, "infer": -0.0034, "delta": -0.0, "rho": 1.0}, {"pos": 30, "t": "2", "hf": -0.4329, "infer": -0.4276, "delta": -0.0053, "rho": 0.9947}, {"pos": 31, "t": " =", "hf": -0.175, "infer": -0.1757, "delta": 0.0008, "rho": 1.0008}, {"pos": 32, "t": " ", "hf": -0.0009, "infer": -0.0009, "delta": -0.0, "rho": 1.0}, {"pos": 33, "t": "1", "hf": -0.1537, "infer": -0.1536, "delta": -0.0001, "rho": 0.9999}, {"pos": 34, "t": "4", "hf": -0.0016, "infer": -0.0016, "delta": -0.0, "rho": 1.0}, {"pos": 35, "t": "2", "hf": -0.0058, "infer": -0.0057, "delta": -0.0, "rho": 1.0}, {"pos": 36, "t": ".", "hf": -0.516, "infer": -0.514, "delta": -0.002, "rho": 0.998}, {"pos": 37, "t": " Clean", "hf": -1.4043, "infer": -1.4019, "delta": -0.0024, "rho": 0.9976}, {"pos": 38, "t": " fit", "hf": -2.7952, "infer": -2.8035, "delta": 0.0084, "rho": 1.0084}, {"pos": 39, "t": ":", "hf": -0.383, "infer": -0.3819, "delta": -0.0011, "rho": 0.9989}, {"pos": 40, "t": " ", "hf": -0.104, "infer": -0.1041, "delta": 0.0001, "rho": 1.0001}, {"pos": 41, "t": "1", "hf": -1.2749, "infer": -1.2676, "delta": -0.0073, "rho": 0.9928}, {"pos": 42, "t": "4", "hf": -0.5505, "infer": -0.5439, "delta": -0.0066, "rho": 0.9935}, {"pos": 43, "t": "2", "hf": -0.1483, "infer": -0.1485, "delta": 0.0003, "rho": 1.0003}, {"pos": 44, "t": " -", "hf": -0.614, "infer": -0.6102, "delta": -0.0038, "rho": 0.9962}, {"pos": 45, "t": " ", "hf": -0.0037, "infer": -0.0037, "delta": 0.0, "rho": 1.0}, {"pos": 46, "t": "8", "hf": -1.8086, "infer": -1.8091, "delta": 0.0005, "rho": 1.0005}, {"pos": 47, "t": " =", "hf": -0.0968, "infer": -0.0953, "delta": -0.0015, "rho": 0.9985}, {"pos": 48, "t": " ", "hf": -0.0014, "infer": -0.0014, "delta": -0.0, "rho": 1.0}, {"pos": 49, "t": "1", "hf": -0.2015, "infer": -0.1987, "delta": -0.0028, "rho": 0.9972}, {"pos": 50, "t": "3", "hf": -0.0044, "infer": -0.0044, "delta": 0.0, "rho": 1.0}, {"pos": 51, "t": "4", "hf": -0.0111, "infer": -0.0111, "delta": -0.0, "rho": 1.0}, {"pos": 52, "t": ".", "hf": -0.2982, "infer": -0.3006, "delta": 0.0024, "rho": 1.0024}, {"pos": 53, "t": " ", "hf": -0.8278, "infer": -0.8329, "delta": 0.005, "rho": 1.005}, {"pos": 54, "t": "1", "hf": -0.0264, "infer": -0.0262, "delta": -0.0002, "rho": 0.9998}, {"pos": 55, "t": "3", "hf": -0.0017, "infer": -0.0017, "delta": -0.0, "rho": 1.0}, {"pos": 56, "t": "4", "hf": -0.001, "infer": -0.001, "delta": 0.0, "rho": 1.0}, {"pos": 57, "t": " -", "hf": -0.3963, "infer": -0.3918, "delta": -0.0045, "rho": 0.9955}, {"pos": 58, "t": " ", "hf": -0.0009, "infer": -0.0009, "delta": -0.0, "rho": 1.0}, {"pos": 59, "t": "6", "hf": -0.2213, "infer": -0.2212, "delta": -0.0002, "rho": 0.9998}, {"pos": 60, "t": " =", "hf": -0.0016, "infer": -0.0016, "delta": -0.0, "rho": 1.0}, {"pos": 61, "t": " ", "hf": -0.0005, "infer": -0.0005, "delta": -0.0, "rho": 1.0}, {"pos": 62, "t": "1", "hf": -0.0001, "infer": -0.0001, "delta": -0.0, "rho": 1.0}, {"pos": 63, "t": "2", "hf": -0.0607, "infer": -0.0589, "delta": -0.0018, "rho": 0.9982}]}, {"seq_id": "Seq #3（最穩定實測）", "prompt_preview": "Solve Countdown: Target = 42 | Numbers = [8, 6, 3, 2]. Provide <think>..", "tokens": [{"pos": 0, "t": "Thought", "hf": -2.1422, "infer": -2.1373, "delta": -0.0049, "rho": 0.9952}, {"pos": 1, "t": ":", "hf": -0.0114, "infer": -0.0112, "delta": -0.0001, "rho": 0.9999}, {"pos": 2, "t": " I", "hf": -2.4703, "infer": -2.4685, "delta": -0.0018, "rho": 0.9982}, {"pos": 3, "t": " will", "hf": -2.7057, "infer": -2.6993, "delta": -0.0065, "rho": 0.9936}, {"pos": 4, "t": " multiply", "hf": -1.2484, "infer": -1.2484, "delta": -0.0001, "rho": 0.9999}, {"pos": 5, "t": " by", "hf": -1.0558, "infer": -1.0599, "delta": 0.0042, "rho": 1.0042}, {"pos": 6, "t": " ", "hf": -0.9474, "infer": -0.9433, "delta": -0.0041, "rho": 0.9959}, {"pos": 7, "t": "3", "hf": -1.6006, "infer": -1.5968, "delta": -0.0038, "rho": 0.9962}, {"pos": 8, "t": " to", "hf": -1.2431, "infer": -1.2523, "delta": 0.0092, "rho": 1.0092}, {"pos": 9, "t": " use", "hf": -0.9101, "infer": -0.9191, "delta": 0.009, "rho": 1.0091}, {"pos": 10, "t": " remaining", "hf": -1.7638, "infer": -1.7635, "delta": -0.0003, "rho": 0.9997}, {"pos": 11, "t": " digits", "hf": -0.1916, "infer": -0.1912, "delta": -0.0004, "rho": 0.9996}, {"pos": 12, "t": " cleanly", "hf": -0.2807, "infer": -0.2796, "delta": -0.0011, "rho": 0.9989}, {"pos": 13, "t": ":", "hf": -0.4029, "infer": -0.406, "delta": 0.0031, "rho": 1.0032}, {"pos": 14, "t": " ", "hf": -0.0234, "infer": -0.0234, "delta": 0.0, "rho": 1.0}, {"pos": 15, "t": "8", "hf": -0.2553, "infer": -0.2569, "delta": 0.0015, "rho": 1.0015}, {"pos": 16, "t": " *", "hf": -0.0055, "infer": -0.0055, "delta": 0.0, "rho": 1.0}, {"pos": 17, "t": " ", "hf": -0.0472, "infer": -0.048, "delta": 0.0007, "rho": 1.0007}, {"pos": 18, "t": "3", "hf": -1.0721, "infer": -1.0814, "delta": 0.0093, "rho": 1.0094}, {"pos": 19, "t": " *", "hf": -0.4154, "infer": -0.4168, "delta": 0.0014, "rho": 1.0014}, {"pos": 20, "t": " (", "hf": -1.3969, "infer": -1.3969, "delta": -0.0, "rho": 1.0}, {"pos": 21, "t": "6", "hf": -0.1492, "infer": -0.1469, "delta": -0.0023, "rho": 0.9977}, {"pos": 22, "t": " -", "hf": -0.4861, "infer": -0.4861, "delta": -0.0, "rho": 1.0}, {"pos": 23, "t": " ", "hf": -0.0006, "infer": -0.0006, "delta": -0.0, "rho": 1.0}, {"pos": 24, "t": "2", "hf": -0.0638, "infer": -0.0636, "delta": -0.0002, "rho": 0.9998}, {"pos": 25, "t": ")", "hf": -0.0223, "infer": -0.0225, "delta": 0.0002, "rho": 1.0002}, {"pos": 26, "t": " =", "hf": -0.1349, "infer": -0.1354, "delta": 0.0005, "rho": 1.0005}, {"pos": 27, "t": " ", "hf": -0.0002, "infer": -0.0003, "delta": 0.0, "rho": 1.0}, {"pos": 28, "t": "4", "hf": -0.1175, "infer": -0.1207, "delta": 0.0032, "rho": 1.0032}, {"pos": 29, "t": "2", "hf": -0.0012, "infer": -0.0012, "delta": -0.0, "rho": 1.0}, {"pos": 30, "t": ".\n", "hf": -0.4236, "infer": -0.4249, "delta": 0.0013, "rho": 1.0013}, {"pos": 31, "t": "Answer", "hf": -0.0296, "infer": -0.0296, "delta": -0.0, "rho": 1.0}, {"pos": 32, "t": ":", "hf": -0.0001, "infer": -0.0001, "delta": -0.0, "rho": 1.0}, {"pos": 33, "t": " ", "hf": -0.0055, "infer": -0.0055, "delta": 0.0, "rho": 1.0}, {"pos": 34, "t": "8", "hf": -0.0063, "infer": -0.0064, "delta": 0.0001, "rho": 1.0001}, {"pos": 35, "t": " *", "hf": -0.0005, "infer": -0.0005, "delta": -0.0, "rho": 1.0}, {"pos": 36, "t": " ", "hf": -0.0015, "infer": -0.0015, "delta": -0.0, "rho": 1.0}, {"pos": 37, "t": "3", "hf": -0.0005, "infer": -0.0005, "delta": 0.0, "rho": 1.0}, {"pos": 38, "t": " *", "hf": -0.0008, "infer": -0.0008, "delta": 0.0, "rho": 1.0}, {"pos": 39, "t": " (", "hf": -0.0022, "infer": -0.0022, "delta": -0.0, "rho": 1.0}, {"pos": 40, "t": "6", "hf": -0.0001, "infer": -0.0001, "delta": -0.0, "rho": 1.0}, {"pos": 41, "t": " -", "hf": -0.0003, "infer": -0.0003, "delta": -0.0, "rho": 1.0}, {"pos": 42, "t": " ", "hf": -0.0, "infer": -0.0, "delta": -0.0, "rho": 1.0}, {"pos": 43, "t": "2", "hf": -0.0001, "infer": -0.0001, "delta": 0.0, "rho": 1.0}, {"pos": 44, "t": ")", "hf": -0.2148, "infer": -0.2217, "delta": 0.0069, "rho": 1.0069}, {"pos": 45, "t": "<|im_end|>", "hf": -0.0269, "infer": -0.0258, "delta": -0.0011, "rho": 0.9989}]}]}, "baseline": {"hardware": {"gpu_name": "NVIDIA Tesla T4 (Baseline Ref)", "compute_capability": "sm_75", "total_vram_gb": 15.0, "model_id": "Qwen/Qwen2.5-0.5B-Instruct", "dtype": "float16", "backend": "vllm (enforce_eager=True)", "peak_vram_mb": 2486.0}, "profiling": {"rollout_ms": 3420.5, "ref_fwd_ms": 218.4, "policy_fwd_bwd_ms": 454.1, "rollout_pct": 83.6, "ref_pct": 5.3, "policy_pct": 11.1, "group_size": 4, "max_new_tokens": 96}, "throughput": {"hf_tok_s": 186.4, "vllm_off_tok_s": 742.8, "vllm_on_tok_s": 1048.6, "speedup_off_vs_hf": 3.98, "speedup_on_vs_hf": 5.63, "prefix_cache_gain_pct": 41.2, "backend_label": "vLLM (T4 FP16)"}, "mismatch_summary": {"total_tokens": 119, "mean_abs_delta": 0.0508, "p95_abs_delta": 0.285, "max_abs_delta": 1.84, "max_rho": 6.2965}, "sequences": [{"seq_id": "Seq #1（高偏移異常樣本）", "prompt_preview": "Target = 42, Numbers = [8, 6, 3, 2]", "tokens": [{"pos": 0, "t": "<think>", "hf": -0.042, "infer": -0.04, "delta": -0.002, "rho": 0.998}, {"pos": 1, "t": " 目標", "hf": -0.185, "infer": -0.172, "delta": -0.013, "rho": 0.9871}, {"pos": 2, "t": "是", "hf": -0.021, "infer": -0.02, "delta": -0.001, "rho": 0.999}, {"pos": 3, "t": " 42", "hf": -0.094, "infer": -0.088, "delta": -0.006, "rho": 0.994}, {"pos": 4, "t": "，", "hf": -0.015, "infer": -0.016, "delta": 0.001, "rho": 1.001}, {"pos": 5, "t": "可用", "hf": -0.214, "infer": -0.198, "delta": -0.016, "rho": 0.9841}, {"pos": 6, "t": "數字", "hf": -0.038, "infer": -0.036, "delta": -0.002, "rho": 0.998}, {"pos": 7, "t": " [8,", "hf": -0.062, "infer": -0.059, "delta": -0.003, "rho": 0.997}, {"pos": 8, "t": " 6,", "hf": -0.019, "infer": -0.018, "delta": -0.001, "rho": 0.999}, {"pos": 9, "t": " 3,", "hf": -0.024, "infer": -0.023, "delta": -0.001, "rho": 0.999}, {"pos": 10, "t": " 2]", "hf": -0.031, "infer": -0.029, "delta": -0.002, "rho": 0.998}, {"pos": 11, "t": "。", "hf": -0.044, "infer": -0.041, "delta": -0.003, "rho": 0.997}, {"pos": 12, "t": " 先", "hf": -0.612, "infer": -0.568, "delta": -0.044, "rho": 0.957}, {"pos": 13, "t": "嘗試", "hf": -0.435, "infer": -0.412, "delta": -0.023, "rho": 0.9773}, {"pos": 14, "t": " 8", "hf": -0.52, "infer": -0.495, "delta": -0.025, "rho": 0.9753}, {"pos": 15, "t": " *", "hf": -0.34, "infer": -0.326, "delta": -0.014, "rho": 0.9861}, {"pos": 16, "t": " 6", "hf": -0.128, "infer": -0.119, "delta": -0.009, "rho": 0.991}, {"pos": 17, "t": " =", "hf": -0.018, "infer": -0.017, "delta": -0.001, "rho": 0.999}, {"pos": 18, "t": " 48", "hf": -0.045, "infer": -0.041, "delta": -0.004, "rho": 0.996}, {"pos": 19, "t": "，", "hf": -0.065, "infer": -0.061, "delta": -0.004, "rho": 0.996}, {"pos": 20, "t": "距離", "hf": -0.892, "infer": -0.684, "delta": -0.208, "rho": 0.8122}, {"pos": 21, "t": " 42", "hf": -0.112, "infer": -0.105, "delta": -0.007, "rho": 0.993}, {"pos": 22, "t": " 多", "hf": -1.42, "infer": -1.89, "delta": 0.47, "rho": 1.6}, {"pos": 23, "t": "出", "hf": -0.14, "infer": -0.128, "delta": -0.012, "rho": 0.9881}, {"pos": 24, "t": " 6", "hf": -0.052, "infer": -0.048, "delta": -0.004, "rho": 0.996}, {"pos": 25, "t": "。", "hf": -0.035, "infer": -0.033, "delta": -0.002, "rho": 0.998}, {"pos": 26, "t": " 恰好", "hf": -2.31, "infer": -3.52, "delta": 1.21, "rho": 3.3535}, {"pos": 27, "t": " 3", "hf": -0.24, "infer": -0.228, "delta": -0.012, "rho": 0.9881}, {"pos": 28, "t": " *", "hf": -0.18, "infer": -0.171, "delta": -0.009, "rho": 0.991}, {"pos": 29, "t": " 2", "hf": -0.041, "infer": -0.039, "delta": -0.002, "rho": 0.998}, {"pos": 30, "t": " =", "hf": -0.014, "infer": -0.014, "delta": 0.0, "rho": 1.0}, {"pos": 31, "t": " 6", "hf": -0.029, "infer": -0.027, "delta": -0.002, "rho": 0.998}, {"pos": 32, "t": "，", "hf": -0.048, "infer": -0.045, "delta": -0.003, "rho": 0.997}, {"pos": 33, "t": "因此", "hf": -0.39, "infer": -0.372, "delta": -0.018, "rho": 0.9822}, {"pos": 34, "t": " 48", "hf": -0.068, "infer": -0.062, "delta": -0.006, "rho": 0.994}, {"pos": 35, "t": " -", "hf": -0.033, "infer": -0.031, "delta": -0.002, "rho": 0.998}, {"pos": 36, "t": " 6", "hf": -0.022, "infer": -0.021, "delta": -0.001, "rho": 0.999}, {"pos": 37, "t": " =", "hf": -0.012, "infer": -0.012, "delta": 0.0, "rho": 1.0}, {"pos": 38, "t": " 42", "hf": -0.031, "infer": -0.029, "delta": -0.002, "rho": 0.998}, {"pos": 39, "t": " 成立", "hf": -2.84, "infer": -4.68, "delta": 1.84, "rho": 6.2965}, {"pos": 40, "t": "。<\/think>", "hf": -0.155, "infer": -0.146, "delta": -0.009, "rho": 0.991}, {"pos": 41, "t": "<answer>", "hf": -0.028, "infer": -0.026, "delta": -0.002, "rho": 0.998}, {"pos": 42, "t": "(8*6)-(3*2)", "hf": -0.41, "infer": -0.695, "delta": 0.285, "rho": 1.3298}, {"pos": 43, "t": "<\/answer>", "hf": -0.019, "infer": -0.018, "delta": -0.001, "rho": 0.999}]}, {"seq_id": "Seq #2（中度飄移樣本）", "prompt_preview": "Target = 42, Numbers = [8, 6, 3, 2]", "tokens": [{"pos": 0, "t": "<think>", "hf": -0.04, "infer": -0.039, "delta": -0.001, "rho": 0.999}, {"pos": 1, "t": " 我們", "hf": -0.54, "infer": -0.525, "delta": -0.015, "rho": 0.9851}, {"pos": 2, "t": "需要", "hf": -0.19, "infer": -0.184, "delta": -0.006, "rho": 0.994}, {"pos": 3, "t": "湊出", "hf": -0.81, "infer": -0.765, "delta": -0.045, "rho": 0.956}, {"pos": 4, "t": " 42", "hf": -0.072, "infer": -0.069, "delta": -0.003, "rho": 0.997}, {"pos": 5, "t": "。", "hf": -0.025, "infer": -0.024, "delta": -0.001, "rho": 0.999}, {"pos": 6, "t": " 若", "hf": -1.12, "infer": -0.96, "delta": -0.16, "rho": 0.8521}, {"pos": 7, "t": "計算", "hf": -0.43, "infer": -0.415, "delta": -0.015, "rho": 0.9851}, {"pos": 8, "t": " (8", "hf": -0.78, "infer": -0.742, "delta": -0.038, "rho": 0.9627}, {"pos": 9, "t": " -", "hf": -0.51, "infer": -0.485, "delta": -0.025, "rho": 0.9753}, {"pos": 10, "t": " 2)", "hf": -0.31, "infer": -0.298, "delta": -0.012, "rho": 0.9881}, {"pos": 11, "t": " =", "hf": -0.019, "infer": -0.018, "delta": -0.001, "rho": 0.999}, {"pos": 12, "t": " 6", "hf": -0.034, "infer": -0.032, "delta": -0.002, "rho": 0.998}, {"pos": 13, "t": "，", "hf": -0.042, "infer": -0.04, "delta": -0.002, "rho": 0.998}, {"pos": 14, "t": "再", "hf": -0.39, "infer": -0.378, "delta": -0.012, "rho": 0.9881}, {"pos": 15, "t": "配", "hf": -1.94, "infer": -2.51, "delta": 0.57, "rho": 1.7683}, {"pos": 16, "t": "上", "hf": -0.088, "infer": -0.082, "delta": -0.006, "rho": 0.994}, {"pos": 17, "t": " 6", "hf": -0.215, "infer": -0.204, "delta": -0.011, "rho": 0.9891}, {"pos": 18, "t": " +", "hf": -0.46, "infer": -0.438, "delta": -0.022, "rho": 0.9782}, {"pos": 19, "t": " 3", "hf": -0.185, "infer": -0.176, "delta": -0.009, "rho": 0.991}, {"pos": 20, "t": " 無法", "hf": -1.32, "infer": -1.69, "delta": 0.37, "rho": 1.4477}, {"pos": 21, "t": "整除", "hf": -0.94, "infer": -0.895, "delta": -0.045, "rho": 0.956}, {"pos": 22, "t": "。", "hf": -0.038, "infer": -0.036, "delta": -0.002, "rho": 0.998}, {"pos": 23, "t": " 改", "hf": -0.72, "infer": -0.694, "delta": -0.026, "rho": 0.9743}, {"pos": 24, "t": "用", "hf": -0.115, "infer": -0.11, "delta": -0.005, "rho": 0.995}, {"pos": 25, "t": " 8", "hf": -0.28, "infer": -0.271, "delta": -0.009, "rho": 0.991}, {"pos": 26, "t": " *", "hf": -0.145, "infer": -0.139, "delta": -0.006, "rho": 0.994}, {"pos": 27, "t": " 6", "hf": -0.076, "infer": -0.072, "delta": -0.004, "rho": 0.996}, {"pos": 28, "t": " -", "hf": -0.098, "infer": -0.094, "delta": -0.004, "rho": 0.996}, {"pos": 29, "t": " 3", "hf": -0.064, "infer": -0.061, "delta": -0.003, "rho": 0.997}, {"pos": 30, "t": " *", "hf": -0.052, "infer": -0.049, "delta": -0.003, "rho": 0.997}, {"pos": 31, "t": " 2", "hf": -0.028, "infer": -0.027, "delta": -0.001, "rho": 0.999}, {"pos": 32, "t": " =", "hf": -0.014, "infer": -0.013, "delta": -0.001, "rho": 0.999}, {"pos": 33, "t": " 42", "hf": -0.024, "infer": -0.023, "delta": -0.001, "rho": 0.999}, {"pos": 34, "t": "。<\/think>", "hf": -0.11, "infer": -0.104, "delta": -0.006, "rho": 0.994}, {"pos": 35, "t": "<answer>", "hf": -0.026, "infer": -0.025, "delta": -0.001, "rho": 0.999}, {"pos": 36, "t": "8*6-3*2", "hf": -0.295, "infer": -0.338, "delta": 0.043, "rho": 1.0439}, {"pos": 37, "t": "<\/answer>", "hf": -0.017, "infer": -0.016, "delta": -0.001, "rho": 0.999}]}, {"seq_id": "Seq #3（低飄移穩定樣本）", "prompt_preview": "Target = 35, Numbers = [9, 5, 4, 2]", "tokens": [{"pos": 0, "t": "<think>", "hf": -0.039, "infer": -0.038, "delta": -0.001, "rho": 0.999}, {"pos": 1, "t": " 目標", "hf": -0.162, "infer": -0.158, "delta": -0.004, "rho": 0.996}, {"pos": 2, "t": "為", "hf": -0.095, "infer": -0.092, "delta": -0.003, "rho": 0.997}, {"pos": 3, "t": " 35", "hf": -0.058, "infer": -0.056, "delta": -0.002, "rho": 0.998}, {"pos": 4, "t": "。", "hf": -0.022, "infer": -0.021, "delta": -0.001, "rho": 0.999}, {"pos": 5, "t": " 觀察", "hf": -0.49, "infer": -0.478, "delta": -0.012, "rho": 0.9881}, {"pos": 6, "t": " 9", "hf": -0.32, "infer": -0.312, "delta": -0.008, "rho": 0.992}, {"pos": 7, "t": " -", "hf": -0.265, "infer": -0.258, "delta": -0.007, "rho": 0.993}, {"pos": 8, "t": " 2", "hf": -0.18, "infer": -0.175, "delta": -0.005, "rho": 0.995}, {"pos": 9, "t": " =", "hf": -0.016, "infer": -0.015, "delta": -0.001, "rho": 0.999}, {"pos": 10, "t": " 7", "hf": -0.028, "infer": -0.027, "delta": -0.001, "rho": 0.999}, {"pos": 11, "t": "，", "hf": -0.035, "infer": -0.034, "delta": -0.001, "rho": 0.999}, {"pos": 12, "t": "而", "hf": -0.24, "infer": -0.232, "delta": -0.008, "rho": 0.992}, {"pos": 13, "t": " 7", "hf": -0.072, "infer": -0.069, "delta": -0.003, "rho": 0.997}, {"pos": 14, "t": " *", "hf": -0.088, "infer": -0.085, "delta": -0.003, "rho": 0.997}, {"pos": 15, "t": " 5", "hf": -0.044, "infer": -0.042, "delta": -0.002, "rho": 0.998}, {"pos": 16, "t": " =", "hf": -0.013, "infer": -0.013, "delta": 0.0, "rho": 1.0}, {"pos": 17, "t": " 35", "hf": -0.021, "infer": -0.02, "delta": -0.001, "rho": 0.999}, {"pos": 18, "t": "，", "hf": -0.054, "infer": -0.051, "delta": -0.003, "rho": 0.997}, {"pos": 19, "t": "還剩", "hf": -0.68, "infer": -0.745, "delta": 0.065, "rho": 1.0672}, {"pos": 20, "t": " 4", "hf": -0.09, "infer": -0.086, "delta": -0.004, "rho": 0.996}, {"pos": 21, "t": " 未用", "hf": -0.52, "infer": -0.562, "delta": 0.042, "rho": 1.0429}, {"pos": 22, "t": "。", "hf": -0.031, "infer": -0.029, "delta": -0.002, "rho": 0.998}, {"pos": 23, "t": " 改試", "hf": -0.61, "infer": -0.588, "delta": -0.022, "rho": 0.9782}, {"pos": 24, "t": " (9", "hf": -0.345, "infer": -0.332, "delta": -0.013, "rho": 0.9871}, {"pos": 25, "t": " -", "hf": -0.12, "infer": -0.115, "delta": -0.005, "rho": 0.995}, {"pos": 26, "t": " 4)", "hf": -0.135, "infer": -0.129, "delta": -0.006, "rho": 0.994}, {"pos": 27, "t": " *", "hf": -0.092, "infer": -0.088, "delta": -0.004, "rho": 0.996}, {"pos": 28, "t": " (5", "hf": -0.21, "infer": -0.201, "delta": -0.009, "rho": 0.991}, {"pos": 29, "t": " +", "hf": -0.075, "infer": -0.072, "delta": -0.003, "rho": 0.997}, {"pos": 30, "t": " 2)", "hf": -0.048, "infer": -0.046, "delta": -0.002, "rho": 0.998}, {"pos": 31, "t": " =", "hf": -0.014, "infer": -0.014, "delta": 0.0, "rho": 1.0}, {"pos": 32, "t": " 35", "hf": -0.022, "infer": -0.021, "delta": -0.001, "rho": 0.999}, {"pos": 33, "t": "。<\/think>", "hf": -0.098, "infer": -0.094, "delta": -0.004, "rho": 0.996}, {"pos": 34, "t": "<answer>", "hf": -0.024, "infer": -0.023, "delta": -0.001, "rho": 0.999}, {"pos": 35, "t": "(9-4)*(5+2)", "hf": -0.21, "infer": -0.234, "delta": 0.024, "rho": 1.0243}, {"pos": 36, "t": "<\/answer>", "hf": -0.016, "infer": -0.015, "delta": -0.001, "rho": 0.999}]}]}};
+
+  const MODEL_PRESETS = {
+    "0.5B": { name: "Qwen2.5-0.5B", layers: 24, qHeads: 14, kvHeads: 2, headDim: 64, weightsGb: 1.0 },
+    "7B":   { name: "Qwen2.5-7B",   layers: 28, qHeads: 28, kvHeads: 4, headDim: 128, weightsGb: 14.2 },
+    "32B":  { name: "Qwen2.5-32B",  layers: 64, qHeads: 40, kvHeads: 8, headDim: 128, weightsGb: 64.0 }
+  };
+
+  const state = {
+    dataSource: DASHBOARD_DATA.live ? "live" : "baseline",
+    ctx: 8192,
+    batch: 16,
+    modelKey: "7B",
+    attnMode: "gqa",
+    precBytes: 2,
+    tau: 0.40,
+    fixMode: "tis",
+    seqIdx: 0,
+    selectedTokPos: 0
+  };
+
+  const $ = (sel) => ROOT.querySelector(sel);
+  const $$ = (sel) => Array.from(ROOT.querySelectorAll(sel));
+
+  function getActiveData() {
+    if (state.dataSource === "live" && DASHBOARD_DATA.live) {
+      return DASHBOARD_DATA.live;
+    }
+    return DASHBOARD_DATA.baseline;
+  }
+
+  function kvBytes(batch, seqLen, layers, kvHeads, headDim, dtypeBytes) {
+    return 2 * batch * seqLen * layers * kvHeads * headDim * dtypeBytes;
+  }
+
+  function kvGb(batch, seqLen, preset, attnMode, dtypeBytes) {
+    const heads = attnMode === "gqa" ? preset.kvHeads : preset.qHeads;
+    return kvBytes(batch, seqLen, preset.layers, heads, preset.headDim, dtypeBytes) / (1024 ** 3);
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function fmtTok(str) {
+    return String(str).replace(/\n/g, "↵").replace(/ /g, "␣");
+  }
+
+  function fmtNum(v, digits = 2) {
+    if (!Number.isFinite(v)) return "0.00";
+    return v.toFixed(digits);
+  }
+
+  function renderHeaderBadges() {
+    const d = getActiveData();
+    const hw = d.hardware || {};
+    const isLive = state.dataSource === "live" && Boolean(DASHBOARD_DATA.live);
+
+    $$(".d-src-btn").forEach((btn) => {
+      const src = btn.getAttribute("data-src");
+      if (src === "live" && !DASHBOARD_DATA.live) {
+        btn.disabled = true;
+        btn.title = "請先於 Google Colab 執行 Notebook 07 產生實測遙測數據";
+      } else {
+        btn.disabled = false;
+      }
+      btn.classList.toggle("active", src === state.dataSource);
+    });
+
+    const badgeWrap = $("#nb07-hw-badges");
+    badgeWrap.innerHTML = [
+      `<span class="d-pill ${isLive ? "live" : "ref"}">${isLive ? "LIVE · Colab PyTorch 實測" : "REF · T4 基準模擬參考值"}</span>`,
+      `<span class="d-pill">${escHtml(hw.gpu_name || "T4")}</span>`,
+      `<span class="d-pill">${escHtml(hw.model_id || "Qwen2.5-0.5B")}</span>`,
+      `<span class="d-pill">Backend: ${escHtml(hw.backend || "vllm")}</span>`
+    ].join("");
+  }
+
+  function renderKvChart() {
+    const preset = MODEL_PRESETS[state.modelKey];
+    const altMode = state.attnMode === "gqa" ? "mha" : "gqa";
+    const curGb = kvGb(state.batch, state.ctx, preset, state.attnMode, state.precBytes);
+    const altGb = kvGb(state.batch, state.ctx, preset, altMode, state.precBytes);
+
+    $("#nb07-ctx-val").textContent = `${state.ctx.toLocaleString()} tok`;
+    $("#nb07-batch-val").textContent = `${state.batch} seqs`;
+
+    const chip = $("#nb07-oom-chip");
+    if (curGb > 24.0) {
+      chip.className = "d-status-chip danger";
+      chip.textContent = `OOM 警報：${fmtNum(curGb, 2)} GB（擊穿 L4 24GB）`;
+    } else if (curGb > 15.0) {
+      chip.className = "d-status-chip warn";
+      chip.textContent = `超出 T4 15GB：${fmtNum(curGb, 2)} GB（需 L4/A100）`;
+    } else {
+      chip.className = "d-status-chip safe";
+      chip.textContent = `T4 顯存範圍內：${fmtNum(curGb, 2)} GB / 15.0 GB`;
+    }
+
+    const svg = $("#nb07-kv-svg");
+    const W = 600, H = 305;
+    const pad = { l: 56, r: 24, t: 22, b: 42 };
+    const pw = W - pad.l - pad.r;
+    const ph = H - pad.t - pad.b;
+
+    const maxCtx = 65536;
+    const minCtx = 512;
+    const activeMaxGb = kvGb(state.batch, maxCtx, preset, state.attnMode, state.precBytes);
+    const compMaxGb = kvGb(state.batch, maxCtx, preset, altMode, state.precBytes);
+    const yCeilingRaw = Math.max(28, Math.min(Math.max(activeMaxGb * 1.15, Math.min(compMaxGb * 1.05, 160)), 180));
+    const yMax = Math.ceil(yCeilingRaw / 4) * 4;
+
+    const xScale = (s) => pad.l + ((s - minCtx) / (maxCtx - minCtx)) * pw;
+    const yScale = (gb) => pad.t + ph - (Math.min(gb, yMax) / yMax) * ph;
+    const yScaleRaw = (gb) => pad.t + ph - (gb / yMax) * ph;
+
+    const steps = 64;
+    const activePts = [];
+    const altPts = [];
+    for (let i = 0; i <= steps; i++) {
+      const s = minCtx + (i / steps) * (maxCtx - minCtx);
+      activePts.push([xScale(s), yScaleRaw(kvGb(state.batch, s, preset, state.attnMode, state.precBytes))]);
+      altPts.push([xScale(s), yScaleRaw(kvGb(state.batch, s, preset, altMode, state.precBytes))]);
+    }
+    const linePath = (pts) => pts.map((p, idx) => `${idx === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+
+    const areaPts = activePts.concat(altPts.slice().reverse());
+    const areaPath = areaPts.map((p, idx) => `${idx === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ") + " Z";
+
+    const yTicks = [];
+    const yStep = yMax <= 32 ? 8 : (yMax <= 64 ? 16 : (yMax <= 128 ? 32 : 40));
+    for (let yv = 0; yv <= yMax; yv += yStep) yTicks.push(yv);
+
+    const xTicks = [512, 16384, 32768, 49152, 65536];
+    const yT4 = yScale(15.0);
+    const yL4 = yScale(24.0);
+    const cx = xScale(state.ctx);
+    const isClippedTop = curGb > yMax;
+    const cy = isClippedTop ? pad.t + 6 : yScale(curGb);
+    const activeColor = curGb > 15.0 ? "#dc2626" : "#3553ff";
+    const altLabel = altMode.toUpperCase();
+    const actLabel = state.attnMode.toUpperCase();
+
+    svg.innerHTML = `
+      <defs>
+        <clipPath id="nb07-plot-clip">
+          <rect x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}" />
+        </clipPath>
+        <linearGradient id="nb07-oom-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#dc2626" stop-opacity="0.11" />
+          <stop offset="100%" stop-color="#dc2626" stop-opacity="0.02" />
+        </linearGradient>
+      </defs>
+      <rect x="${pad.l}" y="${pad.t}" width="${pw}" height="${Math.max(0, yT4 - pad.t)}" fill="url(#nb07-oom-grad)" />
+      ${yTicks.map((yv) => {
+        const yy = yScale(yv);
+        return `
+          <line x1="${pad.l}" y1="${yy.toFixed(1)}" x2="${W - pad.r}" y2="${yy.toFixed(1)}" stroke="#f1f5f9" stroke-width="1" />
+          <text x="${pad.l - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end" font-size="10.5" font-family="ui-monospace,monospace" fill="#64748b">${yv}G</text>
+        `;
+      }).join("")}
+      ${xTicks.map((xv) => {
+        const xx = xScale(xv);
+        const lbl = xv < 1024 ? String(xv) : `${Math.round(xv / 1024)}K`;
+        return `
+          <line x1="${xx.toFixed(1)}" y1="${pad.t}" x2="${xx.toFixed(1)}" y2="${H - pad.b}" stroke="#f8fafc" stroke-width="1" />
+          <text x="${xx.toFixed(1)}" y="${H - pad.b + 16}" text-anchor="middle" font-size="10.5" font-family="ui-monospace,monospace" fill="#64748b">${lbl}</text>
+        `;
+      }).join("")}
+      <line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="#cbd5e1" stroke-width="1.2" />
+      <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="#cbd5e1" stroke-width="1.2" />
+
+      <!-- Difference Shading & Curves (true slope clipped to plot frame) -->
+      <g clip-path="url(#nb07-plot-clip)">
+        <path d="${areaPath}" fill="${state.attnMode === "gqa" ? "rgba(5,150,105,0.08)" : "rgba(220,38,38,0.06)"}" />
+        <path d="${linePath(altPts)}" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4,4" />
+        <path d="${linePath(activePts)}" fill="none" stroke="${activeColor}" stroke-width="2.6" />
+      </g>
+
+      <!-- T4 15GB & L4 24GB Ceilings (lines rendered first, pills on top to prevent line-over-text overlap) -->
+      <line x1="${pad.l}" y1="${yT4.toFixed(1)}" x2="${W - pad.r}" y2="${yT4.toFixed(1)}" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,4" />
+      <line x1="${pad.l}" y1="${yL4.toFixed(1)}" x2="${W - pad.r}" y2="${yL4.toFixed(1)}" stroke="#d97706" stroke-width="1.5" stroke-dasharray="5,4" />
+      <rect x="${W - pad.r - 92}" y="${(yT4 - 16).toFixed(1)}" width="90" height="15" rx="3" fill="#fef2f2" stroke="#fecaca" stroke-width="0.8" />
+      <text x="${W - pad.r - 47}" y="${(yT4 - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" font-family="ui-monospace,monospace" fill="#dc2626">T4 15 GB 上限</text>
+      <rect x="${W - pad.r - 190}" y="${(yL4 - 16).toFixed(1)}" width="90" height="15" rx="3" fill="#fffbeb" stroke="#fde68a" stroke-width="0.8" />
+      <text x="${W - pad.r - 145}" y="${(yL4 - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" font-family="ui-monospace,monospace" fill="#b45309">L4 24 GB 上限</text>
+
+      <!-- Active Crosshair & Point -->
+      <line x1="${cx.toFixed(1)}" y1="${pad.t}" x2="${cx.toFixed(1)}" y2="${H - pad.b}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2,3" />
+      ${isClippedTop
+        ? `<polygon points="${cx.toFixed(1)},${(pad.t + 1).toFixed(1)} ${(cx - 6).toFixed(1)},${(pad.t + 11).toFixed(1)} ${(cx + 6).toFixed(1)},${(pad.t + 11).toFixed(1)}" fill="${activeColor}" />
+           <text x="${Math.min(W - pad.r - 58, Math.max(pad.l + 58, cx)).toFixed(1)}" y="${(pad.t + 23).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" font-family="ui-monospace,monospace" fill="${activeColor}">▲ ${fmtNum(curGb, 1)} GB</text>`
+        : `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5.5" fill="#ffffff" stroke="${activeColor}" stroke-width="2.8" />`
+      }
+
+      <!-- Legend -->
+      <g transform="translate(${pad.l + 10}, ${pad.t + 8})">
+        <rect x="0" y="0" width="236" height="42" rx="6" fill="rgba(255,255,255,0.92)" stroke="#e5e7eb" />
+        <line x1="10" y1="14" x2="28" y2="14" stroke="${activeColor}" stroke-width="2.6" />
+        <text x="34" y="18" font-size="11" font-weight="700" fill="#1a1a1a">${preset.name} ${actLabel} (${state.precBytes === 2 ? "FP16" : "FP8"}): ${fmtNum(curGb, 2)} GB</text>
+        <line x1="10" y1="31" x2="28" y2="31" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4,3" />
+        <text x="34" y="35" font-size="10.5" fill="#64748b">對照 ${altLabel}: ${fmtNum(altGb, 2)} GB</text>
+      </g>
+
+      <!-- Axis labels -->
+      <text x="${pad.l + pw / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#475569">Context Length (Tokens)</text>
+      <text x="16" y="${pad.t + ph / 2}" text-anchor="middle" font-size="11" fill="#475569" transform="rotate(-90 16 ${pad.t + ph / 2})">KV-Cache VRAM (GB)</text>
+
+      <!-- Hover Capture Layer -->
+      <rect id="nb07-kv-hit" x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}" fill="transparent" style="cursor:crosshair;" />
+    `;
+
+    // Bind tooltip interaction
+    const hit = $("#nb07-kv-hit");
+    const tip = $("#nb07-kv-tip");
+    const card = $("#nb07-kv-card");
+    if (hit && tip && card) {
+      hit.addEventListener("mousemove", (ev) => {
+        const rect = svg.getBoundingClientRect();
+        const cardRect = card.getBoundingClientRect();
+        const svgX = ((ev.clientX - rect.left) / rect.width) * W;
+        const frac = Math.max(0, Math.min(1, (svgX - pad.l) / pw));
+        const hoverCtx = Math.round((minCtx + frac * (maxCtx - minCtx)) / 512) * 512;
+        const hAct = kvGb(state.batch, hoverCtx, preset, state.attnMode, state.precBytes);
+        const hAlt = kvGb(state.batch, hoverCtx, preset, altMode, state.precBytes);
+        const t4Margin = 15.0 - hAct;
+        tip.innerHTML = [
+          `Context: <strong>${hoverCtx.toLocaleString()} tok</strong> (B=${state.batch})`,
+          `${actLabel} (${state.precBytes === 2 ? "FP16" : "FP8"}): <strong>${fmtNum(hAct, 2)} GB</strong>`,
+          `對照 ${altLabel}: ${fmtNum(hAlt, 2)} GB`,
+          `T4 餘裕: <span style="color:${t4Margin >= 0 ? "#34d399" : "#f87171"}">${t4Margin >= 0 ? "+" : ""}${fmtNum(t4Margin, 2)} GB</span>`
+        ].join("<br/>");
+        const leftPx = Math.min(cardRect.width - 215, Math.max(10, ev.clientX - cardRect.left + 12));
+        const topPx = Math.max(10, ev.clientY - cardRect.top - 72);
+        tip.style.left = `${leftPx}px`;
+        tip.style.top = `${topPx}px`;
+        tip.style.opacity = "1";
+      });
+      hit.addEventListener("mouseleave", () => { tip.style.opacity = "0"; });
+    }
+
+    // Equation bar
+    const usedHeads = state.attnMode === "gqa" ? preset.kvHeads : preset.qHeads;
+    const gqaRatio = preset.qHeads / preset.kvHeads;
+    const perTokKb = (2 * preset.layers * usedHeads * preset.headDim * state.precBytes) / 1024;
+    $("#nb07-kv-eq").innerHTML =
+      `KV-Cache = 2 × ${state.batch} × ${state.ctx.toLocaleString()} × ${preset.layers} × ${usedHeads} × ${preset.headDim} × ${state.precBytes}B = <strong class="${curGb > 15 ? "danger" : "safe"}">${fmtNum(curGb, 2)} GB</strong>`;
+    $("#nb07-kv-saving").innerHTML =
+      `GQA 節省倍數：<strong>${fmtNum(gqaRatio, 1)}×</strong> ｜ 單 Token KV：<strong>${fmtNum(perTokKb, 1)} KB/tok</strong>`;
+  }
+
+  function renderTelemetryMiniCharts() {
+    const d = getActiveData();
+    const p = d.profiling;
+    const tp = d.throughput;
+
+    $("#nb07-prof-meta").textContent = `G=${p.group_size}, max_new=${p.max_new_tokens}`;
+    $("#nb07-tp-meta").textContent = tp.backend_label || "vLLM vs HF";
+
+    // Profiling stacked bar + legend
+    const pSvg = $("#nb07-prof-svg");
+    const barX = 12, barY = 14, barW = 336, barH = 26;
+    const totalMs = Math.max(1e-6, p.rollout_ms + p.ref_fwd_ms + p.policy_fwd_bwd_ms);
+    const wRoll = (p.rollout_ms / totalMs) * barW;
+    const wRef = (p.ref_fwd_ms / totalMs) * barW;
+    const wPol = Math.max(0, barW - wRoll - wRef);
+
+    const rows = [
+      { name: "Rollout Generation", ms: p.rollout_ms, pct: p.rollout_pct, col: "#dc2626" },
+      { name: "Ref Forward Logprobs", ms: p.ref_fwd_ms, pct: p.ref_pct, col: "#d97706" },
+      { name: "Policy Forward + Bwd", ms: p.policy_fwd_bwd_ms, pct: p.policy_pct, col: "#3553ff" }
+    ];
+
+    pSvg.innerHTML = `
+      <rect x="${barX}" y="${barY}" width="${wRoll.toFixed(1)}" height="${barH}" rx="4" fill="#dc2626"><title>Rollout Generation: ${fmtNum(p.rollout_ms, 1)} ms (${fmtNum(p.rollout_pct, 1)}%)</title></rect>
+      <rect x="${(barX + wRoll).toFixed(1)}" y="${barY}" width="${wRef.toFixed(1)}" height="${barH}" fill="#d97706"><title>Ref Forward Logprobs: ${fmtNum(p.ref_fwd_ms, 1)} ms (${fmtNum(p.ref_pct, 1)}%)</title></rect>
+      <rect x="${(barX + wRoll + wRef).toFixed(1)}" y="${barY}" width="${wPol.toFixed(1)}" height="${barH}" rx="4" fill="#3553ff"><title>Policy Forward + Backward: ${fmtNum(p.policy_fwd_bwd_ms, 1)} ms (${fmtNum(p.policy_pct, 1)}%)</title></rect>
+      ${wRoll > 70 ? `<text x="${(barX + wRoll / 2).toFixed(1)}" y="${barY + 17}" text-anchor="middle" font-size="11" font-weight="700" font-family="ui-monospace,monospace" fill="#ffffff" pointer-events="none">Rollout ${fmtNum(p.rollout_pct, 1)}%</text>` : ""}
+      ${rows.map((r, i) => {
+        const y = 60 + i * 21;
+        return `
+          <rect x="12" y="${y - 9}" width="10" height="10" rx="2" fill="${r.col}" />
+          <text x="28" y="${y}" font-size="11.5" fill="#334155">${r.name}</text>
+          <text x="348" y="${y}" text-anchor="end" font-size="11.5" font-weight="700" font-family="ui-monospace,monospace" fill="#1a1a1a">${fmtNum(r.ms, 1)} ms (${fmtNum(r.pct, 1)}%)</text>
+        `;
+      }).join("")}
+    `;
+
+    // Throughput horizontal bar chart
+    const tSvg = $("#nb07-tp-svg");
+    const tpItems = [
+      { label: "HF generate()", val: tp.hf_tok_s, mult: "1.00×", col: "#64748b" },
+      { label: "vLLM (Prefix OFF)", val: tp.vllm_off_tok_s, mult: `${fmtNum(tp.speedup_off_vs_hf, 2)}×`, col: "#3553ff" },
+      { label: "vLLM (Prefix ON)", val: tp.vllm_on_tok_s, mult: `${fmtNum(tp.speedup_on_vs_hf, 2)}×`, col: "#059669" }
+    ];
+    const maxTp = Math.max(10, ...tpItems.map((x) => x.val));
+    const leftPad = 110, maxBarW = 148;
+
+    tSvg.innerHTML = `
+      ${tpItems.map((it, i) => {
+        const y = 14 + i * 36;
+        const bw = Math.max(8, (it.val / maxTp) * maxBarW);
+        return `
+          <text x="${leftPad - 8}" y="${y + 16}" text-anchor="end" font-size="11" font-weight="600" fill="#334155">${it.label}</text>
+          <rect x="${leftPad}" y="${y + 3}" width="${maxBarW}" height="18" rx="4" fill="#f1f5f9" />
+          <rect x="${leftPad}" y="${y + 3}" width="${bw.toFixed(1)}" height="18" rx="4" fill="${it.col}"><title>${it.label}: ${fmtNum(it.val, 1)} tok/s (${it.mult})</title></rect>
+          <text x="${(leftPad + maxBarW + 8).toFixed(1)}" y="${y + 16}" font-size="11" font-weight="700" font-family="ui-monospace,monospace" fill="${it.col}">${fmtNum(it.val, 0)} (${it.mult})</text>
+        `;
+      }).join("")}
+      <text x="12" y="125" font-size="11" font-weight="700" fill="#059669">Prefix Cache 額外增益：+${fmtNum(tp.prefix_cache_gain_pct, 1)}% 吞吐提升</text>
+    `;
+  }
+
+  function tokenHeatStyle(absDelta) {
+    if (absDelta < 0.08) {
+      return { bg: "#ecfdf5", fg: "#065f46" };
+    }
+    if (absDelta < 0.30) {
+      return { bg: "#fef3c7", fg: "#92400e" };
+    }
+    if (absDelta < 0.70) {
+      return { bg: "#fee2e2", fg: "#991b1b" };
+    }
+    return { bg: "#fecaca", fg: "#7f1d1d" };
+  }
+
+  function computeVariance(arr) {
+    if (!arr.length) return 0;
+    const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+    return arr.reduce((acc, x) => acc + (x - mean) ** 2, 0) / arr.length;
+  }
+
+  function renderPanelB() {
+    const d = getActiveData();
+    const seqs = d.sequences || [];
+    if (!seqs.length) return;
+    if (state.seqIdx >= seqs.length) state.seqIdx = 0;
+
+    const tau = state.tau;
+    const tisCap = Math.exp(tau);
+
+    $("#nb07-tau-val").textContent = `τ = ${fmtNum(tau, 2)} (C = exp(τ) = ${fmtNum(tisCap, 2)}×)`;
+
+    // Sequence selector tabs
+    const tabsWrap = $("#nb07-seq-tabs");
+    const curSeq = seqs[state.seqIdx];
+    tabsWrap.innerHTML = seqs.map((s, idx) => {
+      const maxAbs = Math.max(...s.tokens.map((tk) => Math.abs(tk.delta)));
+      const flag = maxAbs > tau ? " ⚠" : " ✓";
+      return `<button type="button" class="d-seq-tab ${idx === state.seqIdx ? "active" : ""}" data-seq="${idx}">${escHtml(s.seq_id)}${flag}</button>`;
+    }).join("") + `<span class="d-seq-prompt">${escHtml(curSeq.prompt_preview || "")}</span>`;
+
+    $$(".d-seq-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.seqIdx = Number(btn.getAttribute("data-seq"));
+        state.selectedTokPos = 0;
+        renderPanelB();
+      });
+    });
+
+    // Global stats across all sequences
+    let totalTok = 0;
+    let affectedTok = 0;
+    let keptSeqs = 0;
+    const rawRhosAll = [];
+    const fixedRhosAll = [];
+
+    seqs.forEach((s) => {
+      const seqMaxAbs = Math.max(...s.tokens.map((tk) => Math.abs(tk.delta)));
+      const seqDropped = state.fixMode === "seq" && seqMaxAbs > tau;
+      if (!seqDropped) keptSeqs += 1;
+      s.tokens.forEach((tk) => {
+        totalTok += 1;
+        rawRhosAll.push(tk.rho);
+        if (state.fixMode === "tis") {
+          const clipped = tk.rho > tisCap;
+          if (clipped) affectedTok += 1;
+          fixedRhosAll.push(Math.min(tk.rho, tisCap));
+        } else {
+          if (seqDropped) {
+            affectedTok += 1;
+          } else {
+            fixedRhosAll.push(tk.rho);
+          }
+        }
+      });
+    });
+
+    const maxRhoRaw = Math.max(...rawRhosAll);
+    const maxRhoFix = fixedRhosAll.length ? Math.max(...fixedRhosAll) : 0.0;
+    const varRaw = computeVariance(rawRhosAll);
+    const varFix = fixedRhosAll.length ? computeVariance(fixedRhosAll) : 0.0;
+    const varRedPct = varRaw > 1e-12 ? Math.max(0, ((varRaw - varFix) / varRaw) * 100) : 0.0;
+    const affectedPct = totalTok > 0 ? (affectedTok / totalTok) * 100 : 0;
+
+    // Current sequence status
+    const curMaxAbs = Math.max(...curSeq.tokens.map((tk) => Math.abs(tk.delta)));
+    const curSeqDropped = state.fixMode === "seq" && curMaxAbs > tau;
+    const curClippedCnt = curSeq.tokens.filter((tk) => tk.rho > tisCap).length;
+
+    const seqChip = $("#nb07-seq-status");
+    if (state.fixMode === "seq") {
+      if (curSeqDropped) {
+        seqChip.className = "d-status-chip danger";
+        seqChip.textContent = `整句遮罩丟棄（max |Δ_t| = ${fmtNum(curMaxAbs, 2)} > τ）`;
+      } else {
+        seqChip.className = "d-status-chip safe";
+        seqChip.textContent = `整句安全保留（max |Δ_t| = ${fmtNum(curMaxAbs, 2)} ≤ τ）`;
+      }
+    } else {
+      if (curClippedCnt > 0) {
+        seqChip.className = "d-status-chip warn";
+        seqChip.textContent = `TIS 截斷 ${curClippedCnt} 個異常 Token（上限 ${fmtNum(tisCap, 2)}×）`;
+      } else {
+        seqChip.className = "d-status-chip safe";
+        seqChip.textContent = `無需截斷（所有 ρ_t ≤ ${fmtNum(tisCap, 2)}×）`;
+      }
+    }
+
+    // Mini SVG per-token Delta_t bar chart
+    const dSvg = $("#nb07-delta-svg");
+    const W = 620, H = 138;
+    const pad = { l: 44, r: 16, t: 14, b: 22 };
+    const pw = W - pad.l - pad.r;
+    const ph = H - pad.t - pad.b;
+    const maxAbsPlot = Math.max(1.0, tau * 1.25, curMaxAbs * 1.12);
+    const yZero = pad.t + ph / 2;
+    const yMap = (val) => yZero - (val / maxAbsPlot) * (ph / 2);
+    const nT = curSeq.tokens.length;
+    const stepW = pw / Math.max(1, nT);
+    const barW = Math.max(4, Math.min(12, stepW * 0.68));
+    const yPosTau = yMap(tau);
+    const yNegTau = yMap(-tau);
+
+    dSvg.innerHTML = `
+      <line x1="${pad.l}" y1="${yZero.toFixed(1)}" x2="${W - pad.r}" y2="${yZero.toFixed(1)}" stroke="#cbd5e1" stroke-width="1" />
+      <line x1="${pad.l}" y1="${yPosTau.toFixed(1)}" x2="${W - pad.r}" y2="${yPosTau.toFixed(1)}" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="4,3" />
+      <line x1="${pad.l}" y1="${yNegTau.toFixed(1)}" x2="${W - pad.r}" y2="${yNegTau.toFixed(1)}" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="4,3" />
+      <text x="${pad.l - 6}" y="${(yPosTau + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" font-family="ui-monospace,monospace" fill="#dc2626">+${fmtNum(tau, 2)}</text>
+      <text x="${pad.l - 6}" y="${(yZero + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" font-family="ui-monospace,monospace" fill="#64748b">0.00</text>
+      <text x="${pad.l - 6}" y="${(yNegTau + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" font-family="ui-monospace,monospace" fill="#dc2626">-${fmtNum(tau, 2)}</text>
+      ${curSeq.tokens.map((tk, i) => {
+        const bx = pad.l + i * stepW + (stepW - barW) / 2;
+        const yVal = yMap(tk.delta);
+        const top = Math.min(yZero, yVal);
+        const bh = Math.max(1.5, Math.abs(yVal - yZero));
+        const isTrigger = state.fixMode === "tis" ? (tk.delta > tau) : (Math.abs(tk.delta) > tau);
+        const col = isTrigger ? "#dc2626" : (Math.abs(tk.delta) >= 0.08 ? "#d97706" : "#059669");
+        const isSel = i === state.selectedTokPos;
+        return `<rect class="nb07-bar" data-pos="${i}" x="${bx.toFixed(1)}" y="${top.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="1.5" fill="${col}" opacity="${curSeqDropped && !isTrigger ? "0.35" : "0.92"}" stroke="${isSel ? "#3553ff" : "none"}" stroke-width="${isSel ? "1.6" : "0"}" style="cursor:pointer;" />`;
+      }).join("")}
+      <text x="${pad.l + pw / 2}" y="${H - 4}" text-anchor="middle" font-size="10" fill="#64748b">Token Position t (0 → ${nT - 1})</text>
+    `;
+
+    // Render interactive token chips
+    const stream = $("#nb07-token-stream");
+    if (state.selectedTokPos >= curSeq.tokens.length) {
+      // Auto-focus highest-mismatch token on sequence switch
+      let maxIdx = 0;
+      curSeq.tokens.forEach((tk, i) => {
+        if (Math.abs(tk.delta) > Math.abs(curSeq.tokens[maxIdx].delta)) maxIdx = i;
+      });
+      state.selectedTokPos = maxIdx;
+    }
+
+    stream.innerHTML = curSeq.tokens.map((tk, idx) => {
+      const st = tokenHeatStyle(Math.abs(tk.delta));
+      const isTisClip = state.fixMode === "tis" && tk.rho > tisCap;
+      const isCulprit = state.fixMode === "seq" && Math.abs(tk.delta) > tau;
+      const classes = ["d-tok"];
+      if (idx === state.selectedTokPos) classes.push("selected");
+      if (isTisClip) classes.push("tis-clipped");
+      if (curSeqDropped) classes.push("seq-masked");
+      if (isCulprit) classes.push("seq-culprit");
+
+      const badge = isTisClip
+        ? `<span class="d-tok-flag">CLIP</span>`
+        : (isCulprit ? `<span class="d-tok-flag">DROP</span>` : "");
+
+      return `<span class="${classes.join(" ")}" data-pos="${idx}" style="background:${st.bg};color:${st.fg};">${escHtml(fmtTok(tk.t))}${badge}</span>`;
+    }).join("");
+
+    const bindFocus = (el) => {
+      const pos = Number(el.getAttribute("data-pos"));
+      const handler = () => {
+        state.selectedTokPos = pos;
+        $$(".d-tok").forEach((c) => c.classList.toggle("selected", Number(c.getAttribute("data-pos")) === pos));
+        $$(".nb07-bar").forEach((b) => {
+          const hit = Number(b.getAttribute("data-pos")) === pos;
+          b.setAttribute("stroke", hit ? "#3553ff" : "none");
+          b.setAttribute("stroke-width", hit ? "1.6" : "0");
+        });
+        updateInspector(curSeq, curSeq.tokens[pos], curSeqDropped);
+      };
+      el.addEventListener("mouseenter", handler);
+      el.addEventListener("click", handler);
+    };
+    $$(".d-tok").forEach(bindFocus);
+    $$(".nb07-bar").forEach(bindFocus);
+
+    updateInspector(curSeq, curSeq.tokens[state.selectedTokPos], curSeqDropped);
+
+    // Equation & KPIs
+    if (state.fixMode === "tis") {
+      $("#nb07-tis-eq").innerHTML =
+        `ρ<sub>TIS</sub> = min(exp(Δ<sub>t</sub>), exp(τ)) = min(ρ<sub>t</sub>, <strong>${fmtNum(tisCap, 2)}</strong>)`;
+      $("#nb07-tis-summary").innerHTML =
+        `保留全部 <strong>${seqs.length}/${seqs.length}</strong> 條軌跡，僅針對高估異常 Token 進行梯度比率截斷`;
+    } else {
+      $("#nb07-tis-eq").innerHTML =
+        `m<sub>seq</sub> = 𝕀(max<sub>t</sub> |Δ<sub>t</sub>| ≤ <strong>${fmtNum(tau, 2)}</strong>)`;
+      $("#nb07-tis-summary").innerHTML =
+        `任一 Token 飄移逾界即遮罩整條軌跡，避免污染整條 CoT 信用分配`;
+    }
+
+    $("#nb07-kpi-pct").textContent = `${fmtNum(affectedPct, 1)}%`;
+    $("#nb07-kpi-pct-sub").textContent = `${affectedTok} / ${totalTok} tokens`;
+    $("#nb07-kpi-rho").innerHTML = `<span style="color:#dc2626">${fmtNum(maxRhoRaw, 2)}×</span> → <span style="color:#059669">${fmtNum(maxRhoFix, 2)}×</span>`;
+    $("#nb07-kpi-var").textContent = `-${fmtNum(varRedPct, 1)}%`;
+    $("#nb07-kpi-var-sub").textContent = `Var: ${fmtNum(varRaw, 3)} → ${fmtNum(varFix, 3)}`;
+    $("#nb07-kpi-seq").textContent = `${keptSeqs} / ${seqs.length}`;
+    $("#nb07-kpi-seq-sub").textContent = state.fixMode === "tis" ? "TIS 零整句浪費" : `丟棄 ${seqs.length - keptSeqs} 條污染軌跡`;
+  }
+
+  function updateInspector(seq, tk, curSeqDropped) {
+    if (!tk) return;
+    const tau = state.tau;
+    const tisCap = Math.exp(tau);
+    const isTisClip = state.fixMode === "tis" && tk.rho > tisCap;
+    const isCulprit = state.fixMode === "seq" && Math.abs(tk.delta) > tau;
+
+    let rhoFixStr = `${fmtNum(tk.rho, 3)}×`;
+    let stateHtml = `<span style="color:#059669">正常通過 (Safe)</span>`;
+    let note = "此 Token 在訓練前向與推理核心的對數機率高度一致，可直接參與 GRPO 梯度更新。";
+
+    if (state.fixMode === "tis") {
+      const clippedVal = Math.min(tk.rho, tisCap);
+      rhoFixStr = `${fmtNum(clippedVal, 3)}×`;
+      if (isTisClip) {
+        stateHtml = `<span style="color:#dc2626">TIS 截斷 (Clipped)</span>`;
+        note = `原始比率 ${fmtNum(tk.rho, 2)}× 遠高於上限 ${fmtNum(tisCap, 2)}×！若未截斷，該尾端 Token 將引發 Off-Policy 梯度尖峰；TIS 壓回 ${fmtNum(clippedVal, 2)}× 同時保留其餘有效 Token。`;
+      } else if (Math.abs(tk.delta) >= 0.08) {
+        stateHtml = `<span style="color:#d97706">輕度飄移（在上限內）</span>`;
+        note = "存在些微 FP16 歸約差異，但重要性比率仍落在安全上限內，無需截斷。";
+      }
+    } else {
+      if (isCulprit) {
+        rhoFixStr = "0.000× (Masked)";
+        stateHtml = `<span style="color:#dc2626">觸發整句遮罩元兇</span>`;
+        note = `此 Token 的 |Δ_t| = ${fmtNum(Math.abs(tk.delta), 3)} 超過門檻 τ = ${fmtNum(tau, 2)}，依據 OLMo 3 風格 Sequence-Level Masking，整條軌跡將被安全遮罩。`;
+      } else if (curSeqDropped) {
+        rhoFixStr = "0.000× (Seq Dropped)";
+        stateHtml = `<span style="color:#d97706">連帶整句遮罩</span>`;
+        note = "本 Token 本身飄移極小，但因同條軌跡內有其他嚴重異常 Token 逾界，整條序列 Loss Mask 歸零。";
+      }
+    }
+
+    $("#nb07-insp-tok").textContent = fmtTok(tk.t);
+    $("#nb07-insp-pos").textContent = `#${tk.pos} / ${seq.tokens.length - 1}`;
+    $("#nb07-insp-hf").textContent = fmtNum(tk.hf, 4);
+    $("#nb07-insp-inf").textContent = fmtNum(tk.infer, 4);
+    $("#nb07-insp-delta").innerHTML = `<span style="color:${Math.abs(tk.delta) >= 0.3 ? "#dc2626" : "#1a1a1a"}">${tk.delta >= 0 ? "+" : ""}${fmtNum(tk.delta, 4)}</span>`;
+    $("#nb07-insp-rho-raw").textContent = `${fmtNum(tk.rho, 3)}×`;
+    $("#nb07-insp-rho-fix").textContent = rhoFixStr;
+    $("#nb07-insp-state").innerHTML = stateHtml;
+    $("#nb07-insp-note").textContent = note;
+  }
+
+  function renderComparisonTable() {
+    const live = DASHBOARD_DATA.live;
+    const base = DASHBOARD_DATA.baseline;
+    const hasLive = Boolean(live);
+
+    $("#nb07-compare-status").textContent = hasLive
+      ? "已水合本次 Colab PyTorch / vLLM 實測遙測，可與右側 T4 基準參考值即時對照"
+      : "目前顯示 T4 基準模擬參考值（離線預載）；於 Colab 執行 Notebook 07 後將自動填入實測欄";
+
+    const rows = [
+      [
+        "Rollout 牆鐘時間佔比",
+        hasLive ? `${fmtNum(live.profiling.rollout_pct, 1)}% (${fmtNum(live.profiling.rollout_ms, 0)} ms)` : "待 Colab 實測",
+        `${fmtNum(base.profiling.rollout_pct, 1)}% (${fmtNum(base.profiling.rollout_ms, 0)} ms)`,
+        "驗證 Online RL 主要瓶頸在自迴歸 Decode（70–85%）"
+      ],
+      [
+        "HF model.generate() 吞吐",
+        hasLive ? `${fmtNum(live.throughput.hf_tok_s, 1)} tok/s` : "待 Colab 實測",
+        `${fmtNum(base.throughput.hf_tok_s, 1)} tok/s`,
+        "未經 PagedAttention 與 Continuous Batching 最佳化之基準"
+      ],
+      [
+        "vLLM / Prefix Cache OFF",
+        hasLive ? `${fmtNum(live.throughput.vllm_off_tok_s, 1)} tok/s (${fmtNum(live.throughput.speedup_off_vs_hf, 2)}×)` : "待 Colab 實測",
+        `${fmtNum(base.throughput.vllm_off_tok_s, 1)} tok/s (${fmtNum(base.throughput.speedup_off_vs_hf, 2)}×)`,
+        "隔離 Subprocess 釋放顯存 + 高效 KV Block 管理"
+      ],
+      [
+        "vLLM / Prefix Cache ON (G=8)",
+        hasLive ? `${fmtNum(live.throughput.vllm_on_tok_s, 1)} tok/s (+${fmtNum(live.throughput.prefix_cache_gain_pct, 1)}%)` : "待 Colab 實測",
+        `${fmtNum(base.throughput.vllm_on_tok_s, 1)} tok/s (+${fmtNum(base.throughput.prefix_cache_gain_pct, 1)}%)`,
+        "GRPO 同題 G 條軌跡共享 Prompt Prefix KV Blocks"
+      ],
+      [
+        "平均 |Δ_t| 與最大比率 max ρ_t",
+        hasLive ? `${fmtNum(live.mismatch_summary.mean_abs_delta, 4)} / ${fmtNum(live.mismatch_summary.max_rho, 2)}×` : "待 Colab 實測",
+        `${fmtNum(base.mismatch_summary.mean_abs_delta, 4)} / ${fmtNum(base.mismatch_summary.max_rho, 2)}×`,
+        "即使權重完全相同，FP16 核心歸約差異仍會在尾端放大"
+      ],
+      [
+        "訓練與取證 Peak VRAM",
+        hasLive ? `${fmtNum(live.hardware.peak_vram_mb, 0)} MB (${escHtml(live.hardware.gpu_name)})` : "待 Colab 實測",
+        `${fmtNum(base.hardware.peak_vram_mb, 0)} MB (Tesla T4 15 GB)`,
+        "Subprocess 退出後 100% 歸還 CUDA Context，徹底杜絕 OOM"
+      ]
+    ];
+
+    $("#nb07-compare-tbody").innerHTML = rows.map(([m, l, b, note]) => `
+      <tr>
+        <td><strong>${m}</strong></td>
+        <td class="mono" style="color:${hasLive ? "#059669" : "#94a3b8"}">${l}</td>
+        <td class="mono" style="color:#334155">${b}</td>
+        <td style="color:#475569">${note}</td>
+      </tr>
+    `).join("");
+
+    $("#nb07-compare-callout").innerHTML = hasLive
+      ? `<strong>資料來源說明：</strong>目前上方「Colab PyTorch 實測數據」來自你在 <code>${escHtml(live.hardware.gpu_name)}</code> 上實際執行的 Stage 3–6 程式碼；你隨時可點選右上角切換鈕對比離線 T4 基準參考值。`
+      : `<strong>資料來源說明：</strong>此獨立 HTML 檔案預先填載 <code>T4 基準模擬參考值</code> 供離線 60fps 互動探索。當你在 Google Colab 開啟 <code>07_post_training_systems_vllm_and_logprob_mismatch.ipynb</code> 並執行 <code>Run All</code> 後，Notebook 最後一節將自動把你的真實 CUDA Event 計時、吞吐與逐 Token Logprob Mismatch 水合進此儀表板並匯出。`;
+  }
+
+  function wireControls() {
+    $$(".d-src-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.disabled) return;
+        state.dataSource = btn.getAttribute("data-src");
+        state.seqIdx = 0;
+        state.selectedTokPos = 0;
+        renderAll();
+      });
+    });
+
+    $("#nb07-ctx").addEventListener("input", (e) => {
+      state.ctx = Number(e.target.value);
+      renderKvChart();
+    });
+    $("#nb07-batch").addEventListener("input", (e) => {
+      state.batch = Number(e.target.value);
+      renderKvChart();
+    });
+
+    $$("#nb07-model-seg button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.modelKey = btn.getAttribute("data-model");
+        $$("#nb07-model-seg button").forEach((b) => b.classList.toggle("active", b === btn));
+        renderKvChart();
+      });
+    });
+
+    $$("#nb07-attn-seg button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.attnMode = btn.getAttribute("data-attn");
+        $$("#nb07-attn-seg button").forEach((b) => b.classList.toggle("active", b === btn));
+        renderKvChart();
+      });
+    });
+
+    $$("#nb07-prec-seg button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.precBytes = Number(btn.getAttribute("data-prec"));
+        $$("#nb07-prec-seg button").forEach((b) => b.classList.toggle("active", b === btn));
+        renderKvChart();
+      });
+    });
+
+    $("#nb07-tau").addEventListener("input", (e) => {
+      state.tau = Number(e.target.value);
+      renderPanelB();
+    });
+
+    $$("#nb07-fix-seg button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.fixMode = btn.getAttribute("data-mode");
+        $$("#nb07-fix-seg button").forEach((b) => {
+          const isAct = b === btn;
+          b.classList.toggle("active", isAct);
+          b.classList.toggle("rose-act", isAct && state.fixMode === "seq");
+        });
+        renderPanelB();
+      });
+    });
+  }
+
+  function renderAll() {
+    renderHeaderBadges();
+    renderKvChart();
+    renderTelemetryMiniCharts();
+    // Auto-select highest-mismatch token on initial render for immediate visual insight
+    const seqs = getActiveData().sequences || [];
+    if (seqs[state.seqIdx] && seqs[state.seqIdx].tokens.length) {
+      let best = 0;
+      seqs[state.seqIdx].tokens.forEach((tk, idx) => {
+        if (Math.abs(tk.delta) > Math.abs(seqs[state.seqIdx].tokens[best].delta)) best = idx;
+      });
+      state.selectedTokPos = best;
+    }
+    renderPanelB();
+    renderComparisonTable();
+  }
+
+  wireControls();
+  renderAll();
+})();
+</script>
+
+  <nav class="iv-pager" aria-label="單元翻頁">
+    <a href="nb06_dashboard.html" rel="prev"><span>上一單元</span>NB 06 · Online RL 排錯</a>
+    <a class="iv-pager-up" href="index.html"><span>返回課程總覽</span>全部 8 堂互動實驗</a>
+    <a href="nb08_dashboard.html" rel="next"><span>下一單元</span>NB 08 · pass@k 與 Judge</a>
+  </nav>
+
+  <footer class="iv-site-foot">
+    <p>Post-Training Engineer Interactive Colab Curriculum · 100% 離線單檔 HTML5 · Zero-CDN · 藍圖紙面視覺系統</p>
+    <p>於 Google Colab 執行對應 Notebook 後，將自動以本次實測 PyTorch 遙測數據覆寫匯出本儀表板。</p>
+  </footer>
+</main>
+
+<script>
+(() => {
+  const btn = document.getElementById('bpThemeToggle');
+  const icon = document.getElementById('bpThemeIcon');
+  const root = document.documentElement;
+  function syncIcon() {
+    const t = root.getAttribute('data-theme') || 'light';
+    if (icon) icon.textContent = t === 'dark' ? 'D' : 'N';
+  }
+  syncIcon();
+  if (btn) {
+    btn.addEventListener('click', () => {
+      const next = (root.getAttribute('data-theme') === 'dark') ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('ptlab_theme', next); } catch (_) {}
+      syncIcon();
+    });
+  }
+})();
+</script>
+</body>
+</html>

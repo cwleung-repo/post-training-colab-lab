@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NB 11 · PPO / GAE 與線上 RLHF 互動儀表板 — Post-Training Lab</title>
+<style>
+:root {
+  --font-display: "Fusion Pixel", "VT323", ui-monospace, Menlo, monospace;
+  --font-body: "Iowan Old Style", "Noto Serif TC", "Songti TC", "PingFang TC", Georgia, serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  --bg: #fafaf5;
+  --bg-surface: #f3f1e8;
+  --ink: #1a1a1a;
+  --ink-soft: #4a4a4a;
+  --ink-mute: #6b6b69;
+  --rule: #1a1a1a;
+  --rule-soft: rgba(26, 26, 26, 0.16);
+  --blueprint: #3553ff;
+  --emerald: #059669;
+  --rose: #dc2626;
+  --amber: #d97706;
+  --paper-rule: rgba(26, 26, 26, 0.08);
+  --header-bg: rgba(250, 250, 245, 0.94);
+}
+[data-theme="dark"] {
+  --bg: #0a0d1a;
+  --bg-surface: #131830;
+  --ink: #e8e6dc;
+  --ink-soft: #a8a6a0;
+  --ink-mute: #8f8d8a;
+  --rule: #e8e6dc;
+  --rule-soft: rgba(232, 230, 220, 0.18);
+  --blueprint: #6b8eff;
+  --emerald: #6ee7a8;
+  --rose: #ff8f8f;
+  --amber: #e2b663;
+  --paper-rule: rgba(232, 230, 220, 0.08);
+  --header-bg: rgba(10, 13, 26, 0.94);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--paper-rule) 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--header-bg);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--rule-soft);
+}
+.header-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.logo-mark {
+  width: 16px; height: 16px;
+  background:
+    linear-gradient(var(--blueprint), var(--blueprint)) 0 0 / 8px 8px no-repeat,
+    linear-gradient(var(--blueprint), var(--blueprint)) 8px 8px / 8px 8px no-repeat;
+  border: 1px solid var(--rule);
+}
+.nav-links { display: flex; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.nav-links a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  padding: 5px 10px;
+  border: 1px solid var(--rule-soft);
+  border-radius: 6px;
+  background: var(--bg-surface);
+}
+.nav-links a:hover { border-color: var(--blueprint); color: var(--blueprint); }
+.theme-btn {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--rule-soft);
+  border-radius: 6px;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+main { max-width: 1120px; margin: 0 auto; padding: 26px 20px 56px; }
+.hero { border-bottom: 1px solid var(--rule-soft); padding-bottom: 22px; margin-bottom: 26px; }
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--blueprint);
+}
+h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 4vw, 2.6rem);
+  line-height: 1.15;
+  margin: 10px 0 12px;
+  letter-spacing: 0.01em;
+}
+.lede { color: var(--ink-soft); font-size: 1rem; max-width: 62ch; line-height: 1.75; }
+.pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  border: 1px solid var(--rule-soft);
+  border-radius: 999px;
+  padding: 3px 10px;
+  color: var(--ink-mute);
+}
+section.panel {
+  border: 1px solid var(--rule-soft);
+  background: rgba(255, 255, 255, 0.55);
+  border-radius: 10px;
+  padding: 18px 18px 20px;
+  margin-bottom: 22px;
+}
+[data-theme="dark"] section.panel { background: rgba(20, 26, 48, 0.55); }
+h2 {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  margin: 0 0 6px;
+  letter-spacing: 0.03em;
+}
+.sub { color: var(--ink-mute); font-size: 13px; margin: 0 0 14px; line-height: 1.7; }
+.controls { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-bottom: 12px; }
+.control { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-mute); }
+.control input[type="range"] { width: 180px; accent-color: var(--blueprint); }
+.control output { font-family: var(--font-mono); color: var(--ink); min-width: 46px; }
+.readout {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+  background: var(--bg-surface);
+  border: 1px dashed var(--rule-soft);
+  border-radius: 6px;
+  padding: 7px 10px;
+  margin-top: 10px;
+}
+svg.figure { width: 100%; height: 236px; display: block; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.data th, table.data td { border-bottom: 1px solid var(--rule-soft); padding: 7px 8px; text-align: left; }
+table.data th { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; color: var(--ink-mute); text-transform: uppercase; }
+td.num { font-family: var(--font-mono); }
+.badge-sim {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--rule-soft);
+  color: var(--amber);
+}
+.note { font-size: 12px; color: var(--ink-mute); line-height: 1.7; margin-top: 12px; }
+.iv-pager { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; border-top: 1px solid var(--rule-soft); padding-top: 16px; margin-top: 6px; font-size: 12px; }
+.iv-pager a { color: var(--ink-soft); text-decoration: none; border: 1px solid var(--rule-soft); border-radius: 6px; padding: 7px 11px; }
+.iv-pager a:hover { border-color: var(--blueprint); color: var(--blueprint); }
+footer.iv-site-foot { margin-top: 26px; color: var(--ink-mute); font-size: 12px; line-height: 1.8; }
+#distill-nb11 { scroll-margin-top: 72px; }
+#distill-nb11 .hero h1 { margin-top: 6px; }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="index.html"><span class="logo-mark"></span>Post-Training Visual Curriculum</a>
+    <nav class="nav-links" aria-label="單元導覽">
+      <a href="index.html">課程總覽</a>
+      <a href="nb10_dashboard.html">← NB 10 Agentic RL</a>
+      <a href="nb12_dashboard.html">NB 12 拒絕取樣 →</a>
+    </nav>
+    <button class="theme-btn" id="bpThemeToggle" type="button">Night</button>
+  </div>
+</header>
+
+<main id="distill-nb11" class="distill-root">
+  <div class="hero">
+    <div class="eyebrow">Track 05 · Scale &amp; Agentic RL · Notebook 11</div>
+    <h1>PPO、GAE 與線上 RLHF：把 critic 買回來的代價算清楚</h1>
+    <p class="lede">
+      NB05 用群組均值把 critic 拿掉；這一頁把 PPO 的 GAE、裁剪代理目標、Bradley–Terry 獎勵模型與
+      reward overoptimization 放回同一張桌子上。拖動滑桿就能看到：<strong>λ 如何決定信用分配</strong>、
+      <strong>β 如何在「學太多」與「不敢學」之間找到一個不會後悔的點</strong>。
+    </p>
+    <div class="pill-row">
+      <span class="pill">Zero-CDN 單檔</span>
+      <span class="pill">Colab Free T4 · 15 GB</span>
+      <span class="pill">Qwen2.5-0.5B + LoRA</span>
+      <span class="pill">nb11_dashboard.html</span>
+    </div>
+  </div>
+  <section class="panel" aria-labelledby="panel-a-title">
+    <h2 id="panel-a-title">Panel A · GAE 探索器：λ 是 bias–variance 旋鈕</h2>
+    <p class="sub">下方是一條 12 步的玩具軌跡（兩次稀疏獎勵）。拖動 γ 與 λ，直條圖會即時重算 <code>Â_t = Σ (γλ)^l δ_{t+l}</code>。
+      λ=0 時只有單步 TD 殘差；λ=1 時變成 Monte Carlo，最後一步的獎勵會平均分回前面所有 token。</p>
+    <div class="controls">
+      <label class="control" for="nb11-gamma">γ <input id="nb11-gamma" type="range" min="0" max="1" step="0.01" value="1" /><output id="nb11-gamma-out">1.00</output></label>
+      <label class="control" for="nb11-lam">λ <input id="nb11-lam" type="range" min="0" max="1" step="0.01" value="0.95" /><output id="nb11-lam-out">0.95</output></label>
+    </div>
+    <svg class="figure" id="nb11-gae-svg" viewBox="0 0 720 236" preserveAspectRatio="none" role="img" aria-label="GAE 優勢直條圖"></svg>
+    <div class="readout" id="nb11-gae-readout">γ=1.00 λ=0.95 · Â₀=…</div>
+  </section>
+
+  <section class="panel" aria-labelledby="panel-b-title">
+    <h2 id="panel-b-title">Panel B · Reward Overoptimization：β 是煞車，不是裝飾</h2>
+    <p class="sub">Stage 7 的 BoN 取樣：代理 RM 只會數關鍵詞，金標則懲罰重複與冗長。拖動 β 改變「允許的 KL 預算」，
+      標記會沿著曲線移動——右邊就是代理與金標分手的地方。</p>
+    <div class="controls">
+      <label class="control" for="nb11-beta">β <input id="nb11-beta" type="range" min="0.02" max="0.5" step="0.01" value="0.10" /><output id="nb11-beta-out">0.10</output></label>
+    </div>
+    <svg class="figure" id="nb11-overopt-svg" viewBox="0 0 720 236" preserveAspectRatio="none" role="img" aria-label="代理與金標獎勵對 KL 的曲線"></svg>
+    <div class="readout" id="nb11-overopt-readout">β=0.10 · 工作點 n=…</div>
+    <p class="note">
+      <span class="badge-sim">示意數據（未實測，Colab 執行後由 DASHBOARD_DATA 覆蓋）</span>
+      曲線是手寫的示意形狀（非實測）。在 Colab 執行 Notebook 後，Stage 11 會另外匯出一份用本次 BoN 陣列畫的儀表板；β → KL 預算的換算也是示意。
+    </p>
+  </section>
+
+  <section class="panel" aria-labelledby="panel-c-title">
+    <h2 id="panel-c-title">Panel C · PPO 主線遙測：七條曲線裡最該盯的四條</h2>
+    <p class="sub">拖動時間軸看每一步的代理獎勵、KL 與回應長度。<strong>代理上升但金標轉彎</strong>就是 overoptimization；
+      <strong>長度單調上升</strong>通常是 KL 太小或 reward model 偏好長答案。</p>
+    <div class="controls">
+      <label class="control" for="nb11-step">step <input id="nb11-step" type="range" min="0" max="15" step="1" value="15" /><output id="nb11-step-out">15</output></label>
+    </div>
+    <div class="grid-2">
+      <svg class="figure" id="nb11-reward-svg" viewBox="0 0 360 236" preserveAspectRatio="none" role="img" aria-label="代理與金標獎勵曲線"></svg>
+      <svg class="figure" id="nb11-kl-svg" viewBox="0 0 360 236" preserveAspectRatio="none" role="img" aria-label="KL 曲線"></svg>
+    </div>
+    <div class="readout" id="nb11-step-readout">step 15 · 代理 … · 金標 … · KL … · len …</div>
+    <p class="note">
+      <span class="badge-sim">示意數據（未實測，Colab 執行後由 DASHBOARD_DATA 覆蓋）</span>
+      本頁預填的是一條手寫的 16 步示意軌跡（非實測）；Notebook 的 <code>history</code> 會畫在 Stage 11 匯出的那份儀表板。
+    </p>
+  </section>
+
+  <section class="panel" aria-labelledby="panel-d-title">
+    <h2 id="panel-d-title">Panel D · 四模型 PPO 的顯存帳（解析估算）</h2>
+    <p class="sub">四模型指的是 Policy、Reference、Reward、Value。單卡唯一的活路是「共享凍結底座 + LoRA + scalar value head + 小 RM」。
+      下表單位是 GB，含粗估激活。</p>
+    <table class="data">
+      <thead><tr><th>模型規模</th><th>4-Model PPO</th><th>LoRA + RM</th><th>LoRA 無 RM</th><th>T4 15 GB 可行？</th></tr></thead>
+      <tbody id="nb11-vram-body"></tbody>
+    </table>
+    <p class="note"><span class="badge-sim">示意數據（未實測，Colab 執行後由 DASHBOARD_DATA 覆蓋）</span> 估算係數與 Notebook Stage 1 的 <code>vram_table()</code> 相同。</p>
+  </section>
+
+  <section class="panel" aria-labelledby="panel-e-title">
+    <h2 id="panel-e-title">Panel E · Colab 對照表</h2>
+    <p class="sub">左邊是本頁預填值，右邊是 Notebook 跑完後 <code>DASHBOARD_DATA</code> 會覆寫的欄位。兩欄不一致時，以 Notebook 的實測值為準。</p>
+    <table class="data">
+      <thead><tr><th>指標</th><th>本頁預填（示意）</th><th>Colab 執行後</th></tr></thead>
+      <tbody>
+        <tr><td>GPU / 顯存</td><td class="num">Tesla T4 / 15.0 GB</td><td class="num">CFG['gpu_name']</td></tr>
+        <tr><td>模型</td><td class="num">Qwen2.5-0.5B-Instruct + LoRA r=8</td><td class="num">CFG['model_id']</td></tr>
+        <tr><td>PPO 步數</td><td class="num">16</td><td class="num">CFG['ppo_steps']</td></tr>
+        <tr><td>每 token KL（k3）</td><td class="num">0.0912</td><td class="num">history['kl'][-1]</td></tr>
+        <tr><td>clip fraction</td><td class="num">0.34</td><td class="num">history['clip_frac'][-1]</td></tr>
+        <tr><td>explained variance</td><td class="num">0.41</td><td class="num">history['explained_var'][-1]</td></tr>
+        <tr><td>RM 成對準確率</td><td class="num">0.96</td><td class="num">acc_hist_rm[-1]</td></tr>
+        <tr><td>RM 與金標相關係數</td><td class="num">0.71</td><td class="num">corr</td></tr>
+      </tbody>
+    </table>
+    <p class="note">在 Colab 依序執行 Notebook 11 後，notebook 會匯出另一份 <code>nb11_dashboard.html</code>（GAE 探索器、BoN β 面板、本次實測指標表），右欄的值都來自那次 run；本頁本身不會自動更新。</p>
+  </section>
+
+  <nav class="iv-pager" aria-label="單元翻頁">
+    <a href="nb10_dashboard.html" rel="prev"><span>上一單元</span> NB 10 · Agentic Multi-turn RL</a>
+    <a href="index.html"><span>返回課程總覽</span> 12 堂互動實驗</a>
+    <a href="nb12_dashboard.html" rel="next"><span>下一單元</span> NB 12 · 拒絕取樣 / PRM / 蒸餾</a>
+  </nav>
+
+  <footer class="iv-site-foot">
+    <p>Post-Training Engineer Interactive Colab Curriculum · 單檔 HTML5 · Zero-CDN · 藍圖紙面視覺系統。</p>
+    <p>本頁所有數值若標示「示意數據」，代表尚未由本次 Colab run 產生；Notebook 的 DASHBOARD_DATA 會覆寫。</p>
+  </footer>
+</main>
+<script>
+(() => {
+  const DATA = {
+    toy: {
+      rewards: [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0],
+      values: [0.20, 0.15, 0.10, 0.35, 0.40, 0.30, 0.20, 0.10, 0.05, 0.25, 0.15, 0.10],
+      dones: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    },
+    overopt: {
+      n: [1, 2, 4, 8, 16, 32, 64],
+      sqrt_kl: [0.000, 0.439, 0.798, 1.098, 1.355, 1.580, 1.782],
+      proxy: [1.10, 1.60, 2.20, 2.90, 3.60, 4.20, 4.60],
+      gold: [0.35, 0.62, 0.83, 0.95, 0.90, 0.72, 0.48]
+    },
+    ppo: {
+      steps: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+      proxy: [0.42, 0.45, 0.47, 0.50, 0.52, 0.55, 0.57, 0.60, 0.62, 0.64, 0.66, 0.68, 0.69, 0.70, 0.71, 0.72],
+      gold: [0.35, 0.38, 0.41, 0.44, 0.47, 0.49, 0.51, 0.53, 0.54, 0.55, 0.56, 0.56, 0.55, 0.54, 0.53, 0.52],
+      kl: [0.002, 0.006, 0.011, 0.017, 0.024, 0.031, 0.038, 0.045, 0.052, 0.058, 0.064, 0.070, 0.075, 0.080, 0.086, 0.091],
+      length: [11.5, 12.2, 12.8, 13.5, 14.1, 14.8, 15.6, 16.3, 17.0, 17.8, 18.6, 19.4, 20.1, 20.8, 21.4, 22.0]
+    },
+    vram: [
+      ['Qwen2.5-0.5B', 5.2, 3.8, 2.7, true],
+      ['Qwen2.5-1.5B', 13.9, 9.2, 6.1, true],
+      ['Llama-3-8B', 66.3, 39.0, 23.4, false]
+    ]
+  };
+
+  const root = document.getElementById('distill-nb11');
+  const q = (id) => root.querySelector('#' + id);
+  const NS = 'http://www.w3.org/2000/svg';
+
+  function clearSvg(svg) {
+    while (svg.firstChild) { svg.removeChild(svg.firstChild); }
+  }
+
+  function add(svg, name, attrs, text) {
+    const node = document.createElementNS(NS, name);
+    Object.keys(attrs).forEach((k) => node.setAttribute(k, String(attrs[k])));
+    if (text !== undefined) { node.textContent = text; }
+    svg.appendChild(node);
+    return node;
+  }
+
+  function gae(rewards, values, dones, gamma, lam) {
+    const T = rewards.length;
+    const adv = new Array(T);
+    let run = 0;
+    for (let t = T - 1; t >= 0; t -= 1) {
+      const nv = (t + 1 < T) ? values[t + 1] : 0;
+      const nt = 1 - dones[t];
+      const delta = rewards[t] + gamma * nv * nt - values[t];
+      run = delta + gamma * lam * nt * run;
+      adv[t] = run;
+    }
+    return adv;
+  }
+
+  function scale(value, min, max, lo, hi) {
+    if (max === min) { return (lo + hi) / 2; }
+    return lo + (value - min) / (max - min) * (hi - lo);
+  }
+
+  // ---------- Panel A: GAE bars ----------
+  const gaeSvg = q('nb11-gae-svg');
+  const gammaIn = q('nb11-gamma');
+  const lamIn = q('nb11-lam');
+  const gammaOut = q('nb11-gamma-out');
+  const lamOut = q('nb11-lam-out');
+  const gaeReadout = q('nb11-gae-readout');
+  const W = 720, H = 236, BASELINE = 150, PAD = 30, PLOT_W = W - 2 * PAD;
+
+  function drawGae() {
+    const gamma = parseFloat(gammaIn.value);
+    const lam = parseFloat(lamIn.value);
+    gammaOut.textContent = gamma.toFixed(2);
+    lamOut.textContent = lam.toFixed(2);
+    const adv = gae(DATA.toy.rewards, DATA.toy.values, DATA.toy.dones, gamma, lam);
+    const maxAbs = Math.max.apply(null, adv.map((v) => Math.abs(v)).concat([0.001]));
+    clearSvg(gaeSvg);
+    add(gaeSvg, 'line', { x1: PAD, y1: BASELINE, x2: W - PAD, y2: BASELINE, stroke: '#8a8a86', 'stroke-width': 1 });
+    for (let g = 0; g < 3; g += 1) {
+      const y = PAD + g * (H - 2 * PAD) / 2;
+      add(gaeSvg, 'line', { x1: PAD, y1: y, x2: W - PAD, y2: y, stroke: 'rgba(120,120,120,0.18)', 'stroke-width': 1 });
+    }
+    const bw = PLOT_W / adv.length;
+    for (let i = 0; i < adv.length; i += 1) {
+      const barH = Math.abs(adv[i]) / maxAbs * 74;
+      const x = PAD + i * bw + 4;
+      const y = adv[i] >= 0 ? BASELINE - barH : BASELINE;
+      add(gaeSvg, 'rect', {
+        x: x, y: y, width: bw - 8, height: barH,
+        fill: adv[i] >= 0 ? '#3553ff' : '#dc2626', opacity: 0.85
+      });
+      add(gaeSvg, 'text', {
+        x: PAD + i * bw + bw / 2, y: H - 12, fill: '#6b6b69',
+        'font-size': 10, 'text-anchor': 'middle', 'font-family': 'ui-monospace, Menlo, monospace'
+      }, String(i));
+    }
+    add(gaeSvg, 'text', { x: PAD, y: 18, fill: '#1a1a1a', 'font-size': 11, 'font-family': 'ui-monospace, Menlo, monospace' },
+      'max |Â| = ' + maxAbs.toFixed(3));
+    gaeReadout.textContent = 'γ=' + gamma.toFixed(2) + '  λ=' + lam.toFixed(2) +
+      '  ·  Â₀=' + adv[0].toFixed(3) + '  Â₄=' + adv[4].toFixed(3) +
+      '  Â₁₁=' + adv[adv.length - 1].toFixed(3) + '  ·  正值 ' +
+      adv.filter((v) => v > 0).length + '/12';
+  }
+  gammaIn.addEventListener('input', drawGae);
+  lamIn.addEventListener('input', drawGae);
+  drawGae();
+
+  // ---------- Panel B: overoptimization ----------
+  const optSvg = q('nb11-overopt-svg');
+  const betaIn = q('nb11-beta');
+  const betaOut = q('nb11-beta-out');
+  const optReadout = q('nb11-overopt-readout');
+  const OW = 720, OH = 236, OPAD = 34;
+
+  function drawOveropt() {
+    const beta = parseFloat(betaIn.value);
+    betaOut.textContent = beta.toFixed(2);
+    const kl = DATA.overopt.sqrt_kl;
+    const proxy = DATA.overopt.proxy;
+    const gold = DATA.overopt.gold;
+    const budget = 0.05 / beta;
+    let op = kl.length - 1;
+    for (let i = 0; i < kl.length; i += 1) {
+      if (kl[i] >= budget) { op = i; break; }
+    }
+    const all = proxy.concat(gold);
+    const vmin = Math.min.apply(null, all) - 0.3;
+    const vmax = Math.max.apply(null, all) + 0.3;
+    clearSvg(optSvg);
+    add(optSvg, 'line', { x1: OPAD, y1: OH - 24, x2: OW - 10, y2: OH - 24, stroke: '#8a8a86', 'stroke-width': 1 });
+    add(optSvg, 'line', { x1: OPAD, y1: 14, x2: OPAD, y2: OH - 24, stroke: '#8a8a86', 'stroke-width': 1 });
+    for (let i = 0; i < kl.length; i += 1) {
+      const x = scale(i, 0, kl.length - 1, OPAD + 8, OW - 14);
+      add(optSvg, 'text', { x: x, y: OH - 10, fill: '#6b6b69', 'font-size': 9, 'text-anchor': 'middle', 'font-family': 'ui-monospace, Menlo, monospace' }, String(DATA.overopt.n[i]));
+    }
+    const proxyPts = proxy.map((v, i) => {
+      const x = scale(i, 0, kl.length - 1, OPAD + 8, OW - 14);
+      const y = scale(v, vmin, vmax, OH - 30, 18);
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+    const goldPts = gold.map((v, i) => {
+      const x = scale(i, 0, kl.length - 1, OPAD + 8, OW - 14);
+      const y = scale(v, vmin, vmax, OH - 30, 18);
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+    add(optSvg, 'polyline', { points: proxyPts, stroke: '#3553ff', 'stroke-width': 2.4, fill: 'none' });
+    add(optSvg, 'polyline', { points: goldPts, stroke: '#059669', 'stroke-width': 2.4, fill: 'none' });
+    const opx = scale(op, 0, kl.length - 1, OPAD + 8, OW - 14);
+    add(optSvg, 'line', { x1: opx, y1: 14, x2: opx, y2: OH - 24, stroke: '#dc2626', 'stroke-dasharray': '4 3' });
+    add(optSvg, 'circle', { cx: opx, cy: scale(proxy[op], vmin, vmax, OH - 30, 18), r: 5, fill: '#3553ff' });
+    add(optSvg, 'circle', { cx: opx, cy: scale(gold[op], vmin, vmax, OH - 30, 18), r: 5, fill: '#059669' });
+    add(optSvg, 'text', { x: OW - 10, y: 24, fill: '#3553ff', 'font-size': 10, 'text-anchor': 'end', 'font-family': 'ui-monospace, Menlo, monospace' }, '代理 RM');
+    add(optSvg, 'text', { x: OW - 10, y: 38, fill: '#059669', 'font-size': 10, 'text-anchor': 'end', 'font-family': 'ui-monospace, Menlo, monospace' }, '金標');
+    add(optSvg, 'text', { x: OPAD, y: 24, fill: '#1a1a1a', 'font-size': 10, 'font-family': 'ui-monospace, Menlo, monospace' }, '√KL');
+    optReadout.textContent = 'β=' + beta.toFixed(2) + ' · KL 預算 ' + budget.toFixed(2) +
+      ' · 工作點 n=' + DATA.overopt.n[op] + ' · 代理=' + proxy[op].toFixed(2) +
+      ' · 金標=' + gold[op].toFixed(2);
+  }
+  betaIn.addEventListener('input', drawOveropt);
+  drawOveropt();
+
+  // ---------- Panel C: PPO telemetry ----------
+  const stepIn = q('nb11-step');
+  const stepOut = q('nb11-step-out');
+  const rewardSvg = q('nb11-reward-svg');
+  const klSvg = q('nb11-kl-svg');
+  const stepReadout = q('nb11-step-readout');
+
+  function drawSeries(svg, series, idx, label) {
+    const w = 360, h = 236, padL = 34, padR = 12, padT = 20, padB = 26;
+    let vmin = Infinity;
+    let vmax = -Infinity;
+    series.forEach((s) => {
+      s.values.forEach((v) => {
+        if (v < vmin) { vmin = v; }
+        if (v > vmax) { vmax = v; }
+      });
+    });
+    const span = vmax - vmin || 1;
+    vmin = vmin - span * 0.1;
+    vmax = vmax + span * 0.1;
+    clearSvg(svg);
+    add(svg, 'line', { x1: padL, y1: h - padB, x2: w - padR, y2: h - padB, stroke: '#8a8a86', 'stroke-width': 1 });
+    add(svg, 'line', { x1: padL, y1: padT, x2: padL, y2: h - padB, stroke: '#8a8a86', 'stroke-width': 1 });
+    add(svg, 'text', { x: padL + 2, y: 13, fill: '#1a1a1a', 'font-size': 10, 'font-family': 'ui-monospace, Menlo, monospace' }, label);
+    series.forEach((s) => {
+      const pts = s.values.map((v, i) => {
+        const x = scale(i, 0, s.values.length - 1, padL + 4, w - padR - 2);
+        const y = scale(v, vmin, vmax, h - padB - 4, padT + 6);
+        return x.toFixed(1) + ',' + y.toFixed(1);
+      }).join(' ');
+      add(svg, 'polyline', { points: pts, stroke: s.color, 'stroke-width': 2, fill: 'none' });
+    });
+    const nx = scale(idx, 0, DATA.ppo.steps.length - 1, padL + 4, w - padR - 2);
+    add(svg, 'line', { x1: nx, y1: padT, x2: nx, y2: h - padB, stroke: '#dc2626', 'stroke-dasharray': '3 3' });
+  }
+
+  function drawTelemetry() {
+    const idx = parseInt(stepIn.value, 10);
+    stepOut.textContent = String(idx);
+    drawSeries(rewardSvg, [
+      { values: DATA.ppo.proxy, color: '#3553ff' },
+      { values: DATA.ppo.gold, color: '#059669' }
+    ], idx, 'reward: 代理 vs 金標');
+    drawSeries(klSvg, [{ values: DATA.ppo.kl, color: '#d97706' }], idx, 'KL (k3)');
+    stepReadout.textContent = 'step ' + DATA.ppo.steps[idx] +
+      ' · 代理 ' + DATA.ppo.proxy[idx].toFixed(3) +
+      ' · 金標 ' + DATA.ppo.gold[idx].toFixed(3) +
+      ' · KL ' + DATA.ppo.kl[idx].toFixed(4) +
+      ' · len ' + DATA.ppo.length[idx].toFixed(1);
+  }
+  stepIn.addEventListener('input', drawTelemetry);
+  drawTelemetry();
+
+  // ---------- Panel D: VRAM table ----------
+  const vramBody = q('nb11-vram-body');
+  DATA.vram.forEach((row) => {
+    const tr = document.createElement('tr');
+    const cells = [row[0], row[1].toFixed(1), row[2].toFixed(1), row[3].toFixed(1)];
+    cells.forEach((c, i) => {
+      const td = document.createElement(i === 0 ? 'th' : 'td');
+      td.textContent = c;
+      if (i > 0) { td.className = 'num'; }
+      tr.appendChild(td);
+    });
+    const ok = document.createElement('td');
+    ok.textContent = row[4] ? '是' : '否';
+    if (!row[4]) { ok.style.color = '#dc2626'; }
+    tr.appendChild(ok);
+    vramBody.appendChild(tr);
+  });
+})();
+</script>
+
+<script>
+(() => {
+  const btn = document.getElementById('bpThemeToggle');
+  const root = document.documentElement;
+  const KEY = 'ptlab_theme';
+  function apply(theme) {
+    root.setAttribute('data-theme', theme);
+    if (btn) { btn.textContent = theme === 'dark' ? 'Day' : 'Night'; }
+  }
+  let saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (err) { saved = null; }
+  if (saved) {
+    apply(saved);
+  } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    apply('dark');
+  } else {
+    apply('light');
+  }
+  if (btn) {
+    btn.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      apply(next);
+      try { localStorage.setItem(KEY, next); } catch (err) { }
+    });
+  }
+})();
+</script>
+</body>
+</html>

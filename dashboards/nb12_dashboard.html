@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang='zh-Hant' data-theme='light'>
+<head>
+<meta charset='UTF-8' />
+<meta name='viewport' content='width=device-width, initial-scale=1.0' />
+<title>NB 12 · 拒絕取樣、PRM 重排與蒸餾 — Post-Training Lab</title>
+<style>
+:root {
+  --bg: #fafaf5;
+  --bg-surface: #f3f1e8;
+  --ink: #1a1a1a;
+  --ink-soft: #4a4a4a;
+  --slate: #64748b;
+  --blueprint: #3553ff;
+  --emerald: #059669;
+  --rose: #dc2626;
+  --amber: #d97706;
+  --hairline: rgba(26, 26, 26, 0.14);
+  --font-body: 'Iowan Old Style', 'Noto Serif TC', 'Songti TC', 'PingFang TC', Georgia, serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+}
+[data-theme='dark'] {
+  --bg: #0a0d1a;
+  --bg-surface: #131830;
+  --ink: #e8e6dc;
+  --ink-soft: #a8a6a0;
+  --slate: #8f8d8a;
+  --blueprint: #6b8eff;
+  --hairline: rgba(232, 230, 220, 0.18);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(26, 26, 26, 0.08) 1px, transparent 1px);
+  background-size: 16px 16px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(250, 250, 245, 0.94);
+  border-bottom: 1px solid var(--hairline);
+  padding: 12px 24px;
+}
+[data-theme='dark'] .site-header { background: rgba(10, 13, 26, 0.94); }
+.header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.brand {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  text-decoration: none;
+}
+.header-nav { margin-left: auto; display: flex; gap: 8px; font-family: var(--font-mono); font-size: 11px; }
+.header-nav a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  padding: 4px 9px;
+}
+.header-nav a:hover { border-color: var(--blueprint); color: var(--blueprint); }
+main { max-width: 1120px; margin: 0 auto; padding: 22px 16px 48px; }
+#distill-nb12.distill-root {
+  --panel: #ffffff;
+  background: #fcfcfb;
+  color: var(--ink);
+  border: 1px solid #e5e5e0;
+  border-radius: 12px;
+  padding: 26px 28px 28px;
+  line-height: 1.55;
+  font-family: system-ui, -apple-system, 'Noto Sans TC', 'PingFang TC', sans-serif;
+  text-align: left;
+}
+#distill-nb12 * { box-sizing: border-box; }
+#distill-nb12 .d-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+}
+#distill-nb12 .d-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--blueprint);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+#distill-nb12 .d-title {
+  font-family: 'Iowan Old Style', 'Noto Serif TC', Georgia, serif;
+  font-size: 25px;
+  margin: 0 0 6px;
+  line-height: 1.25;
+}
+#distill-nb12 .d-lead { font-size: 14px; color: #334155; margin: 0; max-width: 760px; }
+#distill-nb12 .d-source-box { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+#distill-nb12 .d-badge-sim {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+#distill-nb12 .d-badge-live {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+#distill-nb12 .d-btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+#distill-nb12 .d-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 9px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+#distill-nb12 .d-btn-on {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 9px;
+  border: 1px solid var(--blueprint);
+  color: var(--blueprint);
+  background: #eff6ff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+#distill-nb12 .d-panel {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 16px 18px 18px;
+  margin-bottom: 16px;
+}
+#distill-nb12 .d-panel-title {
+  font-family: 'Iowan Old Style', 'Noto Serif TC', Georgia, serif;
+  font-size: 17px;
+  margin: 0 0 4px;
+}
+#distill-nb12 .d-panel-sub { font-size: 12.5px; color: var(--slate); margin: 0 0 12px; }
+#distill-nb12 .d-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 11px; font-size: 12.5px; }
+#distill-nb12 input[type='range'] { width: 190px; }
+#distill-nb12 .d-chart { width: 100%; height: 250px; display: block; }
+#distill-nb12 .d-metrics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-family: var(--font-mono); font-size: 11px; }
+#distill-nb12 .d-pill { border: 1px solid #e5e7eb; border-radius: 999px; padding: 3px 9px; background: #ffffff; }
+#distill-nb12 .d-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+#distill-nb12 .d-table th, #distill-nb12 .d-table td { border-bottom: 1px solid #e5e7eb; padding: 6px 8px; text-align: left; }
+#distill-nb12 .d-table th { color: var(--slate); font-weight: 600; }
+#distill-nb12 .d-note { font-size: 11.5px; color: var(--slate); margin-top: 8px; }
+#distill-nb12 .d-foot { font-size: 11.5px; color: var(--slate); border-top: 1px solid #e5e7eb; padding-top: 10px; margin-top: 6px; }
+.iv-pager {
+  max-width: 1120px;
+  margin: 18px auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.iv-pager a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  padding: 6px 10px;
+  background: #ffffff;
+}
+.iv-pager a:hover { border-color: var(--blueprint); color: var(--blueprint); }
+.iv-site-foot {
+  max-width: 1120px;
+  margin: 22px auto 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--slate);
+  text-align: center;
+}
+</style>
+</head>
+<body>
+<header class='site-header'>
+  <div class='header-inner'>
+    <a class='brand' href='index.html'>POST-TRAINING VISUAL CURRICULUM</a>
+    <nav class='header-nav'>
+      <a href='nb11_dashboard.html'>← NB 11 PPO / GAE</a>
+      <a href='index.html'>課程總覽</a>
+      <a href='nb01_dashboard.html'>NB 01 SFT 資料管線 →</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div id='distill-nb12' class='distill-root'>
+  <header class='d-header'>
+    <div>
+      <div class='d-eyebrow'>NB 12 · REJECTION SAMPLING · PRM · DISTILLATION</div>
+      <h2 class='d-title'>算力換資料：拒絕取樣、PRM 重排與三種蒸餾</h2>
+      <p class='d-lead'>核心心智模型：驗證器把推論預算換成乾淨資料；PRM 把「過程」變成可學習的分數；蒸餾把教師的分佈壓進學生。這個儀表板把 best-of-N 曲線、KL 方向性與 Colab 遙測放在同一個畫面。</p>
+    </div>
+    <div class='d-source-box'>
+      <div id='nb12-source-badge' class='d-badge-sim'><span id='nb12-source-text'>示意數據（未實測，Colab 執行後由 DASHBOARD_DATA 覆蓋）</span></div>
+    </div>
+  </header>
+
+  <section class='d-panel'>
+    <h3 class='d-panel-title'>A. best-of-N 探索器</h3>
+    <p class='d-panel-sub'>拖動 N 並切換選拔方式。oracle 直接看答案（上界）；ORM 只看最終答案；PRM 對每一步取 min；majority 是多數投票。</p>
+    <div class='d-controls'>
+      <label for='nb12-n'>N = <b id='nb12-n-value'>1</b></label>
+      <input id='nb12-n' type='range' min='1' max='6' step='1' value='1' />
+      <button type='button' id='nb12-m-oracle' class='d-btn-on'>oracle</button>
+      <button type='button' id='nb12-m-orm' class='d-btn'>ORM</button>
+      <button type='button' id='nb12-m-prm' class='d-btn'>PRM</button>
+      <button type='button' id='nb12-m-majority' class='d-btn'>majority</button>
+    </div>
+    <svg id='nb12-curve' class='d-chart' viewBox='0 0 640 250' preserveAspectRatio='none'></svg>
+    <div id='nb12-curve-metrics' class='d-metrics'></div>
+    <div class='d-note'>手寫示意曲線（非實測）：N=1 時四種方法都只能選那一條，所以起點相同；四條線之後的相對位置沒有實跑過。實際數字由 NB 12 執行後匯出的 DASHBOARD_DATA 提供。</div>
+  </section>
+
+  <section class='d-panel'>
+    <h3 class='d-panel-title'>B. Forward vs Reverse KL 玩具</h3>
+    <p class='d-panel-sub'>三類別分佈：p 是教師、q 是學生。拖動兩條滑桿，觀察 KL(p‖q)（mode-covering）與 KL(q‖p)（mode-seeking）如何分岔。</p>
+    <div class='d-controls'>
+      <label for='nb12-p1'>p1 = <b id='nb12-p1v'>0.60</b></label>
+      <input id='nb12-p1' type='range' min='0' max='1' step='0.05' value='0.6' />
+      <label for='nb12-q1'>q1 = <b id='nb12-q1v'>0.30</b></label>
+      <input id='nb12-q1' type='range' min='0' max='1' step='0.05' value='0.3' />
+    </div>
+    <svg id='nb12-kl' class='d-chart' viewBox='0 0 640 250' preserveAspectRatio='none'></svg>
+    <div id='nb12-kl-metrics' class='d-metrics'></div>
+    <div class='d-note'>p 與 q 皆為 [p1, (1-p1)/2, (1-p1)/2]；反向 KL 會忽略 q 幾乎為零的區域，因此更傾向鎖定單一模式。</div>
+  </section>
+
+  <section class='d-panel'>
+    <h3 class='d-panel-title'>C. 本次執行摘要</h3>
+    <p class='d-panel-sub'>右上角標籤跟著資料來源走，不能手動切換；本檔預設是示意數據，Colab 執行 NB 12 後由 notebook 匯出的同名檔案覆蓋。</p>
+    <table class='d-table'>
+      <thead><tr><th>項目</th><th>值</th><th>說明</th></tr></thead>
+      <tbody id='nb12-table'></tbody>
+    </table>
+  </section>
+
+  <div class='d-foot'>本頁 100% 離線單檔 HTML5、零 CDN；預填數字皆為示意數據（未實測），於 Google Colab 執行 NB 12 後由 DASHBOARD_DATA 水合。</div>
+</div>
+
+<nav class='iv-pager' aria-label='單元翻頁'>
+  <a href='nb11_dashboard.html' rel='prev'><span>上一單元</span> NB 11 · PPO / GAE 與線上 RLHF</a>
+  <a href='index.html'><span>返回課程總覽</span> 全部 12 堂互動實驗</a>
+  <a href='nb01_dashboard.html' rel='next'><span>下一單元</span> NB 01 · SFT 資料管線與 masking 陷阱</a>
+</nav>
+
+<footer class='iv-site-foot'>
+  <p>Post-Training Engineer Interactive Colab Curriculum · 100% 離線單檔 HTML5 · Zero-CDN · 藍圖紙面視覺系統</p>
+  <p>本頁預填數字皆為示意數據；於 Google Colab 執行 NB 12 後，notebook 會以本次實測遙測數據匯出同名檔案。</p>
+</footer>
+</main>
+
+<script>
+const DATA = {
+  source: 'baseline',
+  meta: {
+    gpu: 'NVIDIA Tesla T4（示意基準）',
+    vram_gb: 15.0,
+    student: 'Qwen/Qwen2.5-0.5B-Instruct + LoRA',
+    teacher: 'Qwen/Qwen2.5-1.5B-Instruct',
+    n_max: 6,
+    rft_kept: 24,
+    rft_raw: 41
+  },
+  // 以下全部是手寫示意數字（非實測）
+  best_of_n: {
+    n: [1, 2, 3, 4, 5, 6],
+    oracle: [0.22, 0.34, 0.41, 0.46, 0.50, 0.53],
+    orm: [0.22, 0.27, 0.33, 0.37, 0.40, 0.42],
+    prm: [0.22, 0.30, 0.36, 0.40, 0.43, 0.45],
+    majority: [0.22, 0.24, 0.29, 0.33, 0.35, 0.37]
+  },
+  pass1: { names: ['base', 'RFT', 'seq KD', 'token KD', 'GKD'], values: [0.22, 0.31, 0.28, 0.33, 0.35] },
+  kd: { names: ['seq KD', 'token KD', 'GKD'], kl: [1.42, 0.86, 0.61] },
+  bugs: {
+    vocab: { misaligned: 0.06, fixed: 1.0 },
+    t2: { plain: 0.041, scaled: 0.163 },
+    cap: { before: 0.85, after: 0.52 }
+  }
+};
+
+(() => {
+  const root = document.getElementById('distill-nb12');
+  if (!root) return;
+  const state = { method: 'oracle', source: DATA.source === 'colab_live' ? 'live' : 'sim', n: 1 };
+  const SERIES = {
+    oracle: ['#3553ff', 'oracle（上界）'],
+    orm: ['#d97706', 'ORM 重排'],
+    prm: ['#059669', 'PRM 重排（min）'],
+    majority: ['#64748b', '多數投票']
+  };
+  const byId = (id) => document.getElementById(id);
+  const fmt = (value, digits) => Number(value).toFixed(digits);
+  const svgEl = (tag, attrs) => {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    Object.keys(attrs).forEach((key) => node.setAttribute(key, String(attrs[key])));
+    return node;
+  };
+
+  function drawCurve() {
+    const svg = byId('nb12-curve');
+    const W = 640;
+    const H = 250;
+    const padL = 46;
+    const padB = 26;
+    const padT = 14;
+    const plotW = W - padL - 14;
+    const plotH = H - padT - padB;
+    while (svg.firstChild) { svg.removeChild(svg.firstChild); }
+    svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
+    for (let g = 0; g <= 4; g += 1) {
+      const y = padT + plotH - (plotH * g) / 4;
+      svg.appendChild(svgEl('line', { x1: padL, y1: y, x2: padL + plotW, y2: y, stroke: '#e5e7eb', 'stroke-width': 1 }));
+      const label = svgEl('text', { x: 4, y: y + 4, 'font-size': 10, fill: '#64748b' });
+      label.textContent = fmt(g / 4, 2);
+      svg.appendChild(label);
+    }
+    const data = DATA.best_of_n;
+    Object.keys(SERIES).forEach((key) => {
+      const values = data[key];
+      let points = '';
+      values.forEach((value, index) => {
+        const x = padL + (plotW * index) / Math.max(1, values.length - 1);
+        const y = padT + plotH - plotH * Math.max(0, Math.min(1, value));
+        points += (index === 0 ? '' : ' ') + String(x) + ',' + String(y);
+      });
+      svg.appendChild(svgEl('polyline', {
+        fill: 'none',
+        stroke: SERIES[key][0],
+        'stroke-width': key === state.method ? 3 : 1.2,
+        opacity: key === state.method ? 1 : 0.45,
+        points: points
+      }));
+    });
+    const last = data.n[data.n.length - 1];
+    const left = svgEl('text', { x: padL, y: H - 8, 'font-size': 10, fill: '#64748b' });
+    left.textContent = 'N=1';
+    svg.appendChild(left);
+    const right = svgEl('text', { x: padL + plotW - 34, y: H - 8, 'font-size': 10, fill: '#64748b' });
+    right.textContent = 'N=' + String(last);
+    svg.appendChild(right);
+    const index = Math.min(state.n, data.n.length) - 1;
+    const host = byId('nb12-curve-metrics');
+    host.innerHTML = [
+      SERIES[state.method][1] + ' @ N=' + String(data.n[index]),
+      'accuracy ' + fmt(data[state.method][index], 3),
+      'pass@1 ' + fmt(DATA.pass1.values[0], 3)
+    ].map((text) => '<span class="d-pill">' + text + '</span>').join('');
+  }
+
+  const dist = (p1) => [p1, (1 - p1) / 2, (1 - p1) / 2];
+  const kl = (p, q) => p.reduce((acc, pi, index) => acc + (pi > 0 ? pi * Math.log(pi / Math.max(q[index], 1e-9)) : 0), 0);
+
+  function drawKL() {
+    const p1 = Number(byId('nb12-p1').value);
+    const q1 = Number(byId('nb12-q1').value);
+    byId('nb12-p1v').textContent = fmt(p1, 2);
+    byId('nb12-q1v').textContent = fmt(q1, 2);
+    const p = dist(p1);
+    const q = dist(q1);
+    const forward = kl(p, q);
+    const reverse = kl(q, p);
+    const svg = byId('nb12-kl');
+    const W = 640;
+    const H = 250;
+    while (svg.firstChild) { svg.removeChild(svg.firstChild); }
+    svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
+    const groups = [p, q];
+    const colors = ['#3553ff', '#d97706'];
+    groups.forEach((group, gi) => {
+      group.forEach((value, index) => {
+        const x = 80 + gi * 280 + index * 60;
+        const h = 180 * value;
+        svg.appendChild(svgEl('rect', { x: x, y: 200 - h, width: 46, height: h, fill: colors[gi], opacity: 0.75 }));
+        const label = svgEl('text', { x: x + 6, y: 216, 'font-size': 10, fill: '#64748b' });
+        label.textContent = (gi === 0 ? 'p' : 'q') + String(index + 1);
+        svg.appendChild(label);
+      });
+    });
+    const titleP = svgEl('text', { x: 80, y: 26, 'font-size': 11, fill: '#3553ff' });
+    titleP.textContent = '教師 p';
+    svg.appendChild(titleP);
+    const titleQ = svgEl('text', { x: 360, y: 26, 'font-size': 11, fill: '#d97706' });
+    titleQ.textContent = '學生 q';
+    svg.appendChild(titleQ);
+    const host = byId('nb12-kl-metrics');
+    host.innerHTML = [
+      'KL(p||q) forward ' + fmt(forward, 3),
+      'KL(q||p) reverse ' + fmt(reverse, 3),
+      forward > reverse ? '此處 forward 較大：覆蓋所有模式' : '此處 reverse 較大：鎖定少數模式'
+    ].map((text) => '<span class="d-pill">' + text + '</span>').join('');
+  }
+
+  function renderTable() {
+    const live = state.source === 'live';
+    const m = DATA.meta;
+    const rows = live ? [
+      ['GPU', m.gpu + ' / ' + fmt(m.vram_gb, 1) + ' GB', '本次執行'],
+      ['學生 / 教師', m.student + ' → ' + m.teacher, '同家族 tokenizer'],
+      ['RFT', String(m.rft_kept) + ' / ' + String(m.rft_raw) + ' 條保留', '去重 + 每題上限'],
+      ['best-of-N', 'N=' + String(m.n_max), 'oracle / ORM / PRM / majority'],
+      ['詞表錯位', fmt(DATA.bugs.vocab.misaligned, 2) + ' → ' + fmt(DATA.bugs.vocab.fixed, 2), 'top-1 一致率'],
+      ['T² 梯度比', fmt(DATA.bugs.t2.scaled / Math.max(DATA.bugs.t2.plain, 1e-9), 2), 'T=2 應接近 4'],
+      ['RFT 簡單題占比', fmt(DATA.bugs.cap.before, 2) + ' → ' + fmt(DATA.bugs.cap.after, 2), '算術示意（10 易 + 10 難），非取樣']
+    ] : [
+      ['GPU', '示意基準（未實測）', 'Colab 執行後覆蓋'],
+      ['學生 / 教師', '0.5B → 1.5B', '示意數據（未實測）'],
+      ['RFT', '示意數據（未實測）', '示意數據（未實測）'],
+      ['best-of-N', '示意數據（未實測）', '示意數據（未實測）'],
+      ['詞表錯位', '示意數據（未實測）', '示意數據（未實測）'],
+      ['T² 梯度比', '示意數據（未實測）', '示意數據（未實測）'],
+      ['RFT 簡單題占比', '示意數據（未實測）', '示意數據（未實測）']
+    ];
+    const badge = byId('nb12-source-badge');
+    const text = byId('nb12-source-text');
+    if (live) {
+      badge.className = 'd-badge-live';
+      text.textContent = '本次 Colab 執行實測（' + m.gpu + '）';
+    } else {
+      badge.className = 'd-badge-sim';
+      text.textContent = '示意數據（未實測，Colab 執行後由 DASHBOARD_DATA 覆蓋）';
+    }
+    byId('nb12-table').innerHTML = rows.map((row) => '<tr><td>' + row[0] + '</td><td>' + row[1] + '</td><td>' + row[2] + '</td></tr>').join('');
+  }
+
+  const nInput = byId('nb12-n');
+  nInput.max = String(DATA.best_of_n.n[DATA.best_of_n.n.length - 1]);
+  nInput.addEventListener('input', () => {
+    state.n = Number(nInput.value) || 1;
+    byId('nb12-n-value').textContent = String(state.n);
+    drawCurve();
+  });
+  ['oracle', 'orm', 'prm', 'majority'].forEach((key) => {
+    byId('nb12-m-' + key).addEventListener('click', () => {
+      state.method = key;
+      ['oracle', 'orm', 'prm', 'majority'].forEach((other) => {
+        byId('nb12-m-' + other).className = other === key ? 'd-btn-on' : 'd-btn';
+      });
+      drawCurve();
+    });
+  });
+  byId('nb12-p1').addEventListener('input', drawKL);
+  byId('nb12-q1').addEventListener('input', drawKL);
+
+  drawCurve();
+  drawKL();
+  renderTable();
+})();
+</script>
+</body>
+</html>
