@@ -1089,13 +1089,13 @@
 
     const rows = [
       { name: "Rollout Generation", ms: p.rollout_ms, pct: p.rollout_pct, col: "#dc2626" },
-      { name: "Ref Forward Logprobs", ms: p.ref_fwd_ms, pct: p.ref_pct, col: "#d97706" },
+      { name: "Ref + Old-Policy Logprobs", ms: p.ref_fwd_ms, pct: p.ref_pct, col: "#d97706" },
       { name: "Policy Forward + Bwd", ms: p.policy_fwd_bwd_ms, pct: p.policy_pct, col: "#3553ff" }
     ];
 
     pSvg.innerHTML = `
       <rect x="${barX}" y="${barY}" width="${wRoll.toFixed(1)}" height="${barH}" rx="4" fill="#dc2626"><title>Rollout Generation: ${fmtNum(p.rollout_ms, 1)} ms (${fmtNum(p.rollout_pct, 1)}%)</title></rect>
-      <rect x="${(barX + wRoll).toFixed(1)}" y="${barY}" width="${wRef.toFixed(1)}" height="${barH}" fill="#d97706"><title>Ref Forward Logprobs: ${fmtNum(p.ref_fwd_ms, 1)} ms (${fmtNum(p.ref_pct, 1)}%)</title></rect>
+      <rect x="${(barX + wRoll).toFixed(1)}" y="${barY}" width="${wRef.toFixed(1)}" height="${barH}" fill="#d97706"><title>Ref + Old-Policy Logprobs: ${fmtNum(p.ref_fwd_ms, 1)} ms (${fmtNum(p.ref_pct, 1)}%)</title></rect>
       <rect x="${(barX + wRoll + wRef).toFixed(1)}" y="${barY}" width="${wPol.toFixed(1)}" height="${barH}" rx="4" fill="#3553ff"><title>Policy Forward + Backward: ${fmtNum(p.policy_fwd_bwd_ms, 1)} ms (${fmtNum(p.policy_pct, 1)}%)</title></rect>
       ${wRoll > 70 ? `<text x="${(barX + wRoll / 2).toFixed(1)}" y="${barY + 17}" text-anchor="middle" font-size="11" font-weight="700" font-family="ui-monospace,monospace" fill="#ffffff" pointer-events="none">Rollout ${fmtNum(p.rollout_pct, 1)}%</text>` : ""}
       ${rows.map((r, i) => {
@@ -1360,7 +1360,7 @@
       rhoFixStr = `${fmtNum(clippedVal, 3)}×`;
       if (isTisClip) {
         stateHtml = `<span style="color:#dc2626">TIS 截斷 (Clipped)</span>`;
-        note = `原始比率 ${fmtNum(tk.rho, 2)}× 遠高於上限 ${fmtNum(tisCap, 2)}×！若未截斷，該尾端 Token 將引發 Off-Policy 梯度尖峰；TIS 壓回 ${fmtNum(clippedVal, 2)}× 同時保留其餘有效 Token。`;
+        note = `原始比率 ${fmtNum(tk.rho, 2)}× 遠高於上限 ${fmtNum(tisCap, 2)}×！若未截斷，該 Token 將引發 Off-Policy 梯度尖峰；TIS 壓回 ${fmtNum(clippedVal, 2)}× 同時保留其餘有效 Token。`;
       } else if (Math.abs(tk.delta) >= 0.08) {
         stateHtml = `<span style="color:#d97706">輕度飄移（在上限內）</span>`;
         note = "存在些微 FP16 歸約差異，但重要性比率仍落在安全上限內，無需截斷。";
@@ -1426,7 +1426,7 @@
         "平均 |Δ_t| 與最大比率 max ρ_t",
         hasLive ? `${fmtNum(live.mismatch_summary.mean_abs_delta, 4)} / ${fmtNum(live.mismatch_summary.max_rho, 2)}×` : "待 Colab 實測",
         `${fmtNum(base.mismatch_summary.mean_abs_delta, 4)} / ${fmtNum(base.mismatch_summary.max_rho, 2)}×`,
-        "即使權重完全相同，FP16 核心歸約差異仍會在尾端放大"
+        "即使權重完全相同，FP16 核心歸約差異仍會造成 logprob 偏移"
       ],
       [
         "訓練與取證 Peak VRAM",
