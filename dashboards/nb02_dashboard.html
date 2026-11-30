@@ -1,252 +1,87 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-theme="light">
+<html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>NB 02 · VRAM X 光與 Block-Diagonal Packing 矩陣 — Post-Training Lab</title>
-<script>(function(){var r=document.documentElement,s='';try{s=localStorage.getItem('ptlab_theme')||'';}catch(_){}r.setAttribute('data-theme',s||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));})();</script>
+<title>NB 02 · VRAM X 光與 Block-Diagonal Packing 矩陣 — Distill.pub Visual Lab</title>
 <style>
-@font-face {
-  font-family: "Fusion Pixel";
-  src: url("data:font/woff2;base64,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") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "VT323";
-  src: url("data:font/woff2;base64,d09GMgABAAAAABwYAA4AAAAAxZgAABu/AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGlQbh0AchXIGYACFABEICoLgRIKUPguDWAABNgIkA4ccBCAFgzAHhVgbyZyjoqSyzkUUpYM1aWQg2DgAKO9N2X85nsjwY6uClRPVtPC4KO8z4wnW1FKCyHhgGBGv+MjCZB/9i3/4m1uhnFb7yppX+eQYHHeXIk9Uv7f17Dti0CEKFS2FTElICiMRwkP5JE8j7z+Dcq7ZJFXEiniQEyup4F6smBXxQnoQTkQ5EdeX8fz/35v73Ok2qcsj2IqNfk7VT2kCQ2naFcLhAGet5/9X93lD9zm/J6hANVAFegN1zqz+C9TbVOgONFA6dAXierAK5I7015r+K8tE5QrkgHZLuNeJLNwVV5XwlckBXS1vCgCusv+z/O6iv9rMRN8kwd/SGges/p+Va8683P1IW6EqmYwFI2v1JXniK/ifY+qfTL8qYpqCpBSAB8RGA57fTQoACowfl/7sveavNYX7sBVK4n9f2ndtGsKa49KUcbDdVDgkwu0t95BYtl4OizBIJAihwf/aq1/0V3tTgDQSsojt+Mk+43g3WW+jtck16APet8/tlnS735Osn2X/2ZQIW4CRNMhiM2x956fy5Hb7skxwljmEUY1RdaNrfPxlXsPpPUlnlt88VSjyaEzWa0xrSLuav5kJX676FysgdgQEhDX6f1MCjgCLiDvkKFAoiOkU8uuVYAxADDQYZYihiH1uI+64g3bPfbRHnqIRME+rBHWaoMuBW18htMASA/T/CkEnaVDe5zwE3j6uqTnKZQio3y8IaI6aREpcQEgRRlqEnjkL3tzm5d7cara4HuyjrhHSqGEWN4mFO2a//0cee+KFV15746133hND/dGehLhkqDj66Z05ATuTIq7uGvHNG6I89RKBekYQTzHk7WpCqVFlWLF3seVSirKMYCml2yCVIo8hL3/IbyKDdL9d8jU3OO/zCATCJNN4Y4hIroPadfKyFHkcn8chl22nEyzJlyHtbn573YB8jemKXIfrwT/w5311N6+oh1qOWqTJw5Yf62+i4P00JBej56tBrsvgNNbgOkdDEgWISZYZD2tYfDrE2S07O/IrxXEJMKgpaswhzg5M4ioBmwF4Zgh8/n7uVmBNT+aUknSVokCsIvX0GhlVaDFANQnCN4yErffmQGjQjlvyjpZPP7vZW7MwevZhBxEfFcWzaDmJznHphhP9SvpFdBGLuK7VP6BLRrHo+olec0TCiiN3NBez5MCtuYgFe67NGeYUXJrTzNhxbkyRs+W0bEPI2HxrQPsczbLmcV3VbMLrpfNoMfoQnvZVfXUVuF95lRE32WV2lh1nBxvvBsEwmlFMxAgTMymTrAvzkeKkrfMlBXEcEFEaRYHfzKsOka3IUCvK3o7hK5xeIYMZ3z+DeMdymoLllx6MUmIQit5AlAwEkSG9mZ4oDuQIRgfaMqNQLIlNTcQUEiP6Mna4kabQg+hGCT0xKL7kaIQCoXTlMIcIlgWXkAIEMcO7S8pnQYT1e9OegKcS/VO2Psy39yiCGpHzM+lIBxHUsgoAV/HkOYPaV4CpGWa9z7ivL4v8dByFvQ2a7cBo7iuLvAB5LA7soEEBKjfRyJvKlBFwjsVwAkv8BBviP0lMNnWwTtf9etgIzdAy2mdHwbqwHqw325kNYePYjV573rbe9v8HS1icEEujir6oHPSAllbasU6sW5fBTyAtcA90bxg6D56D1T/Lv/cm92FyCL7fAN83eusrmbV7szkvP4qAOIZ1d/e8ehiWZTDgf1wz12LzHXDOBUustc40R8y20QLLzLLUKSectNB5DHMWrNhw4MiJMw+eWF68+epJyQ9HRS1QkGAhwqw23Ro3LfdGuHgJkqTIkCmLXqFiJUqVMajXqIlRC56gXR99DbDSdaucsdc8+xyy32E3XPLaZUNsdtYmV7x1zWkTTfLCbRfN8NIEQ20x1RQdFpESEZOTkDFjyZ4tOwruXLhyY81HV5101l0Xx3QTQEPLX6hemkWLEClWlBhxEqVLpZOmQI5ceZKVq1ahUq0qx9VoY9Jbq34a9NdDnTue2GC9HXbajiBtK4AxkB/IA3CxCVzuAumBzAEAhf4uDjR4Eyz3/RfsXHsazg0pECpNQBN5iKHRGFSLbZvQdRBOfTKTQZDwmqrV5aCM1vInuHYzLG/TDRbFiixCPaJInoNKHTb1UVBQoSI+KtTqJ6qK7ynJbEmiGaWxDzdbVOoJUZMAeR9naiglY23J40KSBHBseHrpZ3p2J3g2ik2juMDsippWa5yHWVzdFgOsHVqiJQCPuHKes6GBZJKSAJ4uBYTtSEt/B2of6GYQkB0tPhvicLvJDbAFIpGJsIu/LOrXkl8LsNOntUgoMVVVTyb821E3p2YQAE+kutO3QAvAAkGxNb7uAYQS4Byy3B40hyCsqThjVgHu94f4BA95FX0YIHAV38fiLAg4wS5vrIAIbFt9C9frxSKiYKMA/1WM5e5N9WnnGOsr0pjAGAMD0mmBsiqthRY7bEOzm06QUgCtiG3GqrCyvNEY6otS1iPSakFnU4AU7wd44JQ8HYuTdY6S3hF+pfBYIAUn2blTAk0dbuDwWQGHkdNCHN/7xqB6L+Dy+xP3FjIroRhFJ3fXk9NQcVpMDMGdSUlCXlYsmntX1N3nRemYyVllABAPNEqpdOhUBIq6CjTds/gvSSzS6dC210iiY85K+URgDh6l87dAQAlFtLOubqGNdkFnAiV10461usC9Jd0peTYqd/faKDRoEzY7S3qAPH2wcm6kKPQDbfW8Ba1uq21aHhWvouGCbwQaoS1oju45+sDaA2Ttqr1zA5prpQLhtoIvclA7bAfSokDDJHNQmsfHTcGQgfzR7mCSzc8wr19NPzqGCj4V2McOvvo6uJg+Lu8zwNBeQbLt1WD422leDR6hdtHOiRXidxK4zHGOrBpzE6HF1WPe8gtXpeZdzxiJp2AVVpExXGNl0vGta8UaY7TDTYfOCUWTZnLfT1I5+H3qig7ZFzbYPq2hciP7FWwfoBNr4RnLLMzXLwdmyeO631+A/j0C9DmGHDidfVnAqcDog8XfodiA2M6nneRgGwdipDMCgIx/JVeKGLrt4zczCLXs+STn/W5Xqci8AbGmcPqNR6XuqtK2j2+jlgFLNM9qv1UttZ0gGVd7JxDVDXNHG9/z5OZOkpFRJpm8juSBHhKe8LxMmUbRVJRSc9iqBAwQVShzzvJ5Um1WFcm185IVzOBSQN3SBL52dbmPW8eQO4T5pYQT2AbJGd8WxUfMPBGXkzkhmc6VA3k0QaFbPRHer7TD8nm+ShMUD1802fRs3FXWeq2BSROKpsQzF6+ijLhAva7gILdJ35ZmjobNFgBCdPzvbGBMJstCQoGzzVGps19NfNDLFUU259DlrttklFHB4Zw/bkqT7CbXPM3OZ8ZcY/MxsWPktdTsHKIja6eQanejNUE1dqG9vEPlWXYUBo/xWQMUWjqk81VVqMg45otXdqeqMAPNqDzYY5PpuU+LjvZI1jRO+2fQ+wBKl4jfrrUvSNI2KOBoAOklDZaa95Gm6vnGtNvrA7ybrLNQxfVUI0q6/3YWcTdhN1GrBmiKww6r0AAMr4Z1gCUf289UjPrJbotYW4cWnttgpFqaMp8J7ddLdHWv0KJ23+dNELhJAHU4KM2NSm6syWRbzPhwpVd+fgeBKwu1I1t5yppePuQjcg6XemaRY6sgN28tTUzue35I9KQNjuYhw4qJgj5GnwPfWJ8av0HIGnGkoVirkKk+bzEnn2BTe+M+I4CcPTt9xAHSNTx6VZpWJIpQrgs5XIcBsccGeFcJhLM1nD2cnNdjKq3it+TKOjQyJ4Kz1Uo0S4Bbahvri3Mna9MTAly9z57sWVaiHXLcHHN4V5emKbGCFJGG1rwcL2WZ+XAXrLKtxy0A3qiutc6xSHftdsmWv93LrBmJXFVALtXHQhXqR/7r+k82RvHZyLkvJVSNipB4/7XNmJi0CmV5YX6FvQ5KrQkW3MwJPPLcyRsolllI0kRZAgy+U4lN180Z4TKTbW1RSzc+2yVO8e2XXeZf8jlW2fX2zm7814wFdVa6alhVuGAG01ADBHBDpE5atmt6lRfF6aXRBxDxZ74Q3ihq/X/PuLQD1fKXwpGzDVq6ftI6SclebYgrvolKIvUg2ufRq0yjcdNFySHLq7rEkfIq572PaJMCKijG0bgt+cF+9A6+VOdu6VJSOWu1V1CLJ/LMTz6tbCKDPWo5w8dmGbJCyBbo2Bp0z7ZY2esIWFowjN1im/eQImMbn9/2tn1rVo2bH7K3QeAjswjbPWidvxmRupAqeETpUn+TvQ7GhqNCVuexIM5FgpNlA5SIdVPWPS5P7kV5v8L7VIo3+b0RjatV4HKb1BrX0staf8FOWEYZQtQuNRrV225uMwaqrJfmzphrUjIvTdNy+DrcJmUI4Jlms7iYDXn+imi+rpsVqVhbucvQLMAp0eAKFocBfzcv32YsmHsI9LT1BmCJ7VnqqzOruN3iVIfsg/IYCzuXTQ6O5m5DZId+AnD+TLAjIpwHLss4WVSpYfttsJ06M1FNW2k4JF5SoJ5Si0YAkkjxSp8lBo/a8eSxIbanGP5tQrmC2lVPGVYNy235o1PW/X/wmDJE/VnbhXeiaK0IsdeebCakUX/nqfHERPurhaZGwTZU8OlDitO5THZqYmWlZP8TOthEU+xQAtOQnVKcm5LeuRZfwRKxOfcEzi0UwU5K02nLHF+k32kQCzvnEs8ZziV8NmZHUwdtYlb4+0Ci2Tcn/orU/tmo6Ic7BMock69ro3WZDYIKGVCqyp2w6Y44DhCdFr8E6iFOEF9ic7Ni0b7bOMgRj1sTsPkXts/QKcSltG2JVKh3nNK0i/eknQveLZDsApsDu48CwL1+m+QgUjnyNgkipUkpz9jnOVUDl/zYC5nCAmEtG1FDT36DYUMh7579VgHAUuoNfW6Fj6285yS70Fji/Kiud67ddmcF+lMf8O9Jm62FvAiMPH1whqSwJ1WSFXoIpApji3qDveIV9sdbLanfqjSrl7CZvCOQIUOTeoOLFux8AffshXbHpKWZ72bo1E6L2LsCp5LFOVvEowgPRGGgVwMO8YFpMbC0sWroLNAzHxLuW6fLhC06tNCgC1caBB50jouiBC8kljYNOJI8ftEYIiL9jqFGArBPDJ8v5gxHUC+laL7QRy0ruIPSXLCs5PYLLCu6gxKgGmPabDQKAC30ia79c/HOt3Harv+k7Wm48eONTYfQBzsMbZeZiqw+BwURCYESX9/T8djxGO6Cehvoml1p57OvQK8H0ahZexGiGjzxQOXIJ6dVvfb94sJbct0JLu3OInGBVe5yU9JTB/hLxg8NwaHLlJtsyK59RX/mA7qnue8QfME0l66BhUNGXf9eAj2JLzSfILEfpoL0KOJcwdmt3QhbRtbDubfA8rRHYHk6IB/gSQTWrI4YrM8LTqgncyLIyJAhFzJTo13oygtZhLjtsj3qqra06NGBOeWIEymPfbmQ1N6wrCZXRMcdG3+Ahq7tSCD/jl0+bOmIT3bT3Dp3Laq/SFK6nMbYLoRBhNJLW3MPzFPTj2Oc6f4Gv3Lyv+SDEG7fVy7UBi09uswfXjhBxoyVS/g9PlA9PUZTfvQNDFp4qpzsxpcncqaP9GHx8zBmjGW+vTOLxHtfrRsTQLseSNChu59jmfdsA83yAYeo1jnzoCNhVXfb5m5SbyfoMH5B5cHHx4xnNnTCk4o4nzsoOc1dEzr9y8uN4PzaKUlFTk6ay5z6XsDp/Co272eN1psOcpB5MAeepeqNjTCLq7ZK0+pCqLomRW/sTCrq2VKpwwBRomfTm2LyoN/ZGBDjtumsvA+v3L2h5CGYYUZPXDhk8tKfljI4Oe75GkTfTfsJV+aLDDAvLV8fGzhZUqLRS9Pjqnu0ZTwYVHTYUejxW742VWmMYUrK5wGGb/5JBiLiM0aAl/gpxqOhgotD5slhLqq6o42tRFrrqn4w5x3+i0qxxznS+ZTmFFK1D/Sggnskfzqk/8mUqX+cw+zfMvSS+AC38Jmx9sWTk1B3NrhATyqVhcUi2i1kcY6e1jzS3SD+WSRKFez4ZRJBA7HCSFRRvw44krUM14wEZfjzS13o8IemtMhW64aYmnIKyDnxFgZ5tlpRFlyvLBpiXUuqyutyELOa49Mwd9DlSmm8EEzfwosRQ8Syi0OWdFjzBwHe9CPcl5OOe8Qm3F86WXu6HK2VO/7gkwU24gLF7eYObQELexoGSsIFp22k/4DtJqrl0hxmeIUr7264zmPQbp/SAfPUuJp7qrsQ13ef0mp/0GtEHS5qZ3jogsV2jnBQI8M/bQT3dEy9apCnoqqisW7lmtqL2pE2wisbmfnN1v0xJLFM44eySd9i4PcH3RCEyRVI34c7eJnOWAKaUOh5aSUNU3ZjuxNrF5GqIzaY55uLq3mL5PlzSYBqpW44M4NXmHYI3kbe/EwLl7sINq2Md+Qn3Xm9ZAq81ezIpLdwvwgRbMlykGMI6GXm04smeGd9pTp2OnRiDBOS6eGw+YxxA64t4WbdzRlfXX5AZq9GCDfy0zMeVITCmgubGUNo1wYy1nVuJzilAipeIwJHfhsnCWcO17sDdYcTo3mY5+N1zs0zIwh3fANe1BewSbL1e2862Dnpr3o5uqIbhMrmf47MgPNZb140scDLlFHU1wt2G0+81sKfa78CPfekpxjMOEIY/B7KhwOb2ZBnPcPRKxC/oIOOP3boL6zqVPv+6KHgnST90ZUcYDXAIdFmd///M5/go/E/Zh7uyP7bAiVFB4nAQddy2nMGZem75KQSB9NMHzQDYwd9r9Tx+D5YJHVQl5d6K6sz3gCWSFPrxm/B8rzGXmGKGq/vNR21oB0LeXoh7t6MzoWBC+ubh/Ah6Y8xoOueemzppiHkgJdEu+hWXRNTXKL+p7RG+paF1lLfrGPsDGiToGwMucpFt7AwtiH7P0VEdNGsmdwOa2mabdIO7e6DNYEcETDacQ0TVnat9PU94b1imwCIRY5NwgiR5hewBTplkEXolelLUcUL7RJ6d2M/e0f/FYJlaOCvcBcycnoLfomUaV0b0Vnhb1lbnz0fVHBlmXlJT8NQW3E80EDb+Lj4y39kNrxRUbtQ2IXg/QHV4Tl2ysCfANQh9aNUkDJ7D3U6toYmCCwNRJzgh+CE6zWvME7R81DHqkdox2RdxLcyTOixCImJAZVmOgodnyM2lSqbbZoYsnsbIuwiiXDtqhEsZxGJYcv5FhcDb70au7ER2SIG6pA6IPndFo2phxmQCIF+75NS5KTHu/sLzARWG8dXOKLEsqK24Fl+yc352h4Vp+3wGiI1a2qqDlTj1cw3iIWvHcomCqfQM/HeuDXG+KsfN04H67dbldS6RP3A0gtiaP3/X3D7ydWrW57sXoPFExoe+bTQOUx816JocH1u37UxWtz1gjDsCch90t2o5kAlbqK4FRVl4HuNN3amVkGKS8lxs9RUjXVta1RLR9W+v6QZQqzjdc3IYLVKhEPekWasMb701Qu2vARdIX8fO8cUKrrvgf/kTHGCtQUAS0LiCaKd0kngCy4qgT4vlZuLvGmh/BU4FIOiEgf02Am7WzgJ0PFRALa1PtoSR1T3rTEJdiRksRW7Lg5mfNx4vzn13sG5hVI9SLUW/Ej1X1EMqlwzI8ZgVehjRX44H0ePQ0FKA9dC3TE944ODruyV4XrJUsMuLZa34ujQllgi5roZde3V2VUns7QgJZakxPZmLfajUMIoy4ZLYv2903ad/YXdokFseMH+7rTNdGGP+0sBfH5xQQcP9cDztTWGL60n/3mNQK7KlLlLIONfOICNC8FvIHBaERBLTWLHUxSB48WH1HSwtnSie3UdLx11LGqEX0DDjMaj3I5VlTR0fAO+3i+87J6D5zi9BiwvQ39dqwRHKYoXZU/08nNEpFLTZxu3KgAwLixcmURbxVe/yGgppL5vlD0hTdJkdalBjqsGvN8VfzEzkD8h+F93i/WMFkASof8LJoOSrWVqVesFkfE0AYz36Q0by7badB50hhrzS+1aBOd2ko1Nf1uRF9xy4LcbNmd0wKcvBV6/q/D6BpBheQB5BM2eBCsS0m5ZI9+yAt7dGft028jG+LEGkMFs7UZT1iNhz7F259+STC9JWgle1yC+eQi7MW12gxF1qf/6EGpjgCQuqeoDKtSqgqQLkfopQLvhXt1kQmDBsEWOlUCDe+cUb9FuKI1xXUK7II3eiztBWCJDsCShxBea9S3OZLlEL7GHATMepMPSkUmXD6MfgUV68wzgtnl0O8PtDeXLExG6VEO4aIhFlw+jH7kTbMiUErZSZVdwuOi77jIog4iI+I58ZtkI90mTmjHNnRh9z3pMtqneQ6sra2tbVkpUsyLiLQpgBLD9CziA9DRLm5jSuGY+xdHB6bw8yLZkfSiZGqauEtYaRjqANSkqjosIRzb4SrhEYWGexg0rTm+GSAGvKYTYOmANW6De/eS5tKt8kV4cAQVv/6O7cquwfylNvwU+v/s3AF9ba4//GbfO2pE1mEEBAodFMyCPGestkjYTfyOeBgo927c7dOSkATKPUwYiyd/hdnAQmW1vk45I8mdbJygXZyiReZAxdkJBoDKpiTJmC0Ok4KDYYx/ODkyXgpPTIRY6yuljpRa2SUYE46SguQX+fUQk+dAxpuP0rcf4GF4fmUWRjrF5HKmPnI7Q/8BwELp5jH4pTwc1k+cQ1PdL+ULT5X1bAp08vggYu0fsNOnnVrT0QrNq0chQBvhwfltNyB2tpljaXk3jjKhmuKgHUXQ6iKO1v1dLWvBOIDAJ4cdPmyqtGpgI2ii1aWCkxGtVx0+GBDp5cmioafSiV6NOO6MKrfLUaNWmAa8FS02Jw+HkXWGd+Y81VK5U+dKF1tcTp2TRWDyT/taDdX1C7fYcFZWe2IPr1WBNBDKxKK9RjSrpqtHaCerxPViV1ZVJDaFHo5TqFVc1isJr0LT8AZWq8Jp1QwH0UdQgZq97DClQaL7OOaPSJlU269BJZ9W6eKerGmedd0E33fXQ00WXXHZFr4Myel611K66ps4N02yxlcYnWv4CBApy0y31bgsWIlSYD8LFabj5x9KoRbOl4iXgJXoviUmrNr0lS5FK5w5BH31Do11aGKTLkClLP3r9DTTIAMsMtk22z3LkyjNevgJDDDPcUIWKFCvx0X6lEeGoYxZZzI6CPQeOnDhz4cotYiIhUhz0E7/wGxYinTCWOysbMFYQs+FtORE5D7ZiIkMZgwhRzJjbYTvryLHOeocdccpOu+y2x8mYYZRDJDHHaLNZ+uIr9mJ58TRDhZWkfMiMM8ZEE0wyUrm3omNBLIkVsY5NbGMXRezjEMc4xTkuJnvsrili3ffIvWF6rk4na1Aa+Spjjj5V0t7SwKk1gXRtee12DBcTHKPVgzUOByEnq/Y+D5+WGRudM4aLjsNAjjlBBu9jsVqt8ufI1nBBuwbKzgePu+bS5MySVVS1C2sfL9V0iGiZ0GCs9qtrLep5vqmiki+aZF7NC3s+57gfrA7sxMCYWA==") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-:root {
-  --font-display: "Fusion Pixel", "VT323", ui-monospace, Menlo, monospace;
-  --font-display-latin: "VT323", "Fusion Pixel", ui-monospace, Menlo, monospace;
-  --font-body: "Iowan Old Style", "Noto Serif TC", "Songti TC", "PingFang TC", Georgia, serif;
-  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
-  --bg: #fafaf5;
-  --bg-surface: #f3f1e8;
-  --ink: #1a1a1a;
-  --ink-soft: #4a4a4a;
-  --ink-mute: #6b6b69;
-  --rule: #1a1a1a;
-  --rule-soft: rgba(26, 26, 26, 0.16);
-  --rule-strong: #8a8a86;
-  --blueprint: #3553ff;
-  --paper-rule: rgba(26, 26, 26, 0.08);
-  --header-bg: rgba(250, 250, 245, 0.94);
-  --t1: #1f5f8b;
-  --t3: #85590c;
-  --t5: #336b40;
-  --t7: #5b4fa3;
-}
-[data-theme="dark"] {
-  --bg: #0a0d1a;
-  --bg-surface: #131830;
-  --ink: #e8e6dc;
-  --ink-soft: #a8a6a0;
-  --ink-mute: #8f8d8a;
-  --rule: #e8e6dc;
-  --rule-soft: rgba(232, 230, 220, 0.18);
-  --rule-strong: #6e6e6a;
-  --blueprint: #6b8eff;
-  --paper-rule: rgba(232, 230, 220, 0.08);
-  --header-bg: rgba(10, 13, 26, 0.94);
-  --t1: #8fb3e8;
-  --t3: #e2b663;
-  --t5: #8fcf98;
-  --t7: #b3a8ee;
-}
-*, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  padding: 0;
-  font-family: var(--font-body);
-  color: var(--ink);
-  background-color: var(--bg);
-  background-image: radial-gradient(var(--paper-rule) 1px, transparent 1px);
-  background-size: 16px 16px;
-  background-attachment: fixed;
-  -webkit-font-smoothing: antialiased;
-  transition: background-color 0.2s, color 0.2s;
-}
-.site-header {
-  position: fixed;
-  inset: 0 0 auto 0;
-  z-index: 60;
-  background: var(--header-bg);
-  backdrop-filter: blur(6px);
-  border-bottom: 1px solid var(--rule-soft);
-}
-.header-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 24px;
-  height: 64px;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-.logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-  letter-spacing: 0.04em;
-  text-decoration: none;
-  color: var(--ink);
-  white-space: nowrap;
-}
-.logo-icon {
-  width: 18px;
-  height: 18px;
-  display: inline-block;
-  flex: none;
-  background:
-    linear-gradient(var(--blueprint), var(--blueprint)) 0 0 / 8px 8px no-repeat,
-    linear-gradient(var(--ink), var(--ink)) 10px 0 / 8px 8px no-repeat,
-    linear-gradient(var(--ink), var(--ink)) 0 10px / 8px 8px no-repeat,
-    linear-gradient(var(--blueprint), var(--blueprint)) 10px 10px / 8px 8px no-repeat;
-}
-.header-nav {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  letter-spacing: 0.03em;
-  overflow-x: auto;
-}
-.header-nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  text-decoration: none;
-  color: var(--ink-soft);
-  padding: 0 2px;
-  border-bottom: 2px solid transparent;
-  white-space: nowrap;
-}
-.header-nav a:hover,
-.header-nav a[aria-current="page"] {
-  color: var(--ink);
-  border-bottom-color: var(--blueprint);
-}
-.header-colab {
-  border: 1px solid var(--ink) !important;
-  padding: 4px 9px !important;
-  min-height: auto !important;
-  background: var(--bg);
-  color: var(--ink) !important;
-  box-shadow: 2px 2px 0 var(--blueprint);
-}
-.header-colab:hover {
-  background: var(--blueprint);
-  color: #ffffff !important;
-}
-.theme-toggle {
-  font-family: var(--font-display-latin);
-  font-size: 1.25rem;
-  line-height: 1;
-  width: 40px;
-  height: 40px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--ink);
-  background: var(--bg);
-  color: var(--ink);
-  cursor: pointer;
-  box-shadow: 2px 2px 0 var(--ink);
-}
-.theme-toggle:active {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0 var(--ink);
-}
-.bp-standalone {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 86px 24px 56px;
-}
-.iv-crumbs {
-  max-width: 1120px;
-  margin: 0 auto 14px;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-.iv-crumbs ol {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0;
-  margin: 0;
-  color: var(--ink-mute);
-}
-.iv-crumbs li + li::before {
-  content: "/";
-  margin-right: 6px;
-}
-.iv-crumbs a {
-  color: inherit;
-  text-decoration: none;
-}
-.iv-crumbs a:hover { color: var(--blueprint); }
-.iv-pager {
-  max-width: 1120px;
-  margin: 36px auto 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  border-top: 2px solid var(--ink);
-  padding-top: 16px;
-}
-.iv-pager a {
-  text-decoration: none;
-  color: var(--ink);
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-  font-family: var(--font-body);
-  font-size: 0.95rem;
-}
-.iv-pager a span {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--ink-mute);
-}
-.iv-pager-up { text-align: center; }
-.iv-pager a[rel="next"] { text-align: right; }
-.iv-pager a:hover { color: var(--blueprint); }
-.iv-site-foot {
-  max-width: 1120px;
-  margin: 36px auto 0;
-  padding: 24px 0 36px;
-  border-top: 1px solid var(--rule-soft);
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  color: var(--ink-mute);
-  line-height: 1.7;
-}
-.iv-site-foot a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--blueprint); }
-@media (max-width: 720px) {
-  .header-nav a[href^="nb"] { display: none; }
-  .bp-standalone { padding: 78px 14px 40px; }
-  .iv-pager { grid-template-columns: 1fr; }
-  .iv-pager-up, .iv-pager a[rel="next"] { text-align: left; }
-}
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #fafaf5; background-image: radial-gradient(rgba(26,26,26,0.08) 1px, transparent 1px); background-size: 16px 16px;
+    color: #1a1a1a;
+    font-family: system-ui, -apple-system, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  }
+  .standalone-nav {
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 12px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .standalone-nav-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .standalone-nav a {
+    color: #334155;
+    text-decoration: none;
+    padding: 5px 11px;
+    border-radius: 6px;
+    border: 1px solid #e5e7eb;
+    background: #fcfcfb;
+    font-weight: 600;
+    transition: all 0.14s ease;
+  }
+  .standalone-nav a:hover {
+    border-color: #3553ff;
+    color: #3553ff;
+    background: #eff6ff;
+  }
+  .standalone-nav .nav-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .standalone-nav .nav-current {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: #3553ff;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    padding: 5px 11px;
+    border-radius: 6px;
+  }
+  .standalone-wrap {
+    padding: 18px 16px 48px;
+  }
 </style>
-<style>
-#distill-nb02.distill-root {
+</head>
+<body>
+  <nav class="standalone-nav" aria-label="課程導覽列">
+    <div class="standalone-nav-inner">
+      <div class="nav-group">
+        <a href="index.html">← 返回課程總覽</a>
+        <span class="nav-current">NB 02 · SFT Internals &amp; VRAM</span>
+      </div>
+      <div class="nav-group">
+        <a href="nb01_dashboard.html">← NB 01：Masking 陷阱</a>
+        <a href="nb03_dashboard.html">NB 03：DPO 與 SimPO →</a>
+      </div>
+    </div>
+  </nav>
+  <main class="standalone-wrap">
+    <style>
+  #distill-nb02.distill-root {
     --bg: #fcfcfb;
     --panel: #ffffff;
     --subtle: #f8fafc;
@@ -889,7 +724,1226 @@ body {
     color: #93c5fd;
   }
 </style>
+
+<div id="distill-nb02" class="distill-root">
+  <!-- 1. Editorial Header -->
+  <div class="d-header">
+    <div>
+      <div class="d-eyebrow">NB 02 · SFT INTERNALS, PACKING &amp; VRAM ACCOUNTING</div>
+      <h2 class="d-title">VRAM 顯存 X 光與 Block-Diagonal Packing 矩陣</h2>
+      <p class="d-subtitle">
+        拖曳模型規模、序列長度與微調策略，即時拆解模型權重、梯度、優化器狀態、激活值與 LM-Head FP32 Logits 尖峰；並切換 4D Block-Diagonal Mask 親眼檢視跨文件注意力洩漏。
+      </p>
+    </div>
+    <div id="nb02-source-badge" class="d-source-badge sim">
+      <span class="d-dot"></span>
+      <span id="nb02-source-text">T4 基準模擬參考值</span>
+    </div>
+  </div>
+
+  <!-- Tab Switcher -->
+  <div class="d-tabs" role="tablist">
+    <button type="button" class="d-tab-btn active" data-tab="vram" role="tab" aria-selected="true">
+      <span class="d-tab-num">01</span> 顯存精算 X 光機（VRAM Accounting）
+    </button>
+    <button type="button" class="d-tab-btn" data-tab="packing" role="tab" aria-selected="false">
+      <span class="d-tab-num">02</span> Sequence Packing 與跨文件洩漏矩陣
+    </button>
+  </div>
+
+  <!-- ================= TAB 1: VRAM ACCOUNTING ================= -->
+  <div class="d-tab-panel active" data-panel="vram">
+    <div class="d-controls">
+      <div class="d-ctrl-grid">
+        <div class="d-ctrl-group">
+          <div class="d-ctrl-label">
+            <span>模型規模 Model Size</span>
+            <span class="d-ctrl-val" id="nb02-model-label">Qwen2.5-0.5B</span>
+          </div>
+          <div class="d-seg-group" id="nb02-model-btns">
+            <button type="button" class="d-seg-btn active" data-model="0.5B">0.5B</button>
+            <button type="button" class="d-seg-btn" data-model="1.5B">1.5B</button>
+            <button type="button" class="d-seg-btn" data-model="7B">7B</button>
+            <button type="button" class="d-seg-btn" data-model="14B">14B</button>
+            <button type="button" class="d-seg-btn" data-model="70B">70B</button>
+          </div>
+        </div>
+
+        <div class="d-ctrl-group">
+          <div class="d-ctrl-label">
+            <span>批次大小 Batch Size (B)</span>
+            <span class="d-ctrl-val" id="nb02-bs-val">2</span>
+          </div>
+          <input type="range" id="nb02-bs-slider" min="1" max="16" step="1" value="2" />
+        </div>
+
+        <div class="d-ctrl-group">
+          <div class="d-ctrl-label">
+            <span>序列長度 Seq Len (T)</span>
+            <span class="d-ctrl-val" id="nb02-seq-val">512</span>
+          </div>
+          <input type="range" id="nb02-seq-slider" min="512" max="8192" step="512" value="512" />
+        </div>
+
+        <div class="d-ctrl-group">
+          <div class="d-ctrl-label">
+            <span>LoRA Rank (0 = Full FT)</span>
+            <span class="d-ctrl-val" id="nb02-rank-val">0 (Full FT)</span>
+          </div>
+          <div class="d-seg-group" id="nb02-rank-btns">
+            <button type="button" class="d-seg-btn active" data-rank="0">0 (Full)</button>
+            <button type="button" class="d-seg-btn" data-rank="8">r=8</button>
+            <button type="button" class="d-seg-btn" data-rank="32">r=32</button>
+            <button type="button" class="d-seg-btn" data-rank="64">r=64</button>
+          </div>
+        </div>
+
+        <div class="d-ctrl-group">
+          <div class="d-ctrl-label">
+            <span>權重精度 Precision</span>
+            <span class="d-ctrl-val" id="nb02-prec-val">BF16 / FP16</span>
+          </div>
+          <div class="d-seg-group" id="nb02-prec-btns">
+            <button type="button" class="d-seg-btn" data-prec="fp32">FP32</button>
+            <button type="button" class="d-seg-btn active" data-prec="bf16">BF16/FP16</button>
+            <button type="button" class="d-seg-btn" data-prec="nf4">4-bit NF4</button>
+          </div>
+        </div>
+
+        <div class="d-ctrl-group">
+          <div class="d-ctrl-label">
+            <span>優化器 Optimizer</span>
+            <span class="d-ctrl-val" id="nb02-opt-val">8-bit AdamW</span>
+          </div>
+          <div class="d-seg-group" id="nb02-opt-btns">
+            <button type="button" class="d-seg-btn" data-opt="adamw">AdamW (FP32)</button>
+            <button type="button" class="d-seg-btn active" data-opt="adamw_8bit">8-bit AdamW</button>
+          </div>
+        </div>
+
+        <div class="d-ctrl-group">
+          <div class="d-ctrl-label">
+            <span>Gradient Checkpointing</span>
+            <span class="d-ctrl-val" id="nb02-ckpt-val">OFF</span>
+          </div>
+          <div class="d-seg-group" id="nb02-ckpt-btns">
+            <button type="button" class="d-seg-btn active" data-ckpt="off">OFF</button>
+            <button type="button" class="d-seg-btn" data-ckpt="on">ON（重算省激活）</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-preset-strip">
+        <span class="d-preset-label">快速情境預設：</span>
+        <button type="button" class="d-preset-pill" data-preset="mode_a">Mode A: Full FT</button>
+        <button type="button" class="d-preset-pill" data-preset="mode_b">Mode B: Full + Ckpt</button>
+        <button type="button" class="d-preset-pill" data-preset="mode_c">Mode C: LoRA r=8</button>
+        <button type="button" class="d-preset-pill" data-preset="mode_d">Mode D: LoRA r=32</button>
+        <button type="button" class="d-preset-pill" data-preset="mode_e">Mode E: QLoRA 4-bit</button>
+        <button type="button" class="d-preset-pill danger" data-preset="oom_logits">🔥 7B 長文本 LM-Head 爆顯存</button>
+      </div>
+    </div>
+
+    <div class="d-viz-card">
+      <div class="d-viz-head">
+        <h3 class="d-viz-title">五維顯存分解堆疊圖與 T4 / L4 / A100 容量門檻</h3>
+        <div class="d-legend">
+          <span class="d-legend-item"><span class="d-swatch" style="background:#3553ff;"></span>Weights 權重</span>
+          <span class="d-legend-item"><span class="d-swatch" style="background:#059669;"></span>Gradients 梯度</span>
+          <span class="d-legend-item"><span class="d-swatch" style="background:#d97706;"></span>Optimizer 狀態</span>
+          <span class="d-legend-item"><span class="d-swatch" style="background:#64748b;"></span>Activations 激活</span>
+          <span class="d-legend-item"><span class="d-swatch" style="background:#dc2626;"></span>LM-Head FP32 尖峰</span>
+        </div>
+      </div>
+      <div class="d-svg-wrap">
+        <svg id="nb02-vram-svg" viewBox="0 0 920 264" role="img" aria-label="VRAM Accounting Stacked Bar Chart"></svg>
+      </div>
+    </div>
+
+    <div class="d-eq-bar">
+      <div class="d-eq-line" id="nb02-vram-eq"></div>
+      <div class="d-gpu-strip">
+        <div class="d-gpu-badges" id="nb02-gpu-badges"></div>
+        <span style="font-family:var(--mono);font-size:11.5px;color:var(--slate);" id="nb02-trainable-note"></span>
+      </div>
+      <div class="d-diag-box" id="nb02-vram-diag"></div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 2: SEQUENCE PACKING & LEAKAGE ================= -->
+  <div class="d-tab-panel" data-panel="packing">
+    <div class="d-controls">
+      <div class="d-ctrl-label" style="margin-bottom:8px;">
+        <span>切換注意力遮罩與位置編碼模式（滑鼠懸停下方任一矩陣格即時檢視）</span>
+        <span class="d-ctrl-val" id="nb02-pack-mode-label">Naive Packing（跨文件洩漏！）</span>
+      </div>
+      <div class="d-seg-group" id="nb02-pack-mode-btns">
+        <button type="button" class="d-seg-btn active-rose" data-packmode="naive">⚠ Naive Packing（無遮罩・跨文件洩漏）</button>
+        <button type="button" class="d-seg-btn" data-packmode="rope_bug">⚡ 僅 4D Mask（忘記 Reset Position IDs）</button>
+        <button type="button" class="d-seg-btn" data-packmode="proper">✓ 4D Block-Diagonal Mask + Reset Position IDs</button>
+      </div>
+    </div>
+
+    <div class="d-pack-grid">
+      <div class="d-viz-card" style="margin-bottom:0;">
+        <div class="d-viz-head">
+          <h3 class="d-viz-title">三文件打包注意力熱力圖（Doc A | Doc B | Doc C）</h3>
+          <div class="d-legend">
+            <span class="d-legend-item"><span class="d-swatch" style="background:#3553ff;"></span>Doc A</span>
+            <span class="d-legend-item"><span class="d-swatch" style="background:#059669;"></span>Doc B</span>
+            <span class="d-legend-item"><span class="d-swatch" style="background:#d97706;"></span>Doc C</span>
+            <span class="d-legend-item"><span class="d-swatch" style="background:#dc2626;"></span>非法跨文件洩漏</span>
+          </div>
+        </div>
+        <div class="d-svg-wrap">
+          <svg id="nb02-attn-svg" viewBox="0 0 560 560" role="img" aria-label="Sequence Packing Attention Mask Matrix"></svg>
+        </div>
+      </div>
+
+      <div>
+        <div class="d-inspector-card">
+          <div class="d-inspector-title">LIVE CELL INSPECTOR · 滑鼠懸停矩陣格診斷</div>
+          <div class="d-kv-grid">
+            <div class="d-kv-box">
+              <div class="d-kv-k">Query Token (Row i)</div>
+              <div class="d-kv-v" id="nb02-cell-q">—</div>
+            </div>
+            <div class="d-kv-box">
+              <div class="d-kv-k">Key Token (Col j)</div>
+              <div class="d-kv-v" id="nb02-cell-k">—</div>
+            </div>
+            <div class="d-kv-box">
+              <div class="d-kv-k">Position ID (q → k)</div>
+              <div class="d-kv-v" id="nb02-cell-pos">—</div>
+            </div>
+            <div class="d-kv-box">
+              <div class="d-kv-k">4D Mask 狀態</div>
+              <div class="d-kv-v" id="nb02-cell-mask">—</div>
+            </div>
+          </div>
+          <div id="nb02-leak-banner" class="d-leak-banner danger">
+            將滑鼠移至左側熱力圖任一格（特別是左下角紅色區域），檢視 Doc B 如何違規讀取 Doc A 語境。
+          </div>
+        </div>
+
+        <div class="d-inspector-card">
+          <div class="d-inspector-title">NB 02 實測 DOC B LOGITS 漂移（對照 STANDALONE）</div>
+          <div class="d-metric-row" id="nb02-drift-stats"></div>
+          <div class="d-svg-wrap">
+            <svg id="nb02-drift-svg" viewBox="0 0 380 155" role="img" aria-label="Doc B Per-Token Logit Drift Chart"></svg>
+          </div>
+        </div>
+
+        <div class="d-inspector-card" style="margin-bottom:0;">
+          <div class="d-inspector-title">FFD SEQUENCE PACKING 填充浪費率對照</div>
+          <div id="nb02-waste-bars"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= COLAB EMPIRICAL TELEMETRY PANEL ================= -->
+  <div class="d-colab-section">
+    <div class="d-colab-head">
+      <div class="d-colab-title-wrap">
+        <h3 class="d-colab-title">Colab 實測數據對照（5 種微調模式 VRAM 對帳 &amp; LoRA 消融）</h3>
+        <span style="font-family:var(--mono);font-size:11.5px;color:var(--slate);" id="nb02-hw-meta"></span>
+      </div>
+      <button type="button" class="d-toggle-btn" id="nb02-colab-toggle">收合實測面板 ▲</button>
+    </div>
+    <div class="d-colab-body" id="nb02-colab-body">
+      <div class="d-colab-grid">
+        <div>
+          <table class="d-table" id="nb02-modes-table">
+            <thead>
+              <tr>
+                <th>微調模式</th>
+                <th>理論 (GB)</th>
+                <th>實測 Peak</th>
+                <th>差距 Δ</th>
+                <th>可訓練 %</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <p style="font-size:12px;color:var(--slate);margin:10px 0 0;">
+            註：實測 <code>max_memory_allocated()</code> 高於純張量理論值之處，主要來自 CUDA Context / cuBLAS 工作區（~0.4–0.8 GB）、PyTorch Caching Allocator 碎片，以及 QLoRA 中未量化的 152K <code>embed_tokens</code> 權重。
+          </p>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
+            <span style="font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--ink-2);">40-STEP LoRA 消融損失曲線（實測）</span>
+            <span style="font-family:var(--mono);font-size:11px;color:var(--emerald);font-weight:700;" id="nb02-merge-badge"></span>
+          </div>
+          <div class="d-svg-wrap">
+            <svg id="nb02-lora-svg" viewBox="0 0 420 190" role="img" aria-label="LoRA Attn-Only vs All-Linear 40-Step Loss Curve"></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="nb02-tooltip" class="d-tooltip"></div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const DATA = {"source": "colab_live", "hardware": {"gpu_name": "Tesla T4", "compute_capability": "sm_75", "total_vram_gb": 14.56, "dtype_name": "fp16", "model_id": "Qwen/Qwen2.5-0.5B-Instruct", "model_size_key": "0.5B", "bench_batch_size": 2, "bench_seq_len": 512}, "vram_modes": [{"id": "mode_a", "mode": "Mode A: Full FT (FP16 + 8-bit AdamW)", "short_label": "Mode A Full FT", "theoretical_gb": 6.457, "actual_gb": 7.411, "reserved_gb": 7.902, "weights_gb": 1.84, "grads_gb": 1.84, "opt_gb": 0.92, "act_gb": 0.697, "logits_gb": 1.159, "trainable_params": 494032768, "trainable_pct": 100.0, "step_time_ms": 413.1, "final_loss": 2.2963}, {"id": "mode_b", "mode": "Mode B: Full FT + Gradient Checkpointing", "short_label": "Mode B Full+Ckpt", "theoretical_gb": 5.83, "actual_gb": 5.447, "reserved_gb": 6.936, "weights_gb": 1.84, "grads_gb": 1.84, "opt_gb": 0.92, "act_gb": 0.07, "logits_gb": 1.159, "trainable_params": 494032768, "trainable_pct": 100.0, "step_time_ms": 399.7, "final_loss": 2.2963}, {"id": "mode_c", "mode": "Mode C: LoRA (r=8, Attn q_proj/v_proj)", "short_label": "Mode C LoRA r=8", "theoretical_gb": 2.68, "actual_gb": 4.154, "reserved_gb": 4.209, "weights_gb": 0.922, "grads_gb": 0.002, "opt_gb": 0.004, "act_gb": 0.593, "logits_gb": 1.159, "trainable_params": 540672, "trainable_pct": 0.109, "step_time_ms": 223.5, "final_loss": 2.6831}, {"id": "mode_d", "mode": "Mode D: LoRA (r=32, All-Linear)", "short_label": "Mode D LoRA r=32", "theoretical_gb": 2.934, "actual_gb": 4.993, "reserved_gb": 5.096, "weights_gb": 0.986, "grads_gb": 0.066, "opt_gb": 0.131, "act_gb": 0.593, "logits_gb": 1.159, "trainable_params": 17596416, "trainable_pct": 3.562, "step_time_ms": 281.9, "final_loss": 1.959}, {"id": "mode_e", "mode": "Mode E: QLoRA (4-bit NF4 + r=32 + Ckpt)", "short_label": "Mode E QLoRA 4-bit", "theoretical_gb": 1.83, "actual_gb": 3.144, "reserved_gb": 3.412, "weights_gb": 0.502, "grads_gb": 0.066, "opt_gb": 0.033, "act_gb": 0.07, "logits_gb": 1.159, "trainable_params": 17596416, "trainable_pct": 3.562, "step_time_ms": 557.2, "final_loss": 2.0347}], "packing_waste": {"fixed_pad_waste_pct": 70.0, "dynamic_pad_waste_pct": 54.37, "packed_waste_pct": 2.04, "bin_reduction_x": 3.27}, "packing_demo": {"tokens": ["Paris", "is", "the", "capital", "of", "France", ".", "Two", "plus", "three", "equals", "five", ".", "def", "square", "(x", "):", "return", "x", "*", "x"], "doc_ids": [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2], "doc_spans": [[0, 7], [7, 13], [13, 21]], "naive_pos_ids": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], "reset_pos_ids": [0, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 6, 7], "doc_b_tokens": ["Two", "plus", "three", "equals", "five", "."], "per_token_naive_err": [16.252388, 9.53304, 9.661565, 11.612692, 10.724789, 12.299602], "per_token_causal_reset_err": [16.532276, 12.624263, 9.958422, 10.928932, 11.594345, 8.547783], "per_token_rope_err": [7.62e-05, 3.72e-05, 3.58e-05, 4.53e-05, 4.32e-05, 3.39e-05], "per_token_proper_err": [7.62e-05, 5.01e-05, 3.53e-05, 5.82e-05, 3.91e-05, 3.34e-05], "naive_max_diff": 16.25239, "causal_reset_max_diff": 16.53228, "rope_bug_max_diff": 7.62e-05, "rope_vs_proper_diff": 5.08e-05, "proper_max_diff": 7.62e-05, "auto_pack_reset_max_diff": 7.62e-05, "cross_doc_attn_naive": 0.6872, "cross_doc_attn_causal_reset": 0.7616, "cross_doc_attn_proper": 0.0}, "lora_ablation": {"steps": 40, "attn_only_trainable_pct": 0.109, "all_linear_trainable_pct": 3.562, "attn_only_losses": [3.1197, 2.825, 2.8546, 2.991, 2.6538, 2.683, 2.8071, 2.498, 2.5495, 2.6599, 2.3764, 2.4245, 2.5194, 2.2565, 2.2941, 2.3787, 2.1342, 2.1594, 2.2554, 2.0188, 2.0353, 2.1242, 1.8946, 1.908, 1.9932, 1.7633, 1.7648, 1.8425, 1.6426, 1.61, 1.7131, 1.4988, 1.4689, 1.5817, 1.3746, 1.3315, 1.4416, 1.2415, 1.1749, 1.3157], "all_linear_losses": [3.1197, 2.825, 2.9148, 2.483, 1.823, 1.3175, 1.0422, 0.8814, 0.4304, 0.3956, 0.2291, 0.1099, 0.0736, 0.05, 0.0634, 0.0448, 0.041, 0.0614, 0.0421, 0.0304, 0.0464, 0.0307, 0.0269, 0.0327, 0.0274, 0.0483, 0.0317, 0.0303, 0.0263, 0.0295, 0.0269, 0.0265, 0.0222, 0.026, 0.0202, 0.0322, 0.0231, 0.0283, 0.0197, 0.0187], "merge_max_diff": 9.58e-05, "pre_merge_ms": 54.41, "post_merge_ms": 31.69}};
+  const root = document.getElementById("distill-nb02");
+  if (!root) return;
+
+  const MODEL_SPECS = {
+    "0.5B": { paramsB: 0.494, layers: 24, hidden: 896,  vocab: 151936, label: "Qwen2.5-0.5B", inter: 4864,  embedRatio: 0.275 },
+    "1.5B": { paramsB: 1.544, layers: 28, hidden: 1536, vocab: 151936, label: "Qwen2.5-1.5B", inter: 8960,  embedRatio: 0.151 },
+    "7B":   { paramsB: 7.616, layers: 28, hidden: 3584, vocab: 152064, label: "Qwen2.5-7B",   inter: 18944, embedRatio: 0.071 },
+    "14B":  { paramsB: 14.77, layers: 48, hidden: 5120, vocab: 152064, label: "Qwen2.5-14B",  inter: 13824, embedRatio: 0.053 },
+    "70B":  { paramsB: 72.71, layers: 80, hidden: 8192, vocab: 152064, label: "Qwen2.5-70B",  inter: 29568, embedRatio: 0.017 }
+  };
+
+  const state = {
+    modelKey: (DATA.hardware && DATA.hardware.model_size_key && MODEL_SPECS[DATA.hardware.model_size_key]) ? DATA.hardware.model_size_key : "0.5B",
+    batchSize: (DATA.hardware && DATA.hardware.bench_batch_size) ? DATA.hardware.bench_batch_size : 2,
+    seqLen: (DATA.hardware && DATA.hardware.bench_seq_len) ? DATA.hardware.bench_seq_len : 512,
+    loraRank: 0,
+    precision: (DATA.hardware && DATA.hardware.dtype_name === "fp16") ? "fp32" : "bf16",
+    optimizer: "adamw_8bit",
+    gradCkpt: false,
+    packMode: "naive",
+    hoveredCell: null,
+    activePresetModeId: "mode_a"
+  };
+
+  const $ = (sel) => root.querySelector(sel);
+  const $$ = (sel) => Array.from(root.querySelectorAll(sel));
+  const escHtml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const fmt = (v, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : "0.00");
+  const fmtSci = (v) => {
+    if (!Number.isFinite(v)) return "0.00";
+    if (v === 0) return "0.00";
+    if (Math.abs(v) < 1e-2) return v.toExponential(2);
+    return v.toFixed(3);
+  };
+
+  const tooltip = $("#nb02-tooltip");
+  function showTip(evt, html) {
+    if (!tooltip) return;
+    tooltip.innerHTML = html;
+    tooltip.classList.add("show");
+    const pad = 14;
+    const x = Math.min(window.innerWidth - 316, evt.clientX + pad);
+    const y = Math.max(10, Math.min(window.innerHeight - 110, evt.clientY + pad));
+    tooltip.style.left = x + "px";
+    tooltip.style.top = y + "px";
+  }
+  function hideTip() {
+    if (tooltip) tooltip.classList.remove("show");
+  }
+
+  // Exact same analytical VRAM model as Python estimate_vram_gb()
+  function computeLoraRatio(spec, rank) {
+    if (rank <= 0) return 1.0;
+    // All-Linear 7 projections per layer: q, k, v, o (approx 4 * 2 * H * r) + gate, up, down (3 * (H + inter) * r)
+    const perLayer = rank * (8 * spec.hidden + 3 * (spec.hidden + spec.inter));
+    const totalLoRA = perLayer * spec.layers;
+    const ratio = totalLoRA / (spec.paramsB * 1e9);
+    return Math.min(0.25, Math.max(0.0005, ratio));
+  }
+
+  function estimateVramGB(st) {
+    const spec = MODEL_SPECS[st.modelKey] || MODEL_SPECS["0.5B"];
+    const N = spec.paramsB * 1e9;
+    const GB = 1024 ** 3;
+    const loraRatio = computeLoraRatio(spec, st.loraRank);
+    const isLoRA = st.loraRank > 0;
+    const precBytes = st.precision === "fp32" ? 4.0 : (st.precision === "nf4" ? 0.55 : 2.0);
+    const trainableParams = N * loraRatio;
+
+    // 1. Model weights (4-bit NF4 leaves embed_tokens unquantized in bf16/fp16)
+    let weightsBytes;
+    if (st.precision === "nf4") {
+      const embedParams = N * spec.embedRatio;
+      const quantParams = Math.max(0, N - embedParams);
+      weightsBytes = quantParams * 0.55 + embedParams * 2.0 + trainableParams * 4.0;
+    } else if (isLoRA) {
+      weightsBytes = N * precBytes + trainableParams * 4.0;
+    } else {
+      weightsBytes = N * precBytes;
+    }
+
+    // 2. Gradients (trainable params only; FP32 for LoRA/FP32, 2B for BF16 Full FT)
+    const gradBytesPerParam = (isLoRA || precBytes >= 4.0) ? 4.0 : 2.0;
+    const gradsBytes = trainableParams * gradBytesPerParam;
+
+    // 3. Optimizer states
+    let optBytesPerParam;
+    if (st.optimizer === "adamw_8bit") {
+      optBytesPerParam = 2.0;
+    } else {
+      // Standard FP32 AdamW: 12B/param if BF16 Full FT (master 4B + m 4B + v 4B), else 8B/param (m + v)
+      optBytesPerParam = (!isLoRA && precBytes === 2.0) ? 12.0 : 8.0;
+    }
+    const optBytes = trainableParams * optBytesPerParam;
+
+    // 4. Transformer activations (SDPA O(T), Korthikanti 34*B*T*H per layer w/o ckpt)
+    const B = st.batchSize;
+    const T = st.seqLen;
+    const H = spec.hidden;
+    const L = spec.layers;
+    let actBytes;
+    if (st.gradCkpt) {
+      // Retain layer boundary hidden states + 1 active recomputed layer
+      actBytes = (2.0 * B * T * H * L) + (34.0 * B * T * H);
+    } else {
+      const loraActFactor = isLoRA ? 0.85 : 1.0;
+      actBytes = 34.0 * B * T * H * L * loraActFactor;
+    }
+
+    // 5. LM-Head [B, T, V] FP32 cast logits + backward grad buffer
+    const logitsBytes = 2.0 * B * T * spec.vocab * 4.0;
+
+    const weights_gb = weightsBytes / GB;
+    const grads_gb = gradsBytes / GB;
+    const opt_gb = optBytes / GB;
+    const act_gb = actBytes / GB;
+    const logits_gb = logitsBytes / GB;
+    const total_gb = weights_gb + grads_gb + opt_gb + act_gb + logits_gb;
+
+    return {
+      spec,
+      loraRatio,
+      weights_gb,
+      grads_gb,
+      opt_gb,
+      act_gb,
+      logits_gb,
+      total_gb
+    };
+  }
+
+  function findEmpiricalOverlay(st) {
+    const modes = DATA.vram_modes || [];
+    if (!modes.length) return null;
+    if (st.activePresetModeId) {
+      const exact = modes.find((m) => m.id === st.activePresetModeId);
+      if (exact) return exact;
+    }
+    if (st.precision === "nf4") return modes.find((m) => m.id === "mode_e") || modes[0];
+    if (st.loraRank >= 32) return modes.find((m) => m.id === "mode_d") || modes[0];
+    if (st.loraRank > 0) return modes.find((m) => m.id === "mode_c") || modes[0];
+    if (st.gradCkpt) return modes.find((m) => m.id === "mode_b") || modes[0];
+    return modes.find((m) => m.id === "mode_a") || modes[0];
+  }
+
+  function renderVramChart() {
+    const est = estimateVramGB(state);
+    const svg = $("#nb02-vram-svg");
+    if (!svg) return;
+
+    const empirical = findEmpiricalOverlay(state);
+    const empiricalMatchesScale = empirical &&
+      DATA.hardware &&
+      DATA.hardware.model_size_key === state.modelKey &&
+      state.batchSize === (DATA.hardware.bench_batch_size || 2) &&
+      state.seqLen === (DATA.hardware.bench_seq_len || 512);
+
+    const maxVal = Math.max(
+      44,
+      est.total_gb * 1.15,
+      empirical ? empirical.actual_gb * 1.25 : 0
+    );
+    const axisMax = maxVal <= 45 ? 45 : (maxVal <= 90 ? Math.ceil(maxVal / 10) * 10 : Math.ceil(maxVal / 50) * 50);
+
+    const padL = 188;
+    const padR = 32;
+    const plotW = 920 - padL - padR;
+    const toX = (gb) => padL + (Math.max(0, gb) / axisMax) * plotW;
+
+    const segments = [
+      { key: "weights_gb", label: "Model Weights 權重", color: "#3553ff", gb: est.weights_gb, formula: state.precision === "nf4" ? "0.55B/quant + 2B/embed + 4B/LoRA" : (state.precision === "fp32" ? "N × 4 bytes (FP32)" : "N × 2 bytes (BF16/FP16)") },
+      { key: "grads_gb",   label: "Gradients 梯度",     color: "#059669", gb: est.grads_gb,   formula: state.loraRank > 0 ? "N_trainable × 4 bytes (LoRA FP32)" : "N × grad_bytes" },
+      { key: "opt_gb",     label: "Optimizer 狀態",     color: "#d97706", gb: est.opt_gb,     formula: state.optimizer === "adamw_8bit" ? "N_trainable × 2B (8-bit m, v)" : "N_trainable × (8–12B FP32 AdamW)" },
+      { key: "act_gb",     label: "Activations 激活值", color: "#64748b", gb: est.act_gb,     formula: state.gradCkpt ? "Grad Ckpt: 2BTHL + 34BTH" : "SDPA: ~34 × B × T × H × L" },
+      { key: "logits_gb",  label: "LM-Head FP32 尖峰",  color: "#dc2626", gb: est.logits_gb,  formula: "2 × B × T × V × 4B (FP32 logits + d_logits)" }
+    ];
+
+    const gpus = [
+      { name: "T4 15GB", gb: 15, color: "#d97706" },
+      { name: "L4 24GB", gb: 24, color: "#3553ff" },
+      { name: "A100 40GB", gb: 40, color: "#059669" }
+    ];
+
+    const plotTop = 74;
+    const plotH = 148;
+    const plotBot = plotTop + plotH;
+
+    let parts = [];
+    // Background plot area
+    parts.push(`<rect x="${padL}" y="${plotTop}" width="${plotW}" height="${plotH}" rx="6" fill="#fcfcfb" stroke="#e5e7eb" />`);
+
+    // Subtle X grid ticks
+    const tickCount = 5;
+    for (let i = 0; i <= tickCount; i++) {
+      const val = (axisMax / tickCount) * i;
+      const x = toX(val);
+      parts.push(`<line x1="${x}" y1="${plotTop}" x2="${x}" y2="${plotBot}" stroke="#f1f5f9" stroke-width="1" />`);
+      parts.push(`<text x="${x}" y="${plotBot + 20}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="#64748b">${Math.round(val)} GB</text>`);
+    }
+
+    // Track 1: Theoretical stacked bar
+    const y1 = plotTop + 22;
+    const h1 = 44;
+    parts.push(`<text x="${padL - 12}" y="${y1 + 18}" text-anchor="end" font-family="system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#1a1a1a">理論預估分解</text>`);
+    parts.push(`<text x="${padL - 12}" y="${y1 + 35}" text-anchor="end" font-family="ui-monospace,monospace" font-size="11" fill="#64748b">${fmt(est.total_gb)} GB 合計</text>`);
+
+    let curGB = 0;
+    segments.forEach((seg) => {
+      const x = toX(curGB);
+      const w = Math.max(0, toX(curGB + seg.gb) - x);
+      const pct = est.total_gb > 0 ? (seg.gb / est.total_gb) * 100 : 0;
+      if (w > 0.6) {
+        parts.push(
+          `<rect class="vram-seg" data-seg="${seg.key}" x="${x}" y="${y1}" width="${w}" height="${h1}" fill="${seg.color}" stroke="#ffffff" stroke-width="1" rx="2" style="cursor:pointer;" />`
+        );
+        if (w >= 46) {
+          parts.push(
+            `<text x="${x + w / 2}" y="${y1 + 26}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#ffffff" pointer-events="none">${fmt(seg.gb, 1)}G</text>`
+          );
+        }
+      }
+      seg._pct = pct;
+      curGB += seg.gb;
+    });
+
+    // Track 2: Empirical overlay bar from NB 02
+    const y2 = plotTop + 88;
+    const h2 = 34;
+    if (empirical) {
+      const empW = Math.max(2, toX(empirical.actual_gb) - padL);
+      const resX = toX(empirical.reserved_gb || empirical.actual_gb);
+      const theoX = toX(empirical.theoretical_gb);
+      const tagLabel = empiricalMatchesScale ? "NB 02 實測對照" : "NB 02 T4/Pro 基準";
+      const subLabel = `${empirical.short_label} (${fmt(empirical.actual_gb)} GB)`;
+      parts.push(`<text x="${padL - 12}" y="${y2 + 14}" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#334155">${tagLabel}</text>`);
+      parts.push(`<text x="${padL - 12}" y="${y2 + 30}" text-anchor="end" font-family="ui-monospace,monospace" font-size="10" fill="#64748b">${subLabel}</text>`);
+
+      parts.push(
+        `<rect class="vram-emp" x="${padL}" y="${y2}" width="${empW}" height="${h2}" rx="4" fill="#1e293b" opacity="${empiricalMatchesScale ? 0.9 : 0.45}" style="cursor:pointer;" />`
+      );
+      parts.push(
+        `<line x1="${theoX}" y1="${y2 - 3}" x2="${theoX}" y2="${y2 + h2 + 3}" stroke="#3553ff" stroke-width="2" stroke-dasharray="3,2" />`
+      );
+      if (resX > padL + empW + 2 && resX < padL + plotW) {
+        parts.push(
+          `<line x1="${padL + empW}" y1="${y2 + h2 / 2}" x2="${resX}" y2="${y2 + h2 / 2}" stroke="#64748b" stroke-width="2" />`
+        );
+        parts.push(
+          `<circle cx="${resX}" cy="${y2 + h2 / 2}" r="4" fill="#ffffff" stroke="#64748b" stroke-width="2" />`
+        );
+      }
+      const lblX = Math.min(padL + plotW - 220, Math.max(padL + empW, resX) + 12);
+      parts.push(
+        `<text x="${lblX}" y="${y2 + 21}" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#1e293b">Allocated ${fmt(empirical.actual_gb)} GB${empirical.reserved_gb ? " · Reserved " + fmt(empirical.reserved_gb) + " GB" : ""}</text>`
+      );
+    }
+
+    // GPU capacity vertical dashed threshold lines with collision-free lane staggering (lines under pills)
+    const badgeW = 74;
+    const badgeH = 19;
+    const laneYs = [48, 26, 4];
+    const laneRight = [-Infinity, -Infinity, -Infinity];
+    const gpuLines = [];
+    const gpuPills = [];
+    gpus.forEach((g) => {
+      const gx = toX(g.gb);
+      if (gx <= padL + plotW + 2) {
+        const exceeded = est.total_gb > g.gb;
+        const lineColor = exceeded ? "#dc2626" : g.color;
+        const bx = Math.max(padL, Math.min(padL + plotW - badgeW, gx - badgeW / 2));
+        let chosenLane = 0;
+        for (let ln = 0; ln < laneYs.length; ln++) {
+          if (bx >= laneRight[ln] + 6) {
+            chosenLane = ln;
+            break;
+          }
+          chosenLane = ln;
+        }
+        laneRight[chosenLane] = bx + badgeW;
+        const by = laneYs[chosenLane];
+        gpuLines.push(
+          `<line x1="${gx}" y1="${by + badgeH}" x2="${gx}" y2="${plotBot + 2}" stroke="${lineColor}" stroke-width="${exceeded ? 2 : 1.5}" stroke-dasharray="5,4" />`
+        );
+        gpuPills.push(
+          `<rect x="${bx}" y="${by}" width="${badgeW}" height="${badgeH}" rx="4" fill="${exceeded ? "#fef2f2" : "#ffffff"}" stroke="${lineColor}" stroke-width="1" />` +
+          `<text x="${bx + badgeW / 2}" y="${by + 13}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="${lineColor}">${g.name}</text>`
+        );
+      }
+    });
+    parts.push(...gpuLines, ...gpuPills);
+
+    svg.innerHTML = parts.join("");
+
+    // Attach hover tooltips
+    svg.querySelectorAll(".vram-seg").forEach((el) => {
+      const key = el.getAttribute("data-seg");
+      const seg = segments.find((s) => s.key === key);
+      if (!seg) return;
+      el.addEventListener("mousemove", (ev) => {
+        showTip(
+          ev,
+          `<strong>${seg.label}</strong><br/>` +
+          `顯存佔用：<code>${fmt(seg.gb)} GB</code>（佔總量 ${fmt(seg._pct, 1)}%）<br/>` +
+          `估算公式：<code>${seg.formula}</code>`
+        );
+      });
+      el.addEventListener("mouseleave", hideTip);
+    });
+
+    const empEl = svg.querySelector(".vram-emp");
+    if (empEl && empirical) {
+      empEl.addEventListener("mousemove", (ev) => {
+        const delta = empirical.actual_gb - empirical.theoretical_gb;
+        showTip(
+          ev,
+          `<strong>${empirical.mode}（NB 02 實測對照）</strong><br/>` +
+          `理論預估：<code>${fmt(empirical.theoretical_gb)} GB</code><br/>` +
+          `實測 Allocated：<code>${fmt(empirical.actual_gb)} GB</code>（差距 <code>${delta >= 0 ? "+" : ""}${fmt(delta)} GB</code>）<br/>` +
+          `CUDA Context + Allocator 碎片為主要落差來源`
+        );
+      });
+      empEl.addEventListener("mouseleave", hideTip);
+    }
+
+    // Live equation bar
+    const eqEl = $("#nb02-vram-eq");
+    if (eqEl) {
+      eqEl.innerHTML =
+        `<span>VRAM<sub>total</sub> =</span>` +
+        `<span class="d-eq-term t-w">W ${fmt(est.weights_gb)}G</span><span>+</span>` +
+        `<span class="d-eq-term t-g">G ${fmt(est.grads_gb)}G</span><span>+</span>` +
+        `<span class="d-eq-term t-opt">Opt ${fmt(est.opt_gb)}G</span><span>+</span>` +
+        `<span class="d-eq-term t-act">Act ${fmt(est.act_gb)}G</span><span>+</span>` +
+        `<span class="d-eq-term t-log">LM-Head ${fmt(est.logits_gb)}G</span><span>=</span>` +
+        `<span class="d-eq-term t-tot">${fmt(est.total_gb)} GB</span>`;
+    }
+
+    // GPU badges (add ~0.7 GB CUDA context buffer for safe/warn judgment)
+    const badgesEl = $("#nb02-gpu-badges");
+    if (badgesEl) {
+      const estWithCtx = est.total_gb + 0.7;
+      badgesEl.innerHTML = gpus.map((g) => {
+        let cls = "safe";
+        let status = "SAFE";
+        if (estWithCtx > g.gb) {
+          cls = "oom";
+          status = "OOM";
+        } else if (estWithCtx > g.gb * 0.85) {
+          cls = "warn";
+          status = "TIGHT";
+        }
+        return `<span class="d-gpu-pill ${cls}">${g.name}: ${status} (${fmt(estWithCtx, 1)}/${g.gb}G)</span>`;
+      }).join("");
+    }
+
+    const trainNote = $("#nb02-trainable-note");
+    if (trainNote) {
+      const pct = est.loraRatio * 100;
+      const trM = est.spec.paramsB * 1000 * est.loraRatio;
+      trainNote.textContent = `可訓練參數：${fmt(trM, 1)}M (${fmt(pct, 2)}%) · Vocab=${est.spec.vocab.toLocaleString()}`;
+    }
+
+    // Diagnostic callout
+    const diagEl = $("#nb02-vram-diag");
+    if (diagEl) {
+      const logitsPct = est.total_gb > 0 ? (est.logits_gb / est.total_gb) * 100 : 0;
+      const actPct = est.total_gb > 0 ? (est.act_gb / est.total_gb) * 100 : 0;
+      const optPct = est.total_gb > 0 ? (est.opt_gb / est.total_gb) * 100 : 0;
+
+      diagEl.className = "d-diag-box";
+      if (logitsPct >= 30 || est.logits_gb >= 6.0) {
+        diagEl.classList.add("alert");
+        diagEl.innerHTML =
+          `<strong>🚨 LM-Head FP32 Logits 尖峰主導瓶頸（${fmt(est.logits_gb)} GB，佔 ${fmt(logitsPct, 0)}%）：</strong>` +
+          `即使已開啟 Gradient Checkpointing 或使用 LoRA，Qwen2.5 的 152K 詞表在 <code>CrossEntropyLoss</code> 強制轉 FP32 時仍會產生 <code>2 × B × T × V × 4B</code> 巨量張量。線上解方為使用 <strong>Liger-Kernel Fused Linear Cross-Entropy</strong>（分塊計算，不實體化完整 Logits）！`;
+      } else if (actPct >= 38 && !state.gradCkpt) {
+        diagEl.classList.add("alert");
+        diagEl.innerHTML =
+          `<strong>⚠ Activations 激活值佔比過高（${fmt(est.act_gb)} GB，佔 ${fmt(actPct, 0)}%）：</strong>` +
+          `請注意 <strong>LoRA 無法消除 Transformer Activations</strong>！建議開啟 <code>Gradient Checkpointing</code>，以約 25–30% 重算時間換取 > 70% 激活顯存減免。`;
+      } else if (optPct >= 45 && state.optimizer === "adamw" && state.loraRank === 0) {
+        diagEl.innerHTML =
+          `<strong>💡 AdamW 優化器狀態佔比達 ${fmt(optPct, 0)}%（${fmt(est.opt_gb)} GB）：</strong>` +
+          `這是經典的「16 bytes/param」靜態顯存膨脹。切換至 <code>8-bit AdamW</code> 或 <code>LoRA / QLoRA</code> 可立即釋放大量單卡顯存。`;
+      } else if (est.total_gb + 0.7 <= 15.0) {
+        diagEl.classList.add("ok");
+        diagEl.innerHTML =
+          `<strong>✓ Google Colab Free Tier (T4 15GB) 可安全運行：</strong>` +
+          `預估張量峰值 <code>${fmt(est.total_gb)} GB</code>（含 ~0.7 GB CUDA Context 約 <code>${fmt(est.total_gb + 0.7)} GB</code>），尚有 <code>${fmt(15.0 - est.total_gb - 0.7)} GB</code> 安全餘裕。`;
+      } else {
+        diagEl.innerHTML =
+          `<strong>📊 顯存結構診斷：</strong>` +
+          `目前配置預估需 <code>${fmt(est.total_gb)} GB</code>（含 CUDA Context 約 <code>${fmt(est.total_gb + 0.7)} GB</code>）。若目標為 T4 15GB，請嘗試開啟 <code>4-bit NF4 (QLoRA)</code>、<code>Gradient Checkpointing</code> 或降低 <code>Batch Size</code>。`;
+      }
+    }
+  }
+
+  function syncVramControlUI() {
+    const spec = MODEL_SPECS[state.modelKey];
+    $("#nb02-model-label").textContent = spec.label;
+    $("#nb02-bs-val").textContent = String(state.batchSize);
+    $("#nb02-bs-slider").value = String(state.batchSize);
+    $("#nb02-seq-val").textContent = String(state.seqLen);
+    $("#nb02-seq-slider").value = String(state.seqLen);
+    $("#nb02-rank-val").textContent = state.loraRank === 0 ? "0 (Full FT)" : `r=${state.loraRank} (All-Linear)`;
+    $("#nb02-prec-val").textContent = state.precision === "fp32" ? "FP32 (AMP Master)" : (state.precision === "nf4" ? "4-bit NF4" : "BF16 / FP16");
+    $("#nb02-opt-val").textContent = state.optimizer === "adamw_8bit" ? "8-bit AdamW" : "AdamW (FP32)";
+    $("#nb02-ckpt-val").textContent = state.gradCkpt ? "ON" : "OFF";
+
+    $$("#nb02-model-btns .d-seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.model === state.modelKey));
+    $$("#nb02-rank-btns .d-seg-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.rank) === state.loraRank));
+    $$("#nb02-prec-btns .d-seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.prec === state.precision));
+    $$("#nb02-opt-btns .d-seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.opt === state.optimizer));
+    $$("#nb02-ckpt-btns .d-seg-btn").forEach((b) => b.classList.toggle("active", (b.dataset.ckpt === "on") === state.gradCkpt));
+  }
+
+  // ================= TAB 2: SEQUENCE PACKING MATRIX =================
+  const DOC_COLORS = ["#3553ff", "#059669", "#d97706"];
+  const DOC_SOFT   = ["#dbeafe", "#d1fae5", "#fef3c7"];
+  const DOC_NAMES  = ["Doc A", "Doc B", "Doc C"];
+
+  function updateCellInspector(i, j) {
+    const pd = DATA.packing_demo;
+    if (!pd) return;
+    const tokQ = pd.tokens[i];
+    const tokK = pd.tokens[j];
+    const docQ = pd.doc_ids[i];
+    const docK = pd.doc_ids[j];
+    const posArr = state.packMode === "proper" ? pd.reset_pos_ids : pd.naive_pos_ids;
+    const posQ = posArr[i];
+    const posK = posArr[j];
+
+    const isFuture = j > i;
+    const isCrossDoc = docQ !== docK;
+    const isAllowed = state.packMode === "naive" ? !isFuture : (!isFuture && !isCrossDoc);
+
+    $("#nb02-cell-q").textContent = `[${i}] "${tokQ}" (${DOC_NAMES[docQ]})`;
+    $("#nb02-cell-k").textContent = `[${j}] "${tokK}" (${DOC_NAMES[docK]})`;
+    $("#nb02-cell-pos").textContent = `pos_q=${posQ} → pos_k=${posK}`;
+    $("#nb02-cell-mask").textContent = isAllowed ? "0.0（允許注意）" : "-∞（遮罩封鎖）";
+
+    const banner = $("#nb02-leak-banner");
+    if (!banner) return;
+    banner.className = "d-leak-banner";
+
+    const tokQEsc = escHtml(tokQ);
+    const tokKEsc = escHtml(tokK);
+    if (isFuture) {
+      banner.textContent = `上三角未來 Token（j=${j} > i=${i}）：標準 Causal Mask 已封鎖，無法偷看未來資訊。`;
+    } else if (isCrossDoc && state.packMode === "naive") {
+      banner.classList.add("danger");
+      banner.innerHTML =
+        `🚨 <strong>跨文件注意力洩漏警報（Cross-Document Leakage）！</strong><br/>` +
+        `${DOC_NAMES[docQ]} 的 Token <code>"${tokQEsc}"</code> 正在非法注意無關文件 ${DOC_NAMES[docK]} 的 <code>"${tokKEsc}"</code>，且 RoPE 位置偏移至 <code>pos=${posQ}</code>！`;
+    } else if (isCrossDoc && state.packMode !== "naive") {
+      banner.classList.add("safe");
+      banner.innerHTML =
+        `🛡️ <strong>4D Block-Diagonal Mask 成功攔截跨文件洩漏！</strong><br/>` +
+        `${DOC_NAMES[docQ]} 對 ${DOC_NAMES[docK]} 的注意力權重經 <code>softmax(-∞) = 0.000000</code> 徹底歸零。`;
+    } else if (state.packMode === "rope_bug" && docQ > 0) {
+      banner.classList.add("warn");
+      banner.innerHTML =
+        `⚡ <strong>忘記 Reset Position IDs（RoPE 平移不變但破壞產線邊界偵測）！</strong><br/>` +
+        `雖然 4D 塊對角遮罩與純 RoPE 相消（<code>R(m+Δ)ᵀR(n+Δ)=R(n-m)</code>）使 FP32 單次偏移僅 ~10⁻⁵，但 ${DOC_NAMES[docQ]} 的 <code>position_id=${posQ}</code> 未歸零（應為 <code>${pd.reset_pos_ids[i]}</code>），將破壞 FlashAttention <code>cu_seqlens</code>、YaRN 長文本上限與 KV-Cache！`;
+    } else {
+      banner.classList.add("safe");
+      banner.innerHTML =
+        `✓ <strong>合法同文件因果注意力（${DOC_NAMES[docQ]} 內部）：</strong>` +
+        `Token <code>"${tokQEsc}"</code> (pos=${posQ}) 正常參照同文件前文 <code>"${tokKEsc}"</code> (pos=${posK})。`;
+    }
+  }
+
+  function renderAttentionMatrix() {
+    const pd = DATA.packing_demo;
+    const svg = $("#nb02-attn-svg");
+    if (!pd || !svg) return;
+
+    const N = pd.tokens.length;
+    const marginL = 94;
+    const marginT = 92;
+    const marginR = 16;
+    const marginB = 18;
+    const gridSize = 560 - marginL - marginR;
+    const cell = gridSize / N;
+
+    let parts = [];
+    // Hatch pattern for illegal leakage cells
+    parts.push(
+      `<defs>` +
+      `<pattern id="nb02-leak-hatch" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">` +
+      `<rect width="6" height="6" fill="#fee2e2" />` +
+      `<line x1="0" y1="0" x2="0" y2="6" stroke="#dc2626" stroke-width="2.2" opacity="0.55" />` +
+      `</pattern>` +
+      `</defs>`
+    );
+
+    const posArr = state.packMode === "proper" ? pd.reset_pos_ids : pd.naive_pos_ids;
+
+    // Document bracket bars on Top (Key) and Left (Query)
+    const spans = pd.doc_spans || [];
+    spans.forEach((sp, dIdx) => {
+      const x0 = marginL + sp[0] * cell;
+      const w = (sp[1] - sp[0]) * cell;
+      const y0 = marginT + sp[0] * cell;
+      const col = DOC_COLORS[dIdx % 3];
+      parts.push(`<rect x="${x0 + 1}" y="12" width="${w - 2}" height="18" rx="4" fill="${col}" />`);
+      parts.push(`<text x="${x0 + w / 2}" y="25" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#ffffff">${DOC_NAMES[dIdx]}</text>`);
+
+      parts.push(`<rect x="8" y="${y0 + 1}" width="16" height="${w - 2}" rx="4" fill="${col}" />`);
+      parts.push(`<text x="16" y="${y0 + w / 2 + 3}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" fill="#ffffff" transform="rotate(-90 16 ${y0 + w / 2})">${DOC_NAMES[dIdx]}</text>`);
+    });
+
+    // Token labels along axes
+    for (let idx = 0; idx < N; idx++) {
+      const tok = pd.tokens[idx].replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const shortTok = tok.length > 7 ? tok.slice(0, 6) + "…" : tok;
+      const d = pd.doc_ids[idx];
+      const cx = marginL + idx * cell + cell / 2;
+      const cy = marginT + idx * cell + cell / 2;
+
+      // Column label (Key)
+      parts.push(
+        `<text x="${cx}" y="${marginT - 8}" text-anchor="start" font-family="ui-monospace,monospace" font-size="9.5" fill="${DOC_COLORS[d % 3]}" transform="rotate(-48 ${cx} ${marginT - 8})">${shortTok} (${posArr[idx]})</text>`
+      );
+      // Row label (Query)
+      parts.push(
+        `<text x="${marginL - 6}" y="${cy + 3.5}" text-anchor="end" font-family="ui-monospace,monospace" font-size="9.5" fill="${DOC_COLORS[d % 3]}">${shortTok} [${posArr[idx]}]</text>`
+      );
+    }
+
+    // Matrix cells
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        const x = marginL + j * cell;
+        const y = marginT + i * cell;
+        const dQ = pd.doc_ids[i];
+        const dK = pd.doc_ids[j];
+        const isFuture = j > i;
+        const isCrossDoc = dQ !== dK;
+
+        let fill = "#f1f5f9";
+        let stroke = "#e2e8f0";
+        let glyph = "";
+
+        if (isFuture) {
+          fill = "#f8fafc";
+          stroke = "#e5e7eb";
+        } else if (!isCrossDoc) {
+          fill = DOC_SOFT[dQ % 3];
+          stroke = DOC_COLORS[dQ % 3];
+          if (state.packMode === "rope_bug" && dQ > 0) {
+            fill = "#fef3c7";
+            stroke = "#d97706";
+          }
+        } else {
+          // Lower triangle, cross-document!
+          if (state.packMode === "naive") {
+            fill = "url(#nb02-leak-hatch)";
+            stroke = "#dc2626";
+            glyph = "!";
+          } else {
+            fill = "#e2e8f0";
+            stroke = "#cbd5e1";
+            glyph = "×";
+          }
+        }
+
+        parts.push(
+          `<rect class="attn-cell" data-i="${i}" data-j="${j}" x="${x + 0.8}" y="${y + 0.8}" width="${cell - 1.6}" height="${cell - 1.6}" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="${(isCrossDoc && !isFuture && state.packMode === 'naive') ? 1.2 : 0.7}" style="cursor:pointer;" />`
+        );
+        if (glyph && cell >= 18) {
+          parts.push(
+            `<text x="${x + cell / 2}" y="${y + cell / 2 + 3.5}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" font-weight="700" fill="${state.packMode === 'naive' ? '#b91c1c' : '#94a3b8'}" pointer-events="none">${glyph}</text>`
+          );
+        }
+      }
+    }
+
+    // Document block outlines
+    spans.forEach((sp, dIdx) => {
+      const bx = marginL + sp[0] * cell;
+      const bw = (sp[1] - sp[0]) * cell;
+      parts.push(
+        `<rect x="${bx}" y="${marginT + sp[0] * cell}" width="${bw}" height="${bw}" fill="none" stroke="${DOC_COLORS[dIdx % 3]}" stroke-width="2" rx="3" pointer-events="none" />`
+      );
+    });
+
+    // Hover highlight outline placeholder
+    parts.push(`<rect id="nb02-hover-rect" x="0" y="0" width="0" height="0" fill="none" stroke="#1a1a1a" stroke-width="2.2" rx="2" pointer-events="none" style="display:none;" />`);
+
+    svg.innerHTML = parts.join("");
+
+    const hoverRect = svg.querySelector("#nb02-hover-rect");
+    svg.querySelectorAll(".attn-cell").forEach((el) => {
+      el.addEventListener("mouseenter", () => {
+        const i = Number(el.getAttribute("data-i"));
+        const j = Number(el.getAttribute("data-j"));
+        state.hoveredCell = [i, j];
+        if (hoverRect) {
+          hoverRect.setAttribute("x", String(marginL + j * cell + 0.5));
+          hoverRect.setAttribute("y", String(marginT + i * cell + 0.5));
+          hoverRect.setAttribute("width", String(cell - 1));
+          hoverRect.setAttribute("height", String(cell - 1));
+          hoverRect.style.display = "block";
+        }
+        updateCellInspector(i, j);
+      });
+      el.addEventListener("mousemove", (ev) => {
+        const i = Number(el.getAttribute("data-i"));
+        const j = Number(el.getAttribute("data-j"));
+        const dQ = pd.doc_ids[i];
+        const dK = pd.doc_ids[j];
+        const illegal = j < i && dQ !== dK && state.packMode === "naive";
+        showTip(
+          ev,
+          `<strong>Q[${i}] "${escHtml(pd.tokens[i])}" → K[${j}] "${escHtml(pd.tokens[j])}"</strong><br/>` +
+          `文件：<code>${DOC_NAMES[dQ]} → ${DOC_NAMES[dK]}</code><br/>` +
+          `狀態：${illegal ? "<span style='color:#fca5a5;font-weight:700;'>⚠ 跨文件注意力洩漏！</span>" : (j > i ? "上三角因果遮罩" : (dQ !== dK ? "✓ 4D Mask 封鎖 (-∞)" : "✓ 同文件允許 (0.0)"))}`
+        );
+      });
+      el.addEventListener("mouseleave", hideTip);
+    });
+
+    // Default inspect an informative cross-doc cell (first Doc B query looking at first Doc A key)
+    if (state.hoveredCell) {
+      updateCellInspector(state.hoveredCell[0], state.hoveredCell[1]);
+    } else if (spans.length >= 2) {
+      updateCellInspector(spans[1][0], 0);
+    }
+
+    renderDriftMiniChart();
+  }
+
+  function renderDriftMiniChart() {
+    const pd = DATA.packing_demo;
+    if (!pd) return;
+
+    const statsEl = $("#nb02-drift-stats");
+    if (statsEl) {
+      const curDiff = state.packMode === "naive"
+        ? pd.naive_max_diff
+        : (state.packMode === "rope_bug" ? pd.rope_bug_max_diff : pd.proper_max_diff);
+      const curAttn = state.packMode === "naive" ? pd.cross_doc_attn_naive : pd.cross_doc_attn_proper;
+      const diffColor = curDiff > 1e-2 ? "#dc2626" : "#059669";
+      const attnColor = curAttn > 1e-4 ? "#dc2626" : "#059669";
+
+      statsEl.innerHTML =
+        `<div class="d-mini-stat"><div class="d-mini-stat-label">目前模式 Max |ΔLogits|</div><div class="d-mini-stat-val" style="color:${diffColor};">${fmtSci(curDiff)}</div></div>` +
+        `<div class="d-mini-stat"><div class="d-mini-stat-label">跨文件注意力總和</div><div class="d-mini-stat-val" style="color:${attnColor};">${fmt(curAttn * 100, 2)}%</div></div>` +
+        `<div class="d-mini-stat"><div class="d-mini-stat-label">修復後殘差</div><div class="d-mini-stat-val" style="color:#059669;">${fmtSci(pd.proper_max_diff)}</div></div>`;
+    }
+
+    const svg = $("#nb02-drift-svg");
+    if (!svg) return;
+    const errs = state.packMode === "naive"
+      ? pd.per_token_naive_err
+      : (state.packMode === "rope_bug" ? pd.per_token_rope_err : pd.per_token_proper_err);
+    const docBTokens = pd.doc_b_tokens || errs.map((_, k) => `t${k}`);
+    const maxRef = Math.max(pd.naive_max_diff || 1, pd.rope_bug_max_diff || 1, 0.05);
+
+    const padL = 38, padR = 14, padT = 18, padB = 34;
+    const W = 380 - padL - padR;
+    const H = 155 - padT - padB;
+    const barSlot = W / Math.max(1, errs.length);
+    const barW = Math.max(12, barSlot * 0.62);
+    const fillCol = state.packMode === "naive" ? "#dc2626" : (state.packMode === "rope_bug" ? "#d97706" : "#059669");
+
+    let parts = [];
+    parts.push(`<line x1="${padL}" y1="${padT + H}" x2="${padL + W}" y2="${padT + H}" stroke="#cbd5e1" stroke-width="1" />`);
+    parts.push(`<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + H}" stroke="#cbd5e1" stroke-width="1" />`);
+    parts.push(`<text x="${padL - 5}" y="${padT + 4}" text-anchor="end" font-family="ui-monospace,monospace" font-size="9.5" fill="#64748b">${fmt(maxRef, 1)}</text>`);
+    parts.push(`<text x="${padL - 5}" y="${padT + H + 3}" text-anchor="end" font-family="ui-monospace,monospace" font-size="9.5" fill="#64748b">0.0</text>`);
+
+    errs.forEach((v, idx) => {
+      const h = Math.max(2, (Math.min(v, maxRef) / maxRef) * H);
+      const x = padL + idx * barSlot + (barSlot - barW) / 2;
+      const y = padT + H - h;
+      const rawLbl = docBTokens[idx].length > 6 ? docBTokens[idx].slice(0, 5) + "…" : docBTokens[idx];
+      const lbl = escHtml(rawLbl);
+      parts.push(`<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="3" fill="${fillCol}" opacity="0.88" />`);
+      parts.push(`<text x="${x + barW / 2}" y="${Math.max(12, y - 4)}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" font-weight="700" fill="${fillCol}">${fmtSci(v)}</text>`);
+      parts.push(`<text x="${x + barW / 2}" y="${padT + H + 16}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9.5" fill="#334155">${lbl}</text>`);
+    });
+    parts.push(`<text x="${padL + W / 2}" y="150" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#64748b">Doc B 逐 Token Max |ΔLogits|（vs Standalone Ground Truth）</text>`);
+
+    svg.innerHTML = parts.join("");
+  }
+
+  function renderPackingWasteBars() {
+    const pw = DATA.packing_waste;
+    const wrap = $("#nb02-waste-bars");
+    if (!pw || !wrap) return;
+
+    const rows = [
+      { label: "固定 Padding (max_len=512)", pct: pw.fixed_pad_waste_pct, color: "#dc2626" },
+      { label: "動態 Batch Padding (bs=8)",  pct: pw.dynamic_pad_waste_pct, color: "#d97706" },
+      { label: "FFD Sequence Packing",       pct: pw.packed_waste_pct, color: "#059669" }
+    ];
+
+    wrap.innerHTML = rows.map((r) => `
+      <div style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px;">
+          <span style="color:#334155;font-weight:600;">${r.label}</span>
+          <span style="font-family:var(--mono);font-weight:700;color:${r.color};">${fmt(r.pct, 1)}% 浪費</span>
+        </div>
+        <div style="height:8px;background:#e5e7eb;border-radius:999px;overflow:hidden;">
+          <div style="width:${Math.max(2, Math.min(100, r.pct))}%;height:100%;background:${r.color};border-radius:999px;"></div>
+        </div>
+      </div>
+    `).join("") +
+    `<div style="font-family:var(--mono);font-size:11px;color:#059669;font-weight:700;margin-top:6px;">` +
+    `✓ FFD 裝箱後有效 Token 利用率達 ${fmt(100 - pw.packed_waste_pct, 1)}%（批次數壓縮 ${fmt(pw.bin_reduction_x, 2)}×）` +
+    `</div>`;
+  }
+
+  // ================= COLAB TELEMETRY TABLE & LORA SVG =================
+  function renderColabTelemetry() {
+    const badge = $("#nb02-source-badge");
+    const badgeText = $("#nb02-source-text");
+    const isLive = DATA.source === "colab_live";
+    if (badge && badgeText) {
+      badge.className = "d-source-badge " + (isLive ? "live" : "sim");
+      badgeText.textContent = isLive ? "Colab PyTorch 實測數據" : "T4 基準模擬參考值";
+    }
+
+    const hw = DATA.hardware || {};
+    const hwMeta = $("#nb02-hw-meta");
+    if (hwMeta) {
+      hwMeta.textContent = `${hw.gpu_name || "NVIDIA T4"} (${hw.compute_capability || "sm_75"}) · ${hw.model_id || "Qwen2.5-0.5B"} · ${(hw.dtype_name || "fp16").toUpperCase()}`;
+    }
+
+    const tbody = $("#nb02-modes-table tbody");
+    if (tbody && Array.isArray(DATA.vram_modes)) {
+      tbody.innerHTML = DATA.vram_modes.map((m) => {
+        const delta = m.actual_gb - m.theoretical_gb;
+        const deltaColor = Math.abs(delta) > 1.2 ? "#d97706" : "#059669";
+        return `
+          <tr>
+            <td class="mode-col">${m.mode}</td>
+            <td>${fmt(m.theoretical_gb)}</td>
+            <td style="font-weight:700;color:#3553ff;">${fmt(m.actual_gb)}</td>
+            <td style="color:${deltaColor};">${delta >= 0 ? "+" : ""}${fmt(delta)}</td>
+            <td>${fmt(m.trainable_pct, 2)}%</td>
+          </tr>`;
+      }).join("");
+    }
+
+    // LoRA 40-step ablation SVG
+    const la = DATA.lora_ablation;
+    const svg = $("#nb02-lora-svg");
+    const mergeBadge = $("#nb02-merge-badge");
+    if (mergeBadge && la) {
+      mergeBadge.textContent = `Merge |Δ|=${fmtSci(la.merge_max_diff)} ✓`;
+    }
+    if (svg && la && Array.isArray(la.attn_only_losses) && Array.isArray(la.all_linear_losses)) {
+      const aL = la.attn_only_losses;
+      const bL = la.all_linear_losses;
+      const allVals = aL.concat(bL).filter(Number.isFinite);
+      const minY = Math.max(0, Math.min(...allVals) - 0.12);
+      const maxY = Math.max(...allVals) + 0.12;
+      const steps = Math.max(aL.length, bL.length);
+
+      const padL = 40, padR = 16, padT = 20, padB = 30;
+      const W = 420 - padL - padR;
+      const H = 190 - padT - padB;
+      const toX = (i) => padL + (i / Math.max(1, steps - 1)) * W;
+      const toY = (v) => padT + ((maxY - v) / Math.max(1e-6, maxY - minY)) * H;
+
+      const poly = (arr) => arr.map((v, i) => `${toX(i).toFixed(1)},${toY(v).toFixed(1)}`).join(" ");
+
+      let parts = [];
+      parts.push(`<rect x="${padL}" y="${padT}" width="${W}" height="${H}" fill="#fcfcfb" stroke="#e5e7eb" />`);
+      for (let t = 0; t <= 3; t++) {
+        const yv = minY + ((maxY - minY) / 3) * t;
+        const yy = toY(yv);
+        parts.push(`<line x1="${padL}" y1="${yy}" x2="${padL + W}" y2="${yy}" stroke="#f1f5f9" />`);
+        parts.push(`<text x="${padL - 6}" y="${yy + 3.5}" text-anchor="end" font-family="ui-monospace,monospace" font-size="9.5" fill="#64748b">${fmt(yv, 2)}</text>`);
+      }
+      parts.push(`<polyline fill="none" stroke="#3553ff" stroke-width="2" stroke-dasharray="4,3" points="${poly(aL)}" />`);
+      parts.push(`<polyline fill="none" stroke="#059669" stroke-width="2.4" points="${poly(bL)}" />`);
+
+      // Legend inside SVG
+      parts.push(`<line x1="${padL + 10}" y1="${padT + 11}" x2="${padL + 28}" y2="${padT + 11}" stroke="#3553ff" stroke-width="2" stroke-dasharray="4,3" />`);
+      parts.push(`<text x="${padL + 33}" y="${padT + 14}" font-family="ui-monospace,monospace" font-size="10" fill="#1e40af">Attn-Only r=8 (${fmt(aL[aL.length - 1], 3)})</text>`);
+      parts.push(`<line x1="${padL + 10}" y1="${padT + 26}" x2="${padL + 28}" y2="${padT + 26}" stroke="#059669" stroke-width="2.4" />`);
+      parts.push(`<text x="${padL + 33}" y="${padT + 29}" font-family="ui-monospace,monospace" font-size="10" fill="#065f46">All-Linear r=32 (${fmt(bL[bL.length - 1], 3)})</text>`);
+
+      parts.push(`<text x="${padL + W / 2}" y="182" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#64748b">Training Steps (1 → ${steps})</text>`);
+      svg.innerHTML = parts.join("");
+    }
+  }
+
+  // ================= EVENT BINDING =================
+  $$(".d-tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.tab;
+      $$(".d-tab-btn").forEach((b) => {
+        const on = b.dataset.tab === target;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      $$(".d-tab-panel").forEach((p) => p.classList.toggle("active", p.dataset.panel === target));
+    });
+  });
+
+  $$("#nb02-model-btns .d-seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.modelKey = btn.dataset.model;
+      state.activePresetModeId = null;
+      syncVramControlUI();
+      renderVramChart();
+    });
+  });
+
+  $("#nb02-bs-slider").addEventListener("input", (e) => {
+    state.batchSize = Number(e.target.value);
+    state.activePresetModeId = null;
+    syncVramControlUI();
+    renderVramChart();
+  });
+
+  $("#nb02-seq-slider").addEventListener("input", (e) => {
+    state.seqLen = Number(e.target.value);
+    state.activePresetModeId = null;
+    syncVramControlUI();
+    renderVramChart();
+  });
+
+  $$("#nb02-rank-btns .d-seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.loraRank = Number(btn.dataset.rank);
+      if (state.loraRank === 0 && state.precision === "nf4") {
+        state.precision = "bf16";
+      }
+      state.activePresetModeId = null;
+      syncVramControlUI();
+      renderVramChart();
+    });
+  });
+
+  $$("#nb02-prec-btns .d-seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.precision = btn.dataset.prec;
+      if (state.precision === "nf4" && state.loraRank === 0) {
+        state.loraRank = 32;
+      }
+      state.activePresetModeId = null;
+      syncVramControlUI();
+      renderVramChart();
+    });
+  });
+
+  $$("#nb02-opt-btns .d-seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.optimizer = btn.dataset.opt;
+      state.activePresetModeId = null;
+      syncVramControlUI();
+      renderVramChart();
+    });
+  });
+
+  $$("#nb02-ckpt-btns .d-seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.gradCkpt = btn.dataset.ckpt === "on";
+      state.activePresetModeId = null;
+      syncVramControlUI();
+      renderVramChart();
+    });
+  });
+
+  const baseModelKey = (DATA.hardware && DATA.hardware.model_size_key && MODEL_SPECS[DATA.hardware.model_size_key]) ? DATA.hardware.model_size_key : "0.5B";
+  const fullFtPrec = (DATA.hardware && DATA.hardware.dtype_name === "fp16") ? "fp32" : "bf16";
+  const PRESETS = {
+    mode_a:     { modelKey: baseModelKey, batchSize: 2, seqLen: 512,  loraRank: 0,  precision: fullFtPrec, optimizer: "adamw_8bit", gradCkpt: false, id: "mode_a" },
+    mode_b:     { modelKey: baseModelKey, batchSize: 2, seqLen: 512,  loraRank: 0,  precision: fullFtPrec, optimizer: "adamw_8bit", gradCkpt: true,  id: "mode_b" },
+    mode_c:     { modelKey: baseModelKey, batchSize: 2, seqLen: 512,  loraRank: 8,  precision: "bf16",       optimizer: "adamw",      gradCkpt: false, id: "mode_c" },
+    mode_d:     { modelKey: baseModelKey, batchSize: 2, seqLen: 512,  loraRank: 32, precision: "bf16",       optimizer: "adamw",      gradCkpt: false, id: "mode_d" },
+    mode_e:     { modelKey: baseModelKey, batchSize: 2, seqLen: 512,  loraRank: 32, precision: "nf4",        optimizer: "adamw_8bit", gradCkpt: true,  id: "mode_e" },
+    oom_logits: { modelKey: "7B",         batchSize: 4, seqLen: 4096, loraRank: 32, precision: "bf16",       optimizer: "adamw_8bit", gradCkpt: true,  id: null }
+  };
+
+  $$(".d-preset-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      const p = PRESETS[pill.dataset.preset];
+      if (!p) return;
+      state.modelKey = p.modelKey;
+      state.batchSize = p.batchSize;
+      state.seqLen = p.seqLen;
+      state.loraRank = p.loraRank;
+      state.precision = p.precision;
+      state.optimizer = p.optimizer;
+      state.gradCkpt = p.gradCkpt;
+      state.activePresetModeId = p.id;
+      syncVramControlUI();
+      renderVramChart();
+    });
+  });
+
+  $$("#nb02-pack-mode-btns .d-seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.packMode = btn.dataset.packmode;
+      $$("#nb02-pack-mode-btns .d-seg-btn").forEach((b) => {
+        b.classList.remove("active", "active-rose", "active-amber", "active-emerald");
+        if (b.dataset.packmode === state.packMode) {
+          if (state.packMode === "naive") b.classList.add("active-rose");
+          else if (state.packMode === "rope_bug") b.classList.add("active-amber");
+          else b.classList.add("active-emerald");
+        }
+      });
+      const lbl = $("#nb02-pack-mode-label");
+      if (lbl) {
+        lbl.textContent = state.packMode === "naive"
+          ? "Naive Packing（跨文件洩漏！）"
+          : (state.packMode === "rope_bug" ? "僅 4D Mask（RoPE 位置漂移！）" : "4D Block-Diagonal + Reset Position IDs（完全隔離 ✓）");
+      }
+      renderAttentionMatrix();
+    });
+  });
+
+  const colabToggle = $("#nb02-colab-toggle");
+  const colabBody = $("#nb02-colab-body");
+  if (colabToggle && colabBody) {
+    colabToggle.addEventListener("click", () => {
+      const collapsed = colabBody.classList.toggle("collapsed");
+      colabToggle.textContent = collapsed ? "展開實測面板 ▼" : "收合實測面板 ▲";
+    });
+  }
+
+  // Initial render
+  syncVramControlUI();
+  renderVramChart();
+  renderAttentionMatrix();
+  renderPackingWasteBars();
+  renderColabTelemetry();
+})();
+</script>
 <style>
+@font-face {
+  font-family: "Fusion Pixel";
+  src: url("data:font/woff2;base64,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") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "VT323";
+  src: url("data:font/woff2;base64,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") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 
 /* === Blueprint Paper + Hard Shadow Theme Override (#distill-nb02) === */
 #distill-nb02.distill-root {
@@ -1425,1264 +2479,6 @@ body {
 }
 
 </style>
-</head>
-<body>
-<header class="site-header">
-  <div class="header-inner">
-    <a href="index.html" class="logo"><span class="logo-icon" aria-hidden="true"></span> POST-TRAINING / 實驗室</a>
-    <nav class="header-nav" aria-label="站點導覽">
-      <a href="index.html">目錄</a>
-      <a href="nb01_dashboard.html">NB01</a><a href="nb02_dashboard.html" aria-current="page">NB02</a><a href="nb03_dashboard.html">NB03</a><a href="nb04_dashboard.html">NB04</a><a href="nb05_dashboard.html">NB05</a><a href="nb06_dashboard.html">NB06</a><a href="nb07_dashboard.html">NB07</a><a href="nb08_dashboard.html">NB08</a>
-      <a href="https://colab.research.google.com/github/cwleung-repo/post-training-colab-lab/blob/main/notebooks/02_sft_internals_packing_and_vram_accounting.ipynb" class="header-colab" target="_blank" rel="noopener">Open in Colab ↗</a>
-      <button class="theme-toggle" id="bpThemeToggle" aria-label="切換深淺主題" type="button"><span id="bpThemeIcon">N</span></button>
-    </nav>
-  </div>
-</header>
-
-<main class="bp-standalone">
-  <nav class="iv-crumbs" aria-label="麵包屑">
-    <ol>
-      <li><a href="index.html">目錄</a></li>
-      <li><a href="index.html#track-1">TRACK 01 · SFT Foundations</a></li>
-      <li aria-current="page">NB 02 · VRAM X 光與 Block-Diagonal Packing 矩陣</li>
-    </ol>
-  </nav>
-
-<div id="distill-nb02" class="distill-root">
-  <!-- 1. Editorial Header -->
-  <div class="d-header">
-    <div>
-      <div class="d-eyebrow">NB 02 · SFT INTERNALS, PACKING &amp; VRAM ACCOUNTING</div>
-      <h2 class="d-title">VRAM 顯存 X 光與 Block-Diagonal Packing 矩陣</h2>
-      <p class="d-subtitle">
-        拖曳模型規模、序列長度與微調策略，即時拆解模型權重、梯度、優化器狀態、激活值與 LM-Head FP32 Logits 尖峰；並切換 4D Block-Diagonal Mask 親眼檢視跨文件注意力洩漏。
-      </p>
-    </div>
-    <div id="nb02-source-badge" class="d-source-badge sim">
-      <span class="d-dot"></span>
-      <span id="nb02-source-text">T4 基準模擬參考值</span>
-    </div>
-  </div>
-
-  <!-- Tab Switcher -->
-  <div class="d-tabs" role="tablist">
-    <button type="button" class="d-tab-btn active" data-tab="vram" role="tab" aria-selected="true">
-      <span class="d-tab-num">01</span> 顯存精算 X 光機（VRAM Accounting）
-    </button>
-    <button type="button" class="d-tab-btn" data-tab="packing" role="tab" aria-selected="false">
-      <span class="d-tab-num">02</span> Sequence Packing 與跨文件洩漏矩陣
-    </button>
-  </div>
-
-  <!-- ================= TAB 1: VRAM ACCOUNTING ================= -->
-  <div class="d-tab-panel active" data-panel="vram">
-    <div class="d-controls">
-      <div class="d-ctrl-grid">
-        <div class="d-ctrl-group">
-          <div class="d-ctrl-label">
-            <span>模型規模 Model Size</span>
-            <span class="d-ctrl-val" id="nb02-model-label">Qwen2.5-0.5B</span>
-          </div>
-          <div class="d-seg-group" id="nb02-model-btns">
-            <button type="button" class="d-seg-btn active" data-model="0.5B">0.5B</button>
-            <button type="button" class="d-seg-btn" data-model="1.5B">1.5B</button>
-            <button type="button" class="d-seg-btn" data-model="7B">7B</button>
-            <button type="button" class="d-seg-btn" data-model="14B">14B</button>
-            <button type="button" class="d-seg-btn" data-model="70B">70B</button>
-          </div>
-        </div>
-
-        <div class="d-ctrl-group">
-          <div class="d-ctrl-label">
-            <span>批次大小 Batch Size (B)</span>
-            <span class="d-ctrl-val" id="nb02-bs-val">2</span>
-          </div>
-          <input type="range" id="nb02-bs-slider" min="1" max="16" step="1" value="2" />
-        </div>
-
-        <div class="d-ctrl-group">
-          <div class="d-ctrl-label">
-            <span>序列長度 Seq Len (T)</span>
-            <span class="d-ctrl-val" id="nb02-seq-val">512</span>
-          </div>
-          <input type="range" id="nb02-seq-slider" min="512" max="8192" step="512" value="512" />
-        </div>
-
-        <div class="d-ctrl-group">
-          <div class="d-ctrl-label">
-            <span>LoRA Rank (0 = Full FT)</span>
-            <span class="d-ctrl-val" id="nb02-rank-val">0 (Full FT)</span>
-          </div>
-          <div class="d-seg-group" id="nb02-rank-btns">
-            <button type="button" class="d-seg-btn active" data-rank="0">0 (Full)</button>
-            <button type="button" class="d-seg-btn" data-rank="8">r=8</button>
-            <button type="button" class="d-seg-btn" data-rank="32">r=32</button>
-            <button type="button" class="d-seg-btn" data-rank="64">r=64</button>
-          </div>
-        </div>
-
-        <div class="d-ctrl-group">
-          <div class="d-ctrl-label">
-            <span>權重精度 Precision</span>
-            <span class="d-ctrl-val" id="nb02-prec-val">BF16 / FP16</span>
-          </div>
-          <div class="d-seg-group" id="nb02-prec-btns">
-            <button type="button" class="d-seg-btn" data-prec="fp32">FP32</button>
-            <button type="button" class="d-seg-btn active" data-prec="bf16">BF16/FP16</button>
-            <button type="button" class="d-seg-btn" data-prec="nf4">4-bit NF4</button>
-          </div>
-        </div>
-
-        <div class="d-ctrl-group">
-          <div class="d-ctrl-label">
-            <span>優化器 Optimizer</span>
-            <span class="d-ctrl-val" id="nb02-opt-val">8-bit AdamW</span>
-          </div>
-          <div class="d-seg-group" id="nb02-opt-btns">
-            <button type="button" class="d-seg-btn" data-opt="adamw">AdamW (FP32)</button>
-            <button type="button" class="d-seg-btn active" data-opt="adamw_8bit">8-bit AdamW</button>
-          </div>
-        </div>
-
-        <div class="d-ctrl-group">
-          <div class="d-ctrl-label">
-            <span>Gradient Checkpointing</span>
-            <span class="d-ctrl-val" id="nb02-ckpt-val">OFF</span>
-          </div>
-          <div class="d-seg-group" id="nb02-ckpt-btns">
-            <button type="button" class="d-seg-btn active" data-ckpt="off">OFF</button>
-            <button type="button" class="d-seg-btn" data-ckpt="on">ON（重算省激活）</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="d-preset-strip">
-        <span class="d-preset-label">快速情境預設：</span>
-        <button type="button" class="d-preset-pill" data-preset="mode_a">Mode A: Full FT</button>
-        <button type="button" class="d-preset-pill" data-preset="mode_b">Mode B: Full + Ckpt</button>
-        <button type="button" class="d-preset-pill" data-preset="mode_c">Mode C: LoRA r=8</button>
-        <button type="button" class="d-preset-pill" data-preset="mode_d">Mode D: LoRA r=32</button>
-        <button type="button" class="d-preset-pill" data-preset="mode_e">Mode E: QLoRA 4-bit</button>
-        <button type="button" class="d-preset-pill danger" data-preset="oom_logits">🔥 7B 長文本 LM-Head 爆顯存</button>
-      </div>
-    </div>
-
-    <div class="d-viz-card">
-      <div class="d-viz-head">
-        <h3 class="d-viz-title">五維顯存分解堆疊圖與 T4 / L4 / A100 容量門檻</h3>
-        <div class="d-legend">
-          <span class="d-legend-item"><span class="d-swatch" style="background:#3553ff;"></span>Weights 權重</span>
-          <span class="d-legend-item"><span class="d-swatch" style="background:#059669;"></span>Gradients 梯度</span>
-          <span class="d-legend-item"><span class="d-swatch" style="background:#d97706;"></span>Optimizer 狀態</span>
-          <span class="d-legend-item"><span class="d-swatch" style="background:#64748b;"></span>Activations 激活</span>
-          <span class="d-legend-item"><span class="d-swatch" style="background:#dc2626;"></span>LM-Head FP32 尖峰</span>
-        </div>
-      </div>
-      <div class="d-svg-wrap">
-        <svg id="nb02-vram-svg" viewBox="0 0 920 264" role="img" aria-label="VRAM Accounting Stacked Bar Chart"></svg>
-      </div>
-    </div>
-
-    <div class="d-eq-bar">
-      <div class="d-eq-line" id="nb02-vram-eq"></div>
-      <div class="d-gpu-strip">
-        <div class="d-gpu-badges" id="nb02-gpu-badges"></div>
-        <span style="font-family:var(--mono);font-size:11.5px;color:var(--slate);" id="nb02-trainable-note"></span>
-      </div>
-      <div class="d-diag-box" id="nb02-vram-diag"></div>
-    </div>
-  </div>
-
-  <!-- ================= TAB 2: SEQUENCE PACKING & LEAKAGE ================= -->
-  <div class="d-tab-panel" data-panel="packing">
-    <div class="d-controls">
-      <div class="d-ctrl-label" style="margin-bottom:8px;">
-        <span>切換注意力遮罩與位置編碼模式（滑鼠懸停下方任一矩陣格即時檢視）</span>
-        <span class="d-ctrl-val" id="nb02-pack-mode-label">Naive Packing（跨文件洩漏！）</span>
-      </div>
-      <div class="d-seg-group" id="nb02-pack-mode-btns">
-        <button type="button" class="d-seg-btn active-rose" data-packmode="naive">⚠ Naive Packing（無遮罩・跨文件洩漏）</button>
-        <button type="button" class="d-seg-btn" data-packmode="rope_bug">⚡ 僅 4D Mask（忘記 Reset Position IDs）</button>
-        <button type="button" class="d-seg-btn" data-packmode="proper">✓ 4D Block-Diagonal Mask + Reset Position IDs</button>
-      </div>
-    </div>
-
-    <div class="d-pack-grid">
-      <div class="d-viz-card" style="margin-bottom:0;">
-        <div class="d-viz-head">
-          <h3 class="d-viz-title">三文件打包注意力熱力圖（Doc A | Doc B | Doc C）</h3>
-          <div class="d-legend">
-            <span class="d-legend-item"><span class="d-swatch" style="background:#3553ff;"></span>Doc A</span>
-            <span class="d-legend-item"><span class="d-swatch" style="background:#059669;"></span>Doc B</span>
-            <span class="d-legend-item"><span class="d-swatch" style="background:#d97706;"></span>Doc C</span>
-            <span class="d-legend-item"><span class="d-swatch" style="background:#dc2626;"></span>非法跨文件洩漏</span>
-          </div>
-        </div>
-        <div class="d-svg-wrap">
-          <svg id="nb02-attn-svg" viewBox="0 0 560 560" role="img" aria-label="Sequence Packing Attention Mask Matrix"></svg>
-        </div>
-      </div>
-
-      <div>
-        <div class="d-inspector-card">
-          <div class="d-inspector-title">LIVE CELL INSPECTOR · 滑鼠懸停矩陣格診斷</div>
-          <div class="d-kv-grid">
-            <div class="d-kv-box">
-              <div class="d-kv-k">Query Token (Row i)</div>
-              <div class="d-kv-v" id="nb02-cell-q">—</div>
-            </div>
-            <div class="d-kv-box">
-              <div class="d-kv-k">Key Token (Col j)</div>
-              <div class="d-kv-v" id="nb02-cell-k">—</div>
-            </div>
-            <div class="d-kv-box">
-              <div class="d-kv-k">Position ID (q → k)</div>
-              <div class="d-kv-v" id="nb02-cell-pos">—</div>
-            </div>
-            <div class="d-kv-box">
-              <div class="d-kv-k">4D Mask 狀態</div>
-              <div class="d-kv-v" id="nb02-cell-mask">—</div>
-            </div>
-          </div>
-          <div id="nb02-leak-banner" class="d-leak-banner danger">
-            將滑鼠移至左側熱力圖任一格（特別是左下角紅色區域），檢視 Doc B 如何違規讀取 Doc A 語境。
-          </div>
-        </div>
-
-        <div class="d-inspector-card">
-          <div class="d-inspector-title">NB 02 實測 DOC B LOGITS 漂移（對照 STANDALONE）</div>
-          <div class="d-metric-row" id="nb02-drift-stats"></div>
-          <div class="d-svg-wrap">
-            <svg id="nb02-drift-svg" viewBox="0 0 380 155" role="img" aria-label="Doc B Per-Token Logit Drift Chart"></svg>
-          </div>
-        </div>
-
-        <div class="d-inspector-card" style="margin-bottom:0;">
-          <div class="d-inspector-title">FFD SEQUENCE PACKING 填充浪費率對照</div>
-          <div id="nb02-waste-bars"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= COLAB EMPIRICAL TELEMETRY PANEL ================= -->
-  <div class="d-colab-section">
-    <div class="d-colab-head">
-      <div class="d-colab-title-wrap">
-        <h3 class="d-colab-title">Colab 實測數據對照（5 種微調模式 VRAM 對帳 &amp; LoRA 消融）</h3>
-        <span style="font-family:var(--mono);font-size:11.5px;color:var(--slate);" id="nb02-hw-meta"></span>
-      </div>
-      <button type="button" class="d-toggle-btn" id="nb02-colab-toggle">收合實測面板 ▲</button>
-    </div>
-    <div class="d-colab-body" id="nb02-colab-body">
-      <div class="d-colab-grid">
-        <div>
-          <table class="d-table" id="nb02-modes-table">
-            <thead>
-              <tr>
-                <th>微調模式</th>
-                <th>理論 (GB)</th>
-                <th>實測 Peak</th>
-                <th>差距 Δ</th>
-                <th>可訓練 %</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-          <p style="font-size:12px;color:var(--slate);margin:10px 0 0;">
-            註：實測 <code>max_memory_allocated()</code> 高於純張量理論值之處，主要來自 CUDA Context / cuBLAS 工作區（~0.4–0.8 GB）、PyTorch Caching Allocator 碎片，以及 QLoRA 中未量化的 152K <code>embed_tokens</code> 權重。
-          </p>
-        </div>
-
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
-            <span style="font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--ink-2);">40-STEP LoRA 消融損失曲線（實測）</span>
-            <span style="font-family:var(--mono);font-size:11px;color:var(--emerald);font-weight:700;" id="nb02-merge-badge"></span>
-          </div>
-          <div class="d-svg-wrap">
-            <svg id="nb02-lora-svg" viewBox="0 0 420 190" role="img" aria-label="LoRA Attn-Only vs All-Linear 40-Step Loss Curve"></svg>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="nb02-tooltip" class="d-tooltip"></div>
-</div>
-
-<script>
-(() => {
-  "use strict";
-
-  const DATA = {"source": "colab_live", "hardware": {"gpu_name": "Tesla T4", "compute_capability": "sm_75", "total_vram_gb": 14.56, "dtype_name": "fp16", "model_id": "Qwen/Qwen2.5-0.5B-Instruct", "model_size_key": "0.5B", "bench_batch_size": 2, "bench_seq_len": 512}, "vram_modes": [{"id": "mode_a", "mode": "Mode A: Full FT (FP16 + 8-bit AdamW)", "short_label": "Mode A Full FT", "theoretical_gb": 6.457, "actual_gb": 7.411, "reserved_gb": 7.902, "weights_gb": 1.84, "grads_gb": 1.84, "opt_gb": 0.92, "act_gb": 0.697, "logits_gb": 1.159, "trainable_params": 494032768, "trainable_pct": 100.0, "step_time_ms": 408.9, "final_loss": 2.2963}, {"id": "mode_b", "mode": "Mode B: Full FT + Gradient Checkpointing", "short_label": "Mode B Full+Ckpt", "theoretical_gb": 5.83, "actual_gb": 5.447, "reserved_gb": 6.936, "weights_gb": 1.84, "grads_gb": 1.84, "opt_gb": 0.92, "act_gb": 0.07, "logits_gb": 1.159, "trainable_params": 494032768, "trainable_pct": 100.0, "step_time_ms": 390.4, "final_loss": 2.2963}, {"id": "mode_c", "mode": "Mode C: LoRA (r=8, Attn q_proj/v_proj)", "short_label": "Mode C LoRA r=8", "theoretical_gb": 2.68, "actual_gb": 4.154, "reserved_gb": 4.209, "weights_gb": 0.922, "grads_gb": 0.002, "opt_gb": 0.004, "act_gb": 0.593, "logits_gb": 1.159, "trainable_params": 540672, "trainable_pct": 0.109, "step_time_ms": 240.6, "final_loss": 2.6831}, {"id": "mode_d", "mode": "Mode D: LoRA (r=32, All-Linear)", "short_label": "Mode D LoRA r=32", "theoretical_gb": 2.934, "actual_gb": 4.993, "reserved_gb": 5.096, "weights_gb": 0.986, "grads_gb": 0.066, "opt_gb": 0.131, "act_gb": 0.593, "logits_gb": 1.159, "trainable_params": 17596416, "trainable_pct": 3.562, "step_time_ms": 281.9, "final_loss": 1.959}, {"id": "mode_e", "mode": "Mode E: QLoRA (4-bit NF4 + r=32 + Ckpt)", "short_label": "Mode E QLoRA 4-bit", "theoretical_gb": 1.83, "actual_gb": 3.144, "reserved_gb": 3.412, "weights_gb": 0.502, "grads_gb": 0.066, "opt_gb": 0.033, "act_gb": 0.07, "logits_gb": 1.159, "trainable_params": 17596416, "trainable_pct": 3.562, "step_time_ms": 550.4, "final_loss": 2.0347}], "packing_waste": {"fixed_pad_waste_pct": 70.0, "dynamic_pad_waste_pct": 54.37, "packed_waste_pct": 2.04, "bin_reduction_x": 3.27}, "packing_demo": {"tokens": ["Paris", "is", "the", "capital", "of", "France", ".", "Two", "plus", "three", "equals", "five", ".", "def", "square", "(x", "):", "return", "x", "*", "x"], "doc_ids": [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2], "doc_spans": [[0, 7], [7, 13], [13, 21]], "naive_pos_ids": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], "reset_pos_ids": [0, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 6, 7], "doc_b_tokens": ["Two", "plus", "three", "equals", "five", "."], "per_token_naive_err": [16.252388, 9.53304, 9.661565, 11.612692, 10.724789, 12.299602], "per_token_causal_reset_err": [16.532276, 12.624263, 9.958422, 10.928932, 11.594345, 8.547783], "per_token_rope_err": [7.62e-05, 3.72e-05, 3.58e-05, 4.53e-05, 4.32e-05, 3.39e-05], "per_token_proper_err": [7.62e-05, 5.01e-05, 3.53e-05, 5.82e-05, 3.91e-05, 3.34e-05], "naive_max_diff": 16.25239, "causal_reset_max_diff": 16.53228, "rope_bug_max_diff": 7.62e-05, "rope_vs_proper_diff": 5.08e-05, "proper_max_diff": 7.62e-05, "auto_pack_reset_max_diff": 7.62e-05, "cross_doc_attn_naive": 0.6872, "cross_doc_attn_causal_reset": 0.7616, "cross_doc_attn_proper": 0.0}, "lora_ablation": {"steps": 40, "attn_only_trainable_pct": 0.109, "all_linear_trainable_pct": 3.562, "attn_only_losses": [3.1197, 2.825, 2.8546, 2.991, 2.6538, 2.683, 2.8071, 2.498, 2.5495, 2.6599, 2.3764, 2.4245, 2.5194, 2.2565, 2.2941, 2.3787, 2.1342, 2.1594, 2.2554, 2.0188, 2.0353, 2.1242, 1.8946, 1.908, 1.9932, 1.7633, 1.7648, 1.8425, 1.6426, 1.61, 1.7131, 1.4988, 1.4689, 1.5817, 1.3746, 1.3315, 1.4416, 1.2415, 1.1749, 1.3157], "all_linear_losses": [3.1197, 2.825, 2.9148, 2.483, 1.823, 1.3175, 1.0422, 0.8814, 0.4304, 0.3956, 0.2291, 0.1099, 0.0736, 0.05, 0.0634, 0.0448, 0.041, 0.0614, 0.0421, 0.0304, 0.0464, 0.0307, 0.0269, 0.0327, 0.0274, 0.0483, 0.0317, 0.0303, 0.0263, 0.0295, 0.0269, 0.0265, 0.0222, 0.026, 0.0202, 0.0322, 0.0231, 0.0283, 0.0197, 0.0187], "merge_max_diff": 9.58e-05, "pre_merge_ms": 56.99, "post_merge_ms": 30.37}};
-  const root = document.getElementById("distill-nb02");
-  if (!root) return;
-
-  const MODEL_SPECS = {
-    "0.5B": { paramsB: 0.494, layers: 24, hidden: 896,  vocab: 151936, label: "Qwen2.5-0.5B", inter: 4864,  embedRatio: 0.275 },
-    "1.5B": { paramsB: 1.544, layers: 28, hidden: 1536, vocab: 151936, label: "Qwen2.5-1.5B", inter: 8960,  embedRatio: 0.151 },
-    "7B":   { paramsB: 7.616, layers: 28, hidden: 3584, vocab: 152064, label: "Qwen2.5-7B",   inter: 18944, embedRatio: 0.071 },
-    "14B":  { paramsB: 14.77, layers: 48, hidden: 5120, vocab: 152064, label: "Qwen2.5-14B",  inter: 13824, embedRatio: 0.053 },
-    "70B":  { paramsB: 72.71, layers: 80, hidden: 8192, vocab: 152064, label: "Qwen2.5-70B",  inter: 29568, embedRatio: 0.017 }
-  };
-
-  const state = {
-    modelKey: (DATA.hardware && DATA.hardware.model_size_key && MODEL_SPECS[DATA.hardware.model_size_key]) ? DATA.hardware.model_size_key : "0.5B",
-    batchSize: (DATA.hardware && DATA.hardware.bench_batch_size) ? DATA.hardware.bench_batch_size : 2,
-    seqLen: (DATA.hardware && DATA.hardware.bench_seq_len) ? DATA.hardware.bench_seq_len : 512,
-    loraRank: 0,
-    precision: (DATA.hardware && DATA.hardware.dtype_name === "fp16") ? "fp32" : "bf16",
-    optimizer: "adamw_8bit",
-    gradCkpt: false,
-    packMode: "naive",
-    hoveredCell: null,
-    activePresetModeId: "mode_a"
-  };
-
-  const $ = (sel) => root.querySelector(sel);
-  const $$ = (sel) => Array.from(root.querySelectorAll(sel));
-  const escHtml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  const fmt = (v, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : "0.00");
-  const fmtSci = (v) => {
-    if (!Number.isFinite(v)) return "0.00";
-    if (v === 0) return "0.00";
-    if (Math.abs(v) < 1e-2) return v.toExponential(2);
-    return v.toFixed(3);
-  };
-
-  const tooltip = $("#nb02-tooltip");
-  function showTip(evt, html) {
-    if (!tooltip) return;
-    tooltip.innerHTML = html;
-    tooltip.classList.add("show");
-    const pad = 14;
-    const x = Math.min(window.innerWidth - 316, evt.clientX + pad);
-    const y = Math.max(10, Math.min(window.innerHeight - 110, evt.clientY + pad));
-    tooltip.style.left = x + "px";
-    tooltip.style.top = y + "px";
-  }
-  function hideTip() {
-    if (tooltip) tooltip.classList.remove("show");
-  }
-
-  // Exact same analytical VRAM model as Python estimate_vram_gb()
-  function computeLoraRatio(spec, rank) {
-    if (rank <= 0) return 1.0;
-    // All-Linear 7 projections per layer: q, k, v, o (approx 4 * 2 * H * r) + gate, up, down (3 * (H + inter) * r)
-    const perLayer = rank * (8 * spec.hidden + 3 * (spec.hidden + spec.inter));
-    const totalLoRA = perLayer * spec.layers;
-    const ratio = totalLoRA / (spec.paramsB * 1e9);
-    return Math.min(0.25, Math.max(0.0005, ratio));
-  }
-
-  function estimateVramGB(st) {
-    const spec = MODEL_SPECS[st.modelKey] || MODEL_SPECS["0.5B"];
-    const N = spec.paramsB * 1e9;
-    const GB = 1024 ** 3;
-    const loraRatio = computeLoraRatio(spec, st.loraRank);
-    const isLoRA = st.loraRank > 0;
-    const precBytes = st.precision === "fp32" ? 4.0 : (st.precision === "nf4" ? 0.55 : 2.0);
-    const trainableParams = N * loraRatio;
-
-    // 1. Model weights (4-bit NF4 leaves embed_tokens unquantized in bf16/fp16)
-    let weightsBytes;
-    if (st.precision === "nf4") {
-      const embedParams = N * spec.embedRatio;
-      const quantParams = Math.max(0, N - embedParams);
-      weightsBytes = quantParams * 0.55 + embedParams * 2.0 + trainableParams * 4.0;
-    } else if (isLoRA) {
-      weightsBytes = N * precBytes + trainableParams * 4.0;
-    } else {
-      weightsBytes = N * precBytes;
-    }
-
-    // 2. Gradients (trainable params only; FP32 for LoRA/FP32, 2B for BF16 Full FT)
-    const gradBytesPerParam = (isLoRA || precBytes >= 4.0) ? 4.0 : 2.0;
-    const gradsBytes = trainableParams * gradBytesPerParam;
-
-    // 3. Optimizer states
-    let optBytesPerParam;
-    if (st.optimizer === "adamw_8bit") {
-      optBytesPerParam = 2.0;
-    } else {
-      // Standard FP32 AdamW: 12B/param if BF16 Full FT (master 4B + m 4B + v 4B), else 8B/param (m + v)
-      optBytesPerParam = (!isLoRA && precBytes === 2.0) ? 12.0 : 8.0;
-    }
-    const optBytes = trainableParams * optBytesPerParam;
-
-    // 4. Transformer activations (SDPA O(T), Korthikanti 34*B*T*H per layer w/o ckpt)
-    const B = st.batchSize;
-    const T = st.seqLen;
-    const H = spec.hidden;
-    const L = spec.layers;
-    let actBytes;
-    if (st.gradCkpt) {
-      // Retain layer boundary hidden states + 1 active recomputed layer
-      actBytes = (2.0 * B * T * H * L) + (34.0 * B * T * H);
-    } else {
-      const loraActFactor = isLoRA ? 0.85 : 1.0;
-      actBytes = 34.0 * B * T * H * L * loraActFactor;
-    }
-
-    // 5. LM-Head [B, T, V] FP32 cast logits + backward grad buffer
-    const logitsBytes = 2.0 * B * T * spec.vocab * 4.0;
-
-    const weights_gb = weightsBytes / GB;
-    const grads_gb = gradsBytes / GB;
-    const opt_gb = optBytes / GB;
-    const act_gb = actBytes / GB;
-    const logits_gb = logitsBytes / GB;
-    const total_gb = weights_gb + grads_gb + opt_gb + act_gb + logits_gb;
-
-    return {
-      spec,
-      loraRatio,
-      weights_gb,
-      grads_gb,
-      opt_gb,
-      act_gb,
-      logits_gb,
-      total_gb
-    };
-  }
-
-  function findEmpiricalOverlay(st) {
-    const modes = DATA.vram_modes || [];
-    if (!modes.length) return null;
-    if (st.activePresetModeId) {
-      const exact = modes.find((m) => m.id === st.activePresetModeId);
-      if (exact) return exact;
-    }
-    if (st.precision === "nf4") return modes.find((m) => m.id === "mode_e") || modes[0];
-    if (st.loraRank >= 32) return modes.find((m) => m.id === "mode_d") || modes[0];
-    if (st.loraRank > 0) return modes.find((m) => m.id === "mode_c") || modes[0];
-    if (st.gradCkpt) return modes.find((m) => m.id === "mode_b") || modes[0];
-    return modes.find((m) => m.id === "mode_a") || modes[0];
-  }
-
-  function renderVramChart() {
-    const est = estimateVramGB(state);
-    const svg = $("#nb02-vram-svg");
-    if (!svg) return;
-
-    const empirical = findEmpiricalOverlay(state);
-    const empiricalMatchesScale = empirical &&
-      DATA.hardware &&
-      DATA.hardware.model_size_key === state.modelKey &&
-      state.batchSize === (DATA.hardware.bench_batch_size || 2) &&
-      state.seqLen === (DATA.hardware.bench_seq_len || 512);
-
-    const maxVal = Math.max(
-      44,
-      est.total_gb * 1.15,
-      empirical ? empirical.actual_gb * 1.25 : 0
-    );
-    const axisMax = maxVal <= 45 ? 45 : (maxVal <= 90 ? Math.ceil(maxVal / 10) * 10 : Math.ceil(maxVal / 50) * 50);
-
-    const padL = 188;
-    const padR = 32;
-    const plotW = 920 - padL - padR;
-    const toX = (gb) => padL + (Math.max(0, gb) / axisMax) * plotW;
-
-    const segments = [
-      { key: "weights_gb", label: "Model Weights 權重", color: "#3553ff", gb: est.weights_gb, formula: state.precision === "nf4" ? "0.55B/quant + 2B/embed + 4B/LoRA" : (state.precision === "fp32" ? "N × 4 bytes (FP32)" : "N × 2 bytes (BF16/FP16)") },
-      { key: "grads_gb",   label: "Gradients 梯度",     color: "#059669", gb: est.grads_gb,   formula: state.loraRank > 0 ? "N_trainable × 4 bytes (LoRA FP32)" : "N × grad_bytes" },
-      { key: "opt_gb",     label: "Optimizer 狀態",     color: "#d97706", gb: est.opt_gb,     formula: state.optimizer === "adamw_8bit" ? "N_trainable × 2B (8-bit m, v)" : "N_trainable × (8–12B FP32 AdamW)" },
-      { key: "act_gb",     label: "Activations 激活值", color: "#64748b", gb: est.act_gb,     formula: state.gradCkpt ? "Grad Ckpt: 2BTHL + 34BTH" : "SDPA: ~34 × B × T × H × L" },
-      { key: "logits_gb",  label: "LM-Head FP32 尖峰",  color: "#dc2626", gb: est.logits_gb,  formula: "2 × B × T × V × 4B (FP32 logits + d_logits)" }
-    ];
-
-    const gpus = [
-      { name: "T4 15GB", gb: 15, color: "#d97706" },
-      { name: "L4 24GB", gb: 24, color: "#3553ff" },
-      { name: "A100 40GB", gb: 40, color: "#059669" }
-    ];
-
-    const plotTop = 74;
-    const plotH = 148;
-    const plotBot = plotTop + plotH;
-
-    let parts = [];
-    // Background plot area
-    parts.push(`<rect x="${padL}" y="${plotTop}" width="${plotW}" height="${plotH}" rx="6" fill="#fcfcfb" stroke="#e5e7eb" />`);
-
-    // Subtle X grid ticks
-    const tickCount = 5;
-    for (let i = 0; i <= tickCount; i++) {
-      const val = (axisMax / tickCount) * i;
-      const x = toX(val);
-      parts.push(`<line x1="${x}" y1="${plotTop}" x2="${x}" y2="${plotBot}" stroke="#f1f5f9" stroke-width="1" />`);
-      parts.push(`<text x="${x}" y="${plotBot + 20}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="#64748b">${Math.round(val)} GB</text>`);
-    }
-
-    // Track 1: Theoretical stacked bar
-    const y1 = plotTop + 22;
-    const h1 = 44;
-    parts.push(`<text x="${padL - 12}" y="${y1 + 18}" text-anchor="end" font-family="system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#1a1a1a">理論預估分解</text>`);
-    parts.push(`<text x="${padL - 12}" y="${y1 + 35}" text-anchor="end" font-family="ui-monospace,monospace" font-size="11" fill="#64748b">${fmt(est.total_gb)} GB 合計</text>`);
-
-    let curGB = 0;
-    segments.forEach((seg) => {
-      const x = toX(curGB);
-      const w = Math.max(0, toX(curGB + seg.gb) - x);
-      const pct = est.total_gb > 0 ? (seg.gb / est.total_gb) * 100 : 0;
-      if (w > 0.6) {
-        parts.push(
-          `<rect class="vram-seg" data-seg="${seg.key}" x="${x}" y="${y1}" width="${w}" height="${h1}" fill="${seg.color}" stroke="#ffffff" stroke-width="1" rx="2" style="cursor:pointer;" />`
-        );
-        if (w >= 46) {
-          parts.push(
-            `<text x="${x + w / 2}" y="${y1 + 26}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#ffffff" pointer-events="none">${fmt(seg.gb, 1)}G</text>`
-          );
-        }
-      }
-      seg._pct = pct;
-      curGB += seg.gb;
-    });
-
-    // Track 2: Empirical overlay bar from NB 02
-    const y2 = plotTop + 88;
-    const h2 = 34;
-    if (empirical) {
-      const empW = Math.max(2, toX(empirical.actual_gb) - padL);
-      const resX = toX(empirical.reserved_gb || empirical.actual_gb);
-      const theoX = toX(empirical.theoretical_gb);
-      const tagLabel = empiricalMatchesScale ? "NB 02 實測對照" : "NB 02 T4/Pro 基準";
-      const subLabel = `${empirical.short_label} (${fmt(empirical.actual_gb)} GB)`;
-      parts.push(`<text x="${padL - 12}" y="${y2 + 14}" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#334155">${tagLabel}</text>`);
-      parts.push(`<text x="${padL - 12}" y="${y2 + 30}" text-anchor="end" font-family="ui-monospace,monospace" font-size="10" fill="#64748b">${subLabel}</text>`);
-
-      parts.push(
-        `<rect class="vram-emp" x="${padL}" y="${y2}" width="${empW}" height="${h2}" rx="4" fill="#1e293b" opacity="${empiricalMatchesScale ? 0.9 : 0.45}" style="cursor:pointer;" />`
-      );
-      parts.push(
-        `<line x1="${theoX}" y1="${y2 - 3}" x2="${theoX}" y2="${y2 + h2 + 3}" stroke="#3553ff" stroke-width="2" stroke-dasharray="3,2" />`
-      );
-      if (resX > padL + empW + 2 && resX < padL + plotW) {
-        parts.push(
-          `<line x1="${padL + empW}" y1="${y2 + h2 / 2}" x2="${resX}" y2="${y2 + h2 / 2}" stroke="#64748b" stroke-width="2" />`
-        );
-        parts.push(
-          `<circle cx="${resX}" cy="${y2 + h2 / 2}" r="4" fill="#ffffff" stroke="#64748b" stroke-width="2" />`
-        );
-      }
-      const lblX = Math.min(padL + plotW - 220, Math.max(padL + empW, resX) + 12);
-      parts.push(
-        `<text x="${lblX}" y="${y2 + 21}" font-family="ui-monospace,monospace" font-size="11" font-weight="700" fill="#1e293b">Allocated ${fmt(empirical.actual_gb)} GB${empirical.reserved_gb ? " · Reserved " + fmt(empirical.reserved_gb) + " GB" : ""}</text>`
-      );
-    }
-
-    // GPU capacity vertical dashed threshold lines with collision-free lane staggering (lines under pills)
-    const badgeW = 74;
-    const badgeH = 19;
-    const laneYs = [48, 26, 4];
-    const laneRight = [-Infinity, -Infinity, -Infinity];
-    const gpuLines = [];
-    const gpuPills = [];
-    gpus.forEach((g) => {
-      const gx = toX(g.gb);
-      if (gx <= padL + plotW + 2) {
-        const exceeded = est.total_gb > g.gb;
-        const lineColor = exceeded ? "#dc2626" : g.color;
-        const bx = Math.max(padL, Math.min(padL + plotW - badgeW, gx - badgeW / 2));
-        let chosenLane = 0;
-        for (let ln = 0; ln < laneYs.length; ln++) {
-          if (bx >= laneRight[ln] + 6) {
-            chosenLane = ln;
-            break;
-          }
-          chosenLane = ln;
-        }
-        laneRight[chosenLane] = bx + badgeW;
-        const by = laneYs[chosenLane];
-        gpuLines.push(
-          `<line x1="${gx}" y1="${by + badgeH}" x2="${gx}" y2="${plotBot + 2}" stroke="${lineColor}" stroke-width="${exceeded ? 2 : 1.5}" stroke-dasharray="5,4" />`
-        );
-        gpuPills.push(
-          `<rect x="${bx}" y="${by}" width="${badgeW}" height="${badgeH}" rx="4" fill="${exceeded ? "#fef2f2" : "#ffffff"}" stroke="${lineColor}" stroke-width="1" />` +
-          `<text x="${bx + badgeW / 2}" y="${by + 13}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="${lineColor}">${g.name}</text>`
-        );
-      }
-    });
-    parts.push(...gpuLines, ...gpuPills);
-
-    svg.innerHTML = parts.join("");
-
-    // Attach hover tooltips
-    svg.querySelectorAll(".vram-seg").forEach((el) => {
-      const key = el.getAttribute("data-seg");
-      const seg = segments.find((s) => s.key === key);
-      if (!seg) return;
-      el.addEventListener("mousemove", (ev) => {
-        showTip(
-          ev,
-          `<strong>${seg.label}</strong><br/>` +
-          `顯存佔用：<code>${fmt(seg.gb)} GB</code>（佔總量 ${fmt(seg._pct, 1)}%）<br/>` +
-          `估算公式：<code>${seg.formula}</code>`
-        );
-      });
-      el.addEventListener("mouseleave", hideTip);
-    });
-
-    const empEl = svg.querySelector(".vram-emp");
-    if (empEl && empirical) {
-      empEl.addEventListener("mousemove", (ev) => {
-        const delta = empirical.actual_gb - empirical.theoretical_gb;
-        showTip(
-          ev,
-          `<strong>${empirical.mode}（NB 02 實測對照）</strong><br/>` +
-          `理論預估：<code>${fmt(empirical.theoretical_gb)} GB</code><br/>` +
-          `實測 Allocated：<code>${fmt(empirical.actual_gb)} GB</code>（差距 <code>${delta >= 0 ? "+" : ""}${fmt(delta)} GB</code>）<br/>` +
-          `CUDA Context + Allocator 碎片為主要落差來源`
-        );
-      });
-      empEl.addEventListener("mouseleave", hideTip);
-    }
-
-    // Live equation bar
-    const eqEl = $("#nb02-vram-eq");
-    if (eqEl) {
-      eqEl.innerHTML =
-        `<span>VRAM<sub>total</sub> =</span>` +
-        `<span class="d-eq-term t-w">W ${fmt(est.weights_gb)}G</span><span>+</span>` +
-        `<span class="d-eq-term t-g">G ${fmt(est.grads_gb)}G</span><span>+</span>` +
-        `<span class="d-eq-term t-opt">Opt ${fmt(est.opt_gb)}G</span><span>+</span>` +
-        `<span class="d-eq-term t-act">Act ${fmt(est.act_gb)}G</span><span>+</span>` +
-        `<span class="d-eq-term t-log">LM-Head ${fmt(est.logits_gb)}G</span><span>=</span>` +
-        `<span class="d-eq-term t-tot">${fmt(est.total_gb)} GB</span>`;
-    }
-
-    // GPU badges (add ~0.7 GB CUDA context buffer for safe/warn judgment)
-    const badgesEl = $("#nb02-gpu-badges");
-    if (badgesEl) {
-      const estWithCtx = est.total_gb + 0.7;
-      badgesEl.innerHTML = gpus.map((g) => {
-        let cls = "safe";
-        let status = "SAFE";
-        if (estWithCtx > g.gb) {
-          cls = "oom";
-          status = "OOM";
-        } else if (estWithCtx > g.gb * 0.85) {
-          cls = "warn";
-          status = "TIGHT";
-        }
-        return `<span class="d-gpu-pill ${cls}">${g.name}: ${status} (${fmt(estWithCtx, 1)}/${g.gb}G)</span>`;
-      }).join("");
-    }
-
-    const trainNote = $("#nb02-trainable-note");
-    if (trainNote) {
-      const pct = est.loraRatio * 100;
-      const trM = est.spec.paramsB * 1000 * est.loraRatio;
-      trainNote.textContent = `可訓練參數：${fmt(trM, 1)}M (${fmt(pct, 2)}%) · Vocab=${est.spec.vocab.toLocaleString()}`;
-    }
-
-    // Diagnostic callout
-    const diagEl = $("#nb02-vram-diag");
-    if (diagEl) {
-      const logitsPct = est.total_gb > 0 ? (est.logits_gb / est.total_gb) * 100 : 0;
-      const actPct = est.total_gb > 0 ? (est.act_gb / est.total_gb) * 100 : 0;
-      const optPct = est.total_gb > 0 ? (est.opt_gb / est.total_gb) * 100 : 0;
-
-      diagEl.className = "d-diag-box";
-      if (logitsPct >= 30 || est.logits_gb >= 6.0) {
-        diagEl.classList.add("alert");
-        diagEl.innerHTML =
-          `<strong>🚨 LM-Head FP32 Logits 尖峰主導瓶頸（${fmt(est.logits_gb)} GB，佔 ${fmt(logitsPct, 0)}%）：</strong>` +
-          `即使已開啟 Gradient Checkpointing 或使用 LoRA，Qwen2.5 的 152K 詞表在 <code>CrossEntropyLoss</code> 強制轉 FP32 時仍會產生 <code>2 × B × T × V × 4B</code> 巨量張量。線上解方為使用 <strong>Liger-Kernel Fused Linear Cross-Entropy</strong>（分塊計算，不實體化完整 Logits）！`;
-      } else if (actPct >= 38 && !state.gradCkpt) {
-        diagEl.classList.add("alert");
-        diagEl.innerHTML =
-          `<strong>⚠ Activations 激活值佔比過高（${fmt(est.act_gb)} GB，佔 ${fmt(actPct, 0)}%）：</strong>` +
-          `請注意 <strong>LoRA 無法消除 Transformer Activations</strong>！建議開啟 <code>Gradient Checkpointing</code>，以約 25–30% 重算時間換取 > 70% 激活顯存減免。`;
-      } else if (optPct >= 45 && state.optimizer === "adamw" && state.loraRank === 0) {
-        diagEl.innerHTML =
-          `<strong>💡 AdamW 優化器狀態佔比達 ${fmt(optPct, 0)}%（${fmt(est.opt_gb)} GB）：</strong>` +
-          `這是經典的「16 bytes/param」靜態顯存膨脹。切換至 <code>8-bit AdamW</code> 或 <code>LoRA / QLoRA</code> 可立即釋放大量單卡顯存。`;
-      } else if (est.total_gb + 0.7 <= 15.0) {
-        diagEl.classList.add("ok");
-        diagEl.innerHTML =
-          `<strong>✓ Google Colab Free Tier (T4 15GB) 可安全運行：</strong>` +
-          `預估張量峰值 <code>${fmt(est.total_gb)} GB</code>（含 ~0.7 GB CUDA Context 約 <code>${fmt(est.total_gb + 0.7)} GB</code>），尚有 <code>${fmt(15.0 - est.total_gb - 0.7)} GB</code> 安全餘裕。`;
-      } else {
-        diagEl.innerHTML =
-          `<strong>📊 顯存結構診斷：</strong>` +
-          `目前配置預估需 <code>${fmt(est.total_gb)} GB</code>（含 CUDA Context 約 <code>${fmt(est.total_gb + 0.7)} GB</code>）。若目標為 T4 15GB，請嘗試開啟 <code>4-bit NF4 (QLoRA)</code>、<code>Gradient Checkpointing</code> 或降低 <code>Batch Size</code>。`;
-      }
-    }
-  }
-
-  function syncVramControlUI() {
-    const spec = MODEL_SPECS[state.modelKey];
-    $("#nb02-model-label").textContent = spec.label;
-    $("#nb02-bs-val").textContent = String(state.batchSize);
-    $("#nb02-bs-slider").value = String(state.batchSize);
-    $("#nb02-seq-val").textContent = String(state.seqLen);
-    $("#nb02-seq-slider").value = String(state.seqLen);
-    $("#nb02-rank-val").textContent = state.loraRank === 0 ? "0 (Full FT)" : `r=${state.loraRank} (All-Linear)`;
-    $("#nb02-prec-val").textContent = state.precision === "fp32" ? "FP32 (AMP Master)" : (state.precision === "nf4" ? "4-bit NF4" : "BF16 / FP16");
-    $("#nb02-opt-val").textContent = state.optimizer === "adamw_8bit" ? "8-bit AdamW" : "AdamW (FP32)";
-    $("#nb02-ckpt-val").textContent = state.gradCkpt ? "ON" : "OFF";
-
-    $$("#nb02-model-btns .d-seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.model === state.modelKey));
-    $$("#nb02-rank-btns .d-seg-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.rank) === state.loraRank));
-    $$("#nb02-prec-btns .d-seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.prec === state.precision));
-    $$("#nb02-opt-btns .d-seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.opt === state.optimizer));
-    $$("#nb02-ckpt-btns .d-seg-btn").forEach((b) => b.classList.toggle("active", (b.dataset.ckpt === "on") === state.gradCkpt));
-  }
-
-  // ================= TAB 2: SEQUENCE PACKING MATRIX =================
-  const DOC_COLORS = ["#3553ff", "#059669", "#d97706"];
-  const DOC_SOFT   = ["#dbeafe", "#d1fae5", "#fef3c7"];
-  const DOC_NAMES  = ["Doc A", "Doc B", "Doc C"];
-
-  function updateCellInspector(i, j) {
-    const pd = DATA.packing_demo;
-    if (!pd) return;
-    const tokQ = pd.tokens[i];
-    const tokK = pd.tokens[j];
-    const docQ = pd.doc_ids[i];
-    const docK = pd.doc_ids[j];
-    const posArr = state.packMode === "proper" ? pd.reset_pos_ids : pd.naive_pos_ids;
-    const posQ = posArr[i];
-    const posK = posArr[j];
-
-    const isFuture = j > i;
-    const isCrossDoc = docQ !== docK;
-    const isAllowed = state.packMode === "naive" ? !isFuture : (!isFuture && !isCrossDoc);
-
-    $("#nb02-cell-q").textContent = `[${i}] "${tokQ}" (${DOC_NAMES[docQ]})`;
-    $("#nb02-cell-k").textContent = `[${j}] "${tokK}" (${DOC_NAMES[docK]})`;
-    $("#nb02-cell-pos").textContent = `pos_q=${posQ} → pos_k=${posK}`;
-    $("#nb02-cell-mask").textContent = isAllowed ? "0.0（允許注意）" : "-∞（遮罩封鎖）";
-
-    const banner = $("#nb02-leak-banner");
-    if (!banner) return;
-    banner.className = "d-leak-banner";
-
-    const tokQEsc = escHtml(tokQ);
-    const tokKEsc = escHtml(tokK);
-    if (isFuture) {
-      banner.textContent = `上三角未來 Token（j=${j} > i=${i}）：標準 Causal Mask 已封鎖，無法偷看未來資訊。`;
-    } else if (isCrossDoc && state.packMode === "naive") {
-      banner.classList.add("danger");
-      banner.innerHTML =
-        `🚨 <strong>跨文件注意力洩漏警報（Cross-Document Leakage）！</strong><br/>` +
-        `${DOC_NAMES[docQ]} 的 Token <code>"${tokQEsc}"</code> 正在非法注意無關文件 ${DOC_NAMES[docK]} 的 <code>"${tokKEsc}"</code>，且 RoPE 位置偏移至 <code>pos=${posQ}</code>！`;
-    } else if (isCrossDoc && state.packMode !== "naive") {
-      banner.classList.add("safe");
-      banner.innerHTML =
-        `🛡️ <strong>4D Block-Diagonal Mask 成功攔截跨文件洩漏！</strong><br/>` +
-        `${DOC_NAMES[docQ]} 對 ${DOC_NAMES[docK]} 的注意力權重經 <code>softmax(-∞) = 0.000000</code> 徹底歸零。`;
-    } else if (state.packMode === "rope_bug" && docQ > 0) {
-      banner.classList.add("warn");
-      banner.innerHTML =
-        `⚡ <strong>RoPE 位置漂移警報（忘記 Reset Position IDs）！</strong><br/>` +
-        `雖然跨文件注意力已被封鎖，但 ${DOC_NAMES[docQ]} 的 <code>position_id=${posQ}</code> 未從 0 重設（正確應為 <code>${pd.reset_pos_ids[i]}</code>），導致旋轉位置編碼失真！`;
-    } else {
-      banner.classList.add("safe");
-      banner.innerHTML =
-        `✓ <strong>合法同文件因果注意力（${DOC_NAMES[docQ]} 內部）：</strong>` +
-        `Token <code>"${tokQEsc}"</code> (pos=${posQ}) 正常參照同文件前文 <code>"${tokKEsc}"</code> (pos=${posK})。`;
-    }
-  }
-
-  function renderAttentionMatrix() {
-    const pd = DATA.packing_demo;
-    const svg = $("#nb02-attn-svg");
-    if (!pd || !svg) return;
-
-    const N = pd.tokens.length;
-    const marginL = 94;
-    const marginT = 92;
-    const marginR = 16;
-    const marginB = 18;
-    const gridSize = 560 - marginL - marginR;
-    const cell = gridSize / N;
-
-    let parts = [];
-    // Hatch pattern for illegal leakage cells
-    parts.push(
-      `<defs>` +
-      `<pattern id="nb02-leak-hatch" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">` +
-      `<rect width="6" height="6" fill="#fee2e2" />` +
-      `<line x1="0" y1="0" x2="0" y2="6" stroke="#dc2626" stroke-width="2.2" opacity="0.55" />` +
-      `</pattern>` +
-      `</defs>`
-    );
-
-    const posArr = state.packMode === "proper" ? pd.reset_pos_ids : pd.naive_pos_ids;
-
-    // Document bracket bars on Top (Key) and Left (Query)
-    const spans = pd.doc_spans || [];
-    spans.forEach((sp, dIdx) => {
-      const x0 = marginL + sp[0] * cell;
-      const w = (sp[1] - sp[0]) * cell;
-      const y0 = marginT + sp[0] * cell;
-      const col = DOC_COLORS[dIdx % 3];
-      parts.push(`<rect x="${x0 + 1}" y="12" width="${w - 2}" height="18" rx="4" fill="${col}" />`);
-      parts.push(`<text x="${x0 + w / 2}" y="25" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" fill="#ffffff">${DOC_NAMES[dIdx]}</text>`);
-
-      parts.push(`<rect x="8" y="${y0 + 1}" width="16" height="${w - 2}" rx="4" fill="${col}" />`);
-      parts.push(`<text x="16" y="${y0 + w / 2 + 3}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" fill="#ffffff" transform="rotate(-90 16 ${y0 + w / 2})">${DOC_NAMES[dIdx]}</text>`);
-    });
-
-    // Token labels along axes
-    for (let idx = 0; idx < N; idx++) {
-      const tok = pd.tokens[idx].replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      const shortTok = tok.length > 7 ? tok.slice(0, 6) + "…" : tok;
-      const d = pd.doc_ids[idx];
-      const cx = marginL + idx * cell + cell / 2;
-      const cy = marginT + idx * cell + cell / 2;
-
-      // Column label (Key)
-      parts.push(
-        `<text x="${cx}" y="${marginT - 8}" text-anchor="start" font-family="ui-monospace,monospace" font-size="9.5" fill="${DOC_COLORS[d % 3]}" transform="rotate(-48 ${cx} ${marginT - 8})">${shortTok} (${posArr[idx]})</text>`
-      );
-      // Row label (Query)
-      parts.push(
-        `<text x="${marginL - 6}" y="${cy + 3.5}" text-anchor="end" font-family="ui-monospace,monospace" font-size="9.5" fill="${DOC_COLORS[d % 3]}">${shortTok} [${posArr[idx]}]</text>`
-      );
-    }
-
-    // Matrix cells
-    for (let i = 0; i < N; i++) {
-      for (let j = 0; j < N; j++) {
-        const x = marginL + j * cell;
-        const y = marginT + i * cell;
-        const dQ = pd.doc_ids[i];
-        const dK = pd.doc_ids[j];
-        const isFuture = j > i;
-        const isCrossDoc = dQ !== dK;
-
-        let fill = "#f1f5f9";
-        let stroke = "#e2e8f0";
-        let glyph = "";
-
-        if (isFuture) {
-          fill = "#f8fafc";
-          stroke = "#e5e7eb";
-        } else if (!isCrossDoc) {
-          fill = DOC_SOFT[dQ % 3];
-          stroke = DOC_COLORS[dQ % 3];
-          if (state.packMode === "rope_bug" && dQ > 0) {
-            fill = "#fef3c7";
-            stroke = "#d97706";
-          }
-        } else {
-          // Lower triangle, cross-document!
-          if (state.packMode === "naive") {
-            fill = "url(#nb02-leak-hatch)";
-            stroke = "#dc2626";
-            glyph = "!";
-          } else {
-            fill = "#e2e8f0";
-            stroke = "#cbd5e1";
-            glyph = "×";
-          }
-        }
-
-        parts.push(
-          `<rect class="attn-cell" data-i="${i}" data-j="${j}" x="${x + 0.8}" y="${y + 0.8}" width="${cell - 1.6}" height="${cell - 1.6}" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="${(isCrossDoc && !isFuture && state.packMode === 'naive') ? 1.2 : 0.7}" style="cursor:pointer;" />`
-        );
-        if (glyph && cell >= 18) {
-          parts.push(
-            `<text x="${x + cell / 2}" y="${y + cell / 2 + 3.5}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" font-weight="700" fill="${state.packMode === 'naive' ? '#b91c1c' : '#94a3b8'}" pointer-events="none">${glyph}</text>`
-          );
-        }
-      }
-    }
-
-    // Document block outlines
-    spans.forEach((sp, dIdx) => {
-      const bx = marginL + sp[0] * cell;
-      const bw = (sp[1] - sp[0]) * cell;
-      parts.push(
-        `<rect x="${bx}" y="${marginT + sp[0] * cell}" width="${bw}" height="${bw}" fill="none" stroke="${DOC_COLORS[dIdx % 3]}" stroke-width="2" rx="3" pointer-events="none" />`
-      );
-    });
-
-    // Hover highlight outline placeholder
-    parts.push(`<rect id="nb02-hover-rect" x="0" y="0" width="0" height="0" fill="none" stroke="#1a1a1a" stroke-width="2.2" rx="2" pointer-events="none" style="display:none;" />`);
-
-    svg.innerHTML = parts.join("");
-
-    const hoverRect = svg.querySelector("#nb02-hover-rect");
-    svg.querySelectorAll(".attn-cell").forEach((el) => {
-      el.addEventListener("mouseenter", () => {
-        const i = Number(el.getAttribute("data-i"));
-        const j = Number(el.getAttribute("data-j"));
-        state.hoveredCell = [i, j];
-        if (hoverRect) {
-          hoverRect.setAttribute("x", String(marginL + j * cell + 0.5));
-          hoverRect.setAttribute("y", String(marginT + i * cell + 0.5));
-          hoverRect.setAttribute("width", String(cell - 1));
-          hoverRect.setAttribute("height", String(cell - 1));
-          hoverRect.style.display = "block";
-        }
-        updateCellInspector(i, j);
-      });
-      el.addEventListener("mousemove", (ev) => {
-        const i = Number(el.getAttribute("data-i"));
-        const j = Number(el.getAttribute("data-j"));
-        const dQ = pd.doc_ids[i];
-        const dK = pd.doc_ids[j];
-        const illegal = j < i && dQ !== dK && state.packMode === "naive";
-        showTip(
-          ev,
-          `<strong>Q[${i}] "${escHtml(pd.tokens[i])}" → K[${j}] "${escHtml(pd.tokens[j])}"</strong><br/>` +
-          `文件：<code>${DOC_NAMES[dQ]} → ${DOC_NAMES[dK]}</code><br/>` +
-          `狀態：${illegal ? "<span style='color:#fca5a5;font-weight:700;'>⚠ 跨文件注意力洩漏！</span>" : (j > i ? "上三角因果遮罩" : (dQ !== dK ? "✓ 4D Mask 封鎖 (-∞)" : "✓ 同文件允許 (0.0)"))}`
-        );
-      });
-      el.addEventListener("mouseleave", hideTip);
-    });
-
-    // Default inspect an informative cross-doc cell (first Doc B query looking at first Doc A key)
-    if (state.hoveredCell) {
-      updateCellInspector(state.hoveredCell[0], state.hoveredCell[1]);
-    } else if (spans.length >= 2) {
-      updateCellInspector(spans[1][0], 0);
-    }
-
-    renderDriftMiniChart();
-  }
-
-  function renderDriftMiniChart() {
-    const pd = DATA.packing_demo;
-    if (!pd) return;
-
-    const statsEl = $("#nb02-drift-stats");
-    if (statsEl) {
-      const curDiff = state.packMode === "naive"
-        ? pd.naive_max_diff
-        : (state.packMode === "rope_bug" ? pd.rope_bug_max_diff : pd.proper_max_diff);
-      const curAttn = state.packMode === "naive" ? pd.cross_doc_attn_naive : pd.cross_doc_attn_proper;
-      const diffColor = curDiff > 1e-2 ? "#dc2626" : "#059669";
-      const attnColor = curAttn > 1e-4 ? "#dc2626" : "#059669";
-
-      statsEl.innerHTML =
-        `<div class="d-mini-stat"><div class="d-mini-stat-label">目前模式 Max |ΔLogits|</div><div class="d-mini-stat-val" style="color:${diffColor};">${fmtSci(curDiff)}</div></div>` +
-        `<div class="d-mini-stat"><div class="d-mini-stat-label">跨文件注意力總和</div><div class="d-mini-stat-val" style="color:${attnColor};">${fmt(curAttn * 100, 2)}%</div></div>` +
-        `<div class="d-mini-stat"><div class="d-mini-stat-label">修復後殘差</div><div class="d-mini-stat-val" style="color:#059669;">${fmtSci(pd.proper_max_diff)}</div></div>`;
-    }
-
-    const svg = $("#nb02-drift-svg");
-    if (!svg) return;
-    const errs = state.packMode === "naive"
-      ? pd.per_token_naive_err
-      : (state.packMode === "rope_bug" ? pd.per_token_rope_err : pd.per_token_proper_err);
-    const docBTokens = pd.doc_b_tokens || errs.map((_, k) => `t${k}`);
-    const maxRef = Math.max(pd.naive_max_diff || 1, pd.rope_bug_max_diff || 1, 0.05);
-
-    const padL = 38, padR = 14, padT = 18, padB = 34;
-    const W = 380 - padL - padR;
-    const H = 155 - padT - padB;
-    const barSlot = W / Math.max(1, errs.length);
-    const barW = Math.max(12, barSlot * 0.62);
-    const fillCol = state.packMode === "naive" ? "#dc2626" : (state.packMode === "rope_bug" ? "#d97706" : "#059669");
-
-    let parts = [];
-    parts.push(`<line x1="${padL}" y1="${padT + H}" x2="${padL + W}" y2="${padT + H}" stroke="#cbd5e1" stroke-width="1" />`);
-    parts.push(`<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + H}" stroke="#cbd5e1" stroke-width="1" />`);
-    parts.push(`<text x="${padL - 5}" y="${padT + 4}" text-anchor="end" font-family="ui-monospace,monospace" font-size="9.5" fill="#64748b">${fmt(maxRef, 1)}</text>`);
-    parts.push(`<text x="${padL - 5}" y="${padT + H + 3}" text-anchor="end" font-family="ui-monospace,monospace" font-size="9.5" fill="#64748b">0.0</text>`);
-
-    errs.forEach((v, idx) => {
-      const h = Math.max(2, (Math.min(v, maxRef) / maxRef) * H);
-      const x = padL + idx * barSlot + (barSlot - barW) / 2;
-      const y = padT + H - h;
-      const rawLbl = docBTokens[idx].length > 6 ? docBTokens[idx].slice(0, 5) + "…" : docBTokens[idx];
-      const lbl = escHtml(rawLbl);
-      parts.push(`<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="3" fill="${fillCol}" opacity="0.88" />`);
-      parts.push(`<text x="${x + barW / 2}" y="${Math.max(12, y - 4)}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" font-weight="700" fill="${fillCol}">${fmtSci(v)}</text>`);
-      parts.push(`<text x="${x + barW / 2}" y="${padT + H + 16}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9.5" fill="#334155">${lbl}</text>`);
-    });
-    parts.push(`<text x="${padL + W / 2}" y="150" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#64748b">Doc B 逐 Token Max |ΔLogits|（vs Standalone Ground Truth）</text>`);
-
-    svg.innerHTML = parts.join("");
-  }
-
-  function renderPackingWasteBars() {
-    const pw = DATA.packing_waste;
-    const wrap = $("#nb02-waste-bars");
-    if (!pw || !wrap) return;
-
-    const rows = [
-      { label: "固定 Padding (max_len=512)", pct: pw.fixed_pad_waste_pct, color: "#dc2626" },
-      { label: "動態 Batch Padding (bs=8)",  pct: pw.dynamic_pad_waste_pct, color: "#d97706" },
-      { label: "FFD Sequence Packing",       pct: pw.packed_waste_pct, color: "#059669" }
-    ];
-
-    wrap.innerHTML = rows.map((r) => `
-      <div style="margin-bottom:8px;">
-        <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px;">
-          <span style="color:#334155;font-weight:600;">${r.label}</span>
-          <span style="font-family:var(--mono);font-weight:700;color:${r.color};">${fmt(r.pct, 1)}% 浪費</span>
-        </div>
-        <div style="height:8px;background:#e5e7eb;border-radius:999px;overflow:hidden;">
-          <div style="width:${Math.max(2, Math.min(100, r.pct))}%;height:100%;background:${r.color};border-radius:999px;"></div>
-        </div>
-      </div>
-    `).join("") +
-    `<div style="font-family:var(--mono);font-size:11px;color:#059669;font-weight:700;margin-top:6px;">` +
-    `✓ FFD 裝箱後有效 Token 利用率達 ${fmt(100 - pw.packed_waste_pct, 1)}%（批次數壓縮 ${fmt(pw.bin_reduction_x, 2)}×）` +
-    `</div>`;
-  }
-
-  // ================= COLAB TELEMETRY TABLE & LORA SVG =================
-  function renderColabTelemetry() {
-    const badge = $("#nb02-source-badge");
-    const badgeText = $("#nb02-source-text");
-    const isLive = DATA.source === "colab_live";
-    if (badge && badgeText) {
-      badge.className = "d-source-badge " + (isLive ? "live" : "sim");
-      badgeText.textContent = isLive ? "Colab PyTorch 實測數據" : "T4 基準模擬參考值";
-    }
-
-    const hw = DATA.hardware || {};
-    const hwMeta = $("#nb02-hw-meta");
-    if (hwMeta) {
-      hwMeta.textContent = `${hw.gpu_name || "NVIDIA T4"} (${hw.compute_capability || "sm_75"}) · ${hw.model_id || "Qwen2.5-0.5B"} · ${(hw.dtype_name || "fp16").toUpperCase()}`;
-    }
-
-    const tbody = $("#nb02-modes-table tbody");
-    if (tbody && Array.isArray(DATA.vram_modes)) {
-      tbody.innerHTML = DATA.vram_modes.map((m) => {
-        const delta = m.actual_gb - m.theoretical_gb;
-        const deltaColor = Math.abs(delta) > 1.2 ? "#d97706" : "#059669";
-        return `
-          <tr>
-            <td class="mode-col">${m.mode}</td>
-            <td>${fmt(m.theoretical_gb)}</td>
-            <td style="font-weight:700;color:#3553ff;">${fmt(m.actual_gb)}</td>
-            <td style="color:${deltaColor};">${delta >= 0 ? "+" : ""}${fmt(delta)}</td>
-            <td>${fmt(m.trainable_pct, 2)}%</td>
-          </tr>`;
-      }).join("");
-    }
-
-    // LoRA 40-step ablation SVG
-    const la = DATA.lora_ablation;
-    const svg = $("#nb02-lora-svg");
-    const mergeBadge = $("#nb02-merge-badge");
-    if (mergeBadge && la) {
-      mergeBadge.textContent = `Merge |Δ|=${fmtSci(la.merge_max_diff)} ✓`;
-    }
-    if (svg && la && Array.isArray(la.attn_only_losses) && Array.isArray(la.all_linear_losses)) {
-      const aL = la.attn_only_losses;
-      const bL = la.all_linear_losses;
-      const allVals = aL.concat(bL).filter(Number.isFinite);
-      const minY = Math.max(0, Math.min(...allVals) - 0.12);
-      const maxY = Math.max(...allVals) + 0.12;
-      const steps = Math.max(aL.length, bL.length);
-
-      const padL = 40, padR = 16, padT = 20, padB = 30;
-      const W = 420 - padL - padR;
-      const H = 190 - padT - padB;
-      const toX = (i) => padL + (i / Math.max(1, steps - 1)) * W;
-      const toY = (v) => padT + ((maxY - v) / Math.max(1e-6, maxY - minY)) * H;
-
-      const poly = (arr) => arr.map((v, i) => `${toX(i).toFixed(1)},${toY(v).toFixed(1)}`).join(" ");
-
-      let parts = [];
-      parts.push(`<rect x="${padL}" y="${padT}" width="${W}" height="${H}" fill="#fcfcfb" stroke="#e5e7eb" />`);
-      for (let t = 0; t <= 3; t++) {
-        const yv = minY + ((maxY - minY) / 3) * t;
-        const yy = toY(yv);
-        parts.push(`<line x1="${padL}" y1="${yy}" x2="${padL + W}" y2="${yy}" stroke="#f1f5f9" />`);
-        parts.push(`<text x="${padL - 6}" y="${yy + 3.5}" text-anchor="end" font-family="ui-monospace,monospace" font-size="9.5" fill="#64748b">${fmt(yv, 2)}</text>`);
-      }
-      parts.push(`<polyline fill="none" stroke="#3553ff" stroke-width="2" stroke-dasharray="4,3" points="${poly(aL)}" />`);
-      parts.push(`<polyline fill="none" stroke="#059669" stroke-width="2.4" points="${poly(bL)}" />`);
-
-      // Legend inside SVG
-      parts.push(`<line x1="${padL + 10}" y1="${padT + 11}" x2="${padL + 28}" y2="${padT + 11}" stroke="#3553ff" stroke-width="2" stroke-dasharray="4,3" />`);
-      parts.push(`<text x="${padL + 33}" y="${padT + 14}" font-family="ui-monospace,monospace" font-size="10" fill="#1e40af">Attn-Only r=8 (${fmt(aL[aL.length - 1], 3)})</text>`);
-      parts.push(`<line x1="${padL + 10}" y1="${padT + 26}" x2="${padL + 28}" y2="${padT + 26}" stroke="#059669" stroke-width="2.4" />`);
-      parts.push(`<text x="${padL + 33}" y="${padT + 29}" font-family="ui-monospace,monospace" font-size="10" fill="#065f46">All-Linear r=32 (${fmt(bL[bL.length - 1], 3)})</text>`);
-
-      parts.push(`<text x="${padL + W / 2}" y="182" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" fill="#64748b">Training Steps (1 → ${steps})</text>`);
-      svg.innerHTML = parts.join("");
-    }
-  }
-
-  // ================= EVENT BINDING =================
-  $$(".d-tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = btn.dataset.tab;
-      $$(".d-tab-btn").forEach((b) => {
-        const on = b.dataset.tab === target;
-        b.classList.toggle("active", on);
-        b.setAttribute("aria-selected", on ? "true" : "false");
-      });
-      $$(".d-tab-panel").forEach((p) => p.classList.toggle("active", p.dataset.panel === target));
-    });
-  });
-
-  $$("#nb02-model-btns .d-seg-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.modelKey = btn.dataset.model;
-      state.activePresetModeId = null;
-      syncVramControlUI();
-      renderVramChart();
-    });
-  });
-
-  $("#nb02-bs-slider").addEventListener("input", (e) => {
-    state.batchSize = Number(e.target.value);
-    state.activePresetModeId = null;
-    syncVramControlUI();
-    renderVramChart();
-  });
-
-  $("#nb02-seq-slider").addEventListener("input", (e) => {
-    state.seqLen = Number(e.target.value);
-    state.activePresetModeId = null;
-    syncVramControlUI();
-    renderVramChart();
-  });
-
-  $$("#nb02-rank-btns .d-seg-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.loraRank = Number(btn.dataset.rank);
-      if (state.loraRank === 0 && state.precision === "nf4") {
-        state.precision = "bf16";
-      }
-      state.activePresetModeId = null;
-      syncVramControlUI();
-      renderVramChart();
-    });
-  });
-
-  $$("#nb02-prec-btns .d-seg-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.precision = btn.dataset.prec;
-      if (state.precision === "nf4" && state.loraRank === 0) {
-        state.loraRank = 32;
-      }
-      state.activePresetModeId = null;
-      syncVramControlUI();
-      renderVramChart();
-    });
-  });
-
-  $$("#nb02-opt-btns .d-seg-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.optimizer = btn.dataset.opt;
-      state.activePresetModeId = null;
-      syncVramControlUI();
-      renderVramChart();
-    });
-  });
-
-  $$("#nb02-ckpt-btns .d-seg-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.gradCkpt = btn.dataset.ckpt === "on";
-      state.activePresetModeId = null;
-      syncVramControlUI();
-      renderVramChart();
-    });
-  });
-
-  const baseModelKey = (DATA.hardware && DATA.hardware.model_size_key && MODEL_SPECS[DATA.hardware.model_size_key]) ? DATA.hardware.model_size_key : "0.5B";
-  const fullFtPrec = (DATA.hardware && DATA.hardware.dtype_name === "fp16") ? "fp32" : "bf16";
-  const PRESETS = {
-    mode_a:     { modelKey: baseModelKey, batchSize: 2, seqLen: 512,  loraRank: 0,  precision: fullFtPrec, optimizer: "adamw_8bit", gradCkpt: false, id: "mode_a" },
-    mode_b:     { modelKey: baseModelKey, batchSize: 2, seqLen: 512,  loraRank: 0,  precision: fullFtPrec, optimizer: "adamw_8bit", gradCkpt: true,  id: "mode_b" },
-    mode_c:     { modelKey: baseModelKey, batchSize: 2, seqLen: 512,  loraRank: 8,  precision: "bf16",       optimizer: "adamw",      gradCkpt: false, id: "mode_c" },
-    mode_d:     { modelKey: baseModelKey, batchSize: 2, seqLen: 512,  loraRank: 32, precision: "bf16",       optimizer: "adamw",      gradCkpt: false, id: "mode_d" },
-    mode_e:     { modelKey: baseModelKey, batchSize: 2, seqLen: 512,  loraRank: 32, precision: "nf4",        optimizer: "adamw_8bit", gradCkpt: true,  id: "mode_e" },
-    oom_logits: { modelKey: "7B",         batchSize: 4, seqLen: 4096, loraRank: 32, precision: "bf16",       optimizer: "adamw_8bit", gradCkpt: true,  id: null }
-  };
-
-  $$(".d-preset-pill").forEach((pill) => {
-    pill.addEventListener("click", () => {
-      const p = PRESETS[pill.dataset.preset];
-      if (!p) return;
-      state.modelKey = p.modelKey;
-      state.batchSize = p.batchSize;
-      state.seqLen = p.seqLen;
-      state.loraRank = p.loraRank;
-      state.precision = p.precision;
-      state.optimizer = p.optimizer;
-      state.gradCkpt = p.gradCkpt;
-      state.activePresetModeId = p.id;
-      syncVramControlUI();
-      renderVramChart();
-    });
-  });
-
-  $$("#nb02-pack-mode-btns .d-seg-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.packMode = btn.dataset.packmode;
-      $$("#nb02-pack-mode-btns .d-seg-btn").forEach((b) => {
-        b.classList.remove("active", "active-rose", "active-amber", "active-emerald");
-        if (b.dataset.packmode === state.packMode) {
-          if (state.packMode === "naive") b.classList.add("active-rose");
-          else if (state.packMode === "rope_bug") b.classList.add("active-amber");
-          else b.classList.add("active-emerald");
-        }
-      });
-      const lbl = $("#nb02-pack-mode-label");
-      if (lbl) {
-        lbl.textContent = state.packMode === "naive"
-          ? "Naive Packing（跨文件洩漏！）"
-          : (state.packMode === "rope_bug" ? "僅 4D Mask（RoPE 位置漂移！）" : "4D Block-Diagonal + Reset Position IDs（完全隔離 ✓）");
-      }
-      renderAttentionMatrix();
-    });
-  });
-
-  const colabToggle = $("#nb02-colab-toggle");
-  const colabBody = $("#nb02-colab-body");
-  if (colabToggle && colabBody) {
-    colabToggle.addEventListener("click", () => {
-      const collapsed = colabBody.classList.toggle("collapsed");
-      colabToggle.textContent = collapsed ? "展開實測面板 ▼" : "收合實測面板 ▲";
-    });
-  }
-
-  // Initial render
-  syncVramControlUI();
-  renderVramChart();
-  renderAttentionMatrix();
-  renderPackingWasteBars();
-  renderColabTelemetry();
-})();
-</script>
-
-  <nav class="iv-pager" aria-label="單元翻頁">
-    <a href="nb01_dashboard.html" rel="prev"><span>上一單元</span>NB 01 · Masking 陷阱</a>
-    <a class="iv-pager-up" href="index.html"><span>返回課程總覽</span>全部 8 堂互動實驗</a>
-    <a href="nb03_dashboard.html" rel="next"><span>下一單元</span>NB 03 · DPO 與 SimPO</a>
-  </nav>
-
-  <footer class="iv-site-foot">
-    <p>Post-Training Engineer Interactive Colab Curriculum · 100% 離線單檔 HTML5 · Zero-CDN · 藍圖紙面視覺系統</p>
-    <p>於 Google Colab 執行對應 Notebook 後，將自動以本次實測 PyTorch 遙測數據覆寫匯出本儀表板。</p>
-  </footer>
-</main>
-
-<script>
-(() => {
-  const btn = document.getElementById('bpThemeToggle');
-  const icon = document.getElementById('bpThemeIcon');
-  const root = document.documentElement;
-  function syncIcon() {
-    const t = root.getAttribute('data-theme') || 'light';
-    if (icon) icon.textContent = t === 'dark' ? 'D' : 'N';
-  }
-  syncIcon();
-  if (btn) {
-    btn.addEventListener('click', () => {
-      const next = (root.getAttribute('data-theme') === 'dark') ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try { localStorage.setItem('ptlab_theme', next); } catch (_) {}
-      syncIcon();
-    });
-  }
-})();
-</script>
+  </main>
 </body>
 </html>

@@ -1,0 +1,22 @@
+# Generated / oversized run noise — never publish these.
+payload_*.py
+*.out
+watch.log
+*.log
+*.tmp
+
+# Harness scripts and intermediate copies stay local: the executed notebooks are
+# published in place under notebooks/, the hydrated dashboards under dashboards/.
+runs/*.py
+runs/logs/
+runs/executed/
+runs/dash/
+
+# Published as run evidence (deliberately NOT ignored):
+#   runs/status/NN.status.json   — per-notebook terminal state, cells, elapsed
+#   runs/summary.json            — machine summary of the whole batch
+#   runs/verification.json       — structural checks on every executed artefact
+#   runs/RUN_REPORT.md           — the human report
+#
+# Never add a blanket "runs/" or "*.ipynb" rule: that would silently drop the
+# executed notebooks and the evidence the report links to.

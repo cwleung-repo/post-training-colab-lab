@@ -122,7 +122,7 @@
 </div>
 <script>
 (() => {
-  const DATA = {"notebook":"NB09","source":"示意數據（未實測，Colab 執行後由 DASHBOARD_DATA 覆蓋）","hardware":{"gpu":"Tesla T4","vram_gb":15.0,"compute_cap":"7.5","is_ampere_or_newer":false,"is_high_vram":false},"zero_measured":{"ddp":{"params":1748.0,"grads":1748.0,"optimizer":10488.0,"total":13984.0},"zero1":{"params":1748.0,"grads":1748.0,"optimizer":5244.0,"total":8740.0},"zero2":{"params":1748.0,"grads":874.0,"optimizer":5244.0,"total":7866.0},"zero3":{"params":874.0,"grads":874.0,"optimizer":5244.0,"total":6992.0}},"collectives":{"source":"示意","all_reduce_ms":0.82,"reduce_scatter_ms":0.31,"all_gather_ms":0.47},"dp":{"n_params":874,"atol":"1e-6","steps":6,"world_size":2},"tp":{"max_abs_err":2.4e-7,"hidden":8},"bugs":{"a_fixed_last":1.21,"a_bug_last":48.7,"b_same_order":true,"b_epoch_length":16,"c_norm_gap":0.12},"nccl":{"available":false}};
+  const DATA = {"notebook": "NB09", "source": "colab_run", "generated_at": "2026-11-30 07:16:28", "hardware": {"gpu": "Tesla T4", "vram_gb": 14.6, "compute_cap": "7.5", "is_ampere_or_newer": false, "is_high_vram": false}, "calculator": {"models_b": [0.5, 1.5, 7.0, 70.0], "gpu_counts": [1, 2, 8, 64], "stages": ["ddp", "zero1", "zero2", "zero3"], "rows": [{"params_b": 0.5, "n_gpus": 1, "ddp": 7.450580596923828, "zero1": 7.450580596923828, "zero2": 7.450580596923828, "zero3": 7.450580596923828}, {"params_b": 0.5, "n_gpus": 2, "ddp": 7.450580596923828, "zero1": 4.656612873077393, "zero2": 4.190951585769653, "zero3": 3.725290298461914}, {"params_b": 0.5, "n_gpus": 8, "ddp": 7.450580596923828, "zero1": 2.561137080192566, "zero2": 1.7462298274040222, "zero3": 0.9313225746154785}, {"params_b": 0.5, "n_gpus": 64, "ddp": 7.450580596923828, "zero1": 1.9499566406011581, "zero2": 1.0331859812140465, "zero3": 0.11641532182693481}, {"params_b": 1.5, "n_gpus": 1, "ddp": 22.351741790771484, "zero1": 22.351741790771484, "zero2": 22.351741790771484, "zero3": 22.351741790771484}, {"params_b": 1.5, "n_gpus": 2, "ddp": 22.351741790771484, "zero1": 13.969838619232178, "zero2": 12.57285475730896, "zero3": 11.175870895385742}, {"params_b": 1.5, "n_gpus": 8, "ddp": 22.351741790771484, "zero1": 7.683411240577698, "zero2": 5.238689482212067, "zero3": 2.7939677238464355}, {"params_b": 1.5, "n_gpus": 64, "ddp": 22.351741790771484, "zero1": 5.849869921803474, "zero2": 3.0995579436421394, "zero3": 0.34924596548080444}, {"params_b": 7.0, "n_gpus": 1, "ddp": 104.3081283569336, "zero1": 104.3081283569336, "zero2": 104.3081283569336, "zero3": 104.3081283569336}, {"params_b": 7.0, "n_gpus": 2, "ddp": 104.3081283569336, "zero1": 65.1925802230835, "zero2": 58.67332220077515, "zero3": 52.1540641784668}, {"params_b": 7.0, "n_gpus": 8, "ddp": 104.3081283569336, "zero1": 35.85591912269592, "zero2": 24.44721758365631, "zero3": 13.0385160446167}, {"params_b": 7.0, "n_gpus": 64, "ddp": 104.3081283569336, "zero1": 27.299392968416214, "zero2": 14.46460373699665, "zero3": 1.6298145055770874}, {"params_b": 70.0, "n_gpus": 1, "ddp": 1043.081283569336, "zero1": 1043.081283569336, "zero2": 1043.081283569336, "zero3": 1043.081283569336}, {"params_b": 70.0, "n_gpus": 2, "ddp": 1043.081283569336, "zero1": 651.925802230835, "zero2": 586.7332220077515, "zero3": 521.540641784668}, {"params_b": 70.0, "n_gpus": 8, "ddp": 1043.081283569336, "zero1": 358.55919122695923, "zero2": 244.4721758365631, "zero3": 130.385160446167}, {"params_b": 70.0, "n_gpus": 64, "ddp": 1043.081283569336, "zero1": 272.99392968416214, "zero2": 144.6460373699665, "zero3": 16.298145055770874}]}, "zero_measured": {"ddp": {"params": 1748.0, "grads": 1748.0, "optimizer": 10488.0, "total": 13984.0}, "zero1": {"params": 1748.0, "grads": 1748.0, "optimizer": 5244.0, "total": 8740.0}, "zero2": {"params": 1748.0, "grads": 874.0, "optimizer": 5244.0, "total": 7866.0}, "zero3": {"params": 874.0, "grads": 874.0, "optimizer": 5244.0, "total": 6992.0}}, "collectives": {"source": "gloo_2rank", "all_reduce_ms": 2.469284000000016, "reduce_scatter_ms": 1.9617880000168952, "all_gather_ms": 3.1600140000023202}, "dp": {"n_params": 874, "atol": "1e-6", "steps": 6, "world_size": 2}, "tp": {"max_abs_err": 1.9073486328125e-06, "hidden": 8}, "bugs": {"a_fixed_last": 0.94177, "a_bug_last": 119570480234496.0, "b_same_order": true, "b_epoch_length": 16, "c_param_gap": 0.59037}, "nccl": {"available": false}};
   const modelSel = document.getElementById('nb09-model');
   const gpusRange = document.getElementById('nb09-gpus');
   const gpusVal = document.getElementById('nb09-gpus-val');
@@ -142,18 +142,21 @@
   const NS = 'http://www.w3.org/2000/svg';
   // Qwen2.5 的 [層數, hidden]；activation = layers x seq x micro_batch(1) x hidden x k x 2 bytes
   const SHAPES = {'0.5': [24, 896], '1.5': [28, 1536], '7': [28, 3584], '70': [80, 8192]};
+
   function el(name, attrs, text) {
     const node = document.createElementNS(NS, name);
     Object.keys(attrs).forEach((k) => node.setAttribute(k, attrs[k]));
     if (text !== undefined) node.textContent = text;
     return node;
   }
+
   function perParam(stage, n) {
     if (stage === 'ddp') return [2, 2, 12];
     if (stage === 'zero1') return [2, 2, 12 / n];
     if (stage === 'zero2') return [2, 2 / n, 12 / n];
     return [2 / n, 2 / n, 12 / n];
   }
+
   function bytesFor(stage, n, paramsB, seq, ckpt) {
     const bundle = perParam(stage, n);
     const params = bundle[0] * paramsB * 1e9;
@@ -164,9 +167,11 @@
     const act = shape[0] * seq * 1 * shape[1] * k * 2;
     return {params: params, grads: grads, opt: opt, act: act, total: params + grads + opt + act};
   }
+
   function fmtGib(bytes) {
     return (bytes / Math.pow(1024, 3)).toFixed(2);
   }
+
   function renderReadout(series, stage, n) {
     const current = series[STAGES.indexOf(stage)];
     const ddp = series[0];
@@ -180,6 +185,7 @@
       <span class='d-pill'>相對 DDP 節省 <strong>${saved.toFixed(1)}%</strong></span>
       <span class='d-pill'>N=${n} · ${LABELS[stage]}</span>`;
   }
+
   function renderBars(series, stage) {
     barsSvg.innerHTML = '';
     const width = 760;
@@ -210,14 +216,17 @@
       barsSvg.appendChild(el('text', {x: x + barW / 2, y: padT + plotH + 34, 'text-anchor': 'middle', fill: '#6b6b69', 'font-size': 10}, fmtGib(s.total) + ' GiB'));
     });
   }
+
   const RING_N = 4;
   let phase = 0;
   let playing = true;
   let lastTs = 0;
+
   function ringPos(i, radius, cx, cy) {
     const angle = -Math.PI / 2 + (2 * Math.PI * i) / RING_N;
     return {x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle)};
   }
+
   function drawRing() {
     ringSvg.innerHTML = '';
     const cx = 260;
@@ -243,6 +252,7 @@
     ringSvg.appendChild(el('text', {x: cx, y: 316, 'text-anchor': 'middle', fill: '#4a4a4a', 'font-size': 11, 'font-family': 'ui-monospace, Menlo, monospace'}, label));
     ringPhase.textContent = label;
   }
+
   function tick(ts) {
     if (!lastTs) lastTs = ts;
     const dt = Math.min(60, ts - lastTs);
@@ -253,6 +263,7 @@
     drawRing();
     requestAnimationFrame(tick);
   }
+
   function renderColab() {
     const zero = DATA.zero_measured || {};
     const coll = DATA.collectives || {};
@@ -282,6 +293,7 @@
       tbody.appendChild(tr);
     });
   }
+
   function update() {
     gpusVal.textContent = gpusRange.value;
     seqVal.textContent = seqRange.value;
@@ -293,6 +305,7 @@
     renderReadout(series, stageSel.value, n);
     renderBars(series, stageSel.value);
   }
+
   [modelSel, gpusRange, stageSel, seqRange, ckptBox].forEach((node) => {
     node.addEventListener('input', update);
     node.addEventListener('change', update);

@@ -1,0 +1,63 @@
+{
+  "notebook": "04_offline_alignment_failure_debugging_lab.ipynb",
+  "state": "passed",
+  "started_at": "2026-11-30T03:59:52Z",
+  "total_code_cells": 10,
+  "completed_code_cells": 10,
+  "current_cell": null,
+  "cell_timings": [
+    {
+      "cell_idx": 1,
+      "sec": 4.7,
+      "ok": true
+    },
+    {
+      "cell_idx": 2,
+      "sec": 2.13,
+      "ok": true
+    },
+    {
+      "cell_idx": 4,
+      "sec": 24.89,
+      "ok": true
+    },
+    {
+      "cell_idx": 6,
+      "sec": 0.04,
+      "ok": true
+    },
+    {
+      "cell_idx": 7,
+      "sec": 9.41,
+      "ok": true
+    },
+    {
+      "cell_idx": 9,
+      "sec": 187.86,
+      "ok": true
+    },
+    {
+      "cell_idx": 10,
+      "sec": 0.83,
+      "ok": true
+    },
+    {
+      "cell_idx": 12,
+      "sec": 330.67,
+      "ok": true
+    },
+    {
+      "cell_idx": 14,
+      "sec": 185.24,
+      "ok": true
+    },
+    {
+      "cell_idx": 17,
+      "sec": 0.11,
+      "ok": true
+    }
+  ],
+  "error": null,
+  "elapsed_sec": 747.7,
+  "finished_at": "2026-11-30T04:12:19Z"
+}

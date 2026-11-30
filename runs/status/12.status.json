@@ -1,0 +1,153 @@
+{
+  "notebook": "12_rejection_sampling_prm_and_distillation.ipynb",
+  "state": "passed",
+  "started_at": "2026-11-30T08:04:07Z",
+  "total_code_cells": 28,
+  "completed_code_cells": 28,
+  "current_cell": null,
+  "cell_timings": [
+    {
+      "cell_idx": 1,
+      "sec": 9.57,
+      "ok": true
+    },
+    {
+      "cell_idx": 2,
+      "sec": 6.92,
+      "ok": true
+    },
+    {
+      "cell_idx": 5,
+      "sec": 0.02,
+      "ok": true
+    },
+    {
+      "cell_idx": 6,
+      "sec": 0.04,
+      "ok": true
+    },
+    {
+      "cell_idx": 7,
+      "sec": 42.57,
+      "ok": true
+    },
+    {
+      "cell_idx": 8,
+      "sec": 0.01,
+      "ok": true
+    },
+    {
+      "cell_idx": 10,
+      "sec": 8.09,
+      "ok": true
+    },
+    {
+      "cell_idx": 11,
+      "sec": 0.42,
+      "ok": true
+    },
+    {
+      "cell_idx": 13,
+      "sec": 7.17,
+      "ok": true
+    },
+    {
+      "cell_idx": 14,
+      "sec": 0.39,
+      "ok": true
+    },
+    {
+      "cell_idx": 15,
+      "sec": 8.74,
+      "ok": true
+    },
+    {
+      "cell_idx": 16,
+      "sec": 5.22,
+      "ok": true
+    },
+    {
+      "cell_idx": 18,
+      "sec": 15.82,
+      "ok": true
+    },
+    {
+      "cell_idx": 19,
+      "sec": 0.53,
+      "ok": true
+    },
+    {
+      "cell_idx": 20,
+      "sec": 0.39,
+      "ok": true
+    },
+    {
+      "cell_idx": 21,
+      "sec": 11.25,
+      "ok": true
+    },
+    {
+      "cell_idx": 23,
+      "sec": 0.16,
+      "ok": true
+    },
+    {
+      "cell_idx": 24,
+      "sec": 40.93,
+      "ok": true
+    },
+    {
+      "cell_idx": 25,
+      "sec": 15.16,
+      "ok": true
+    },
+    {
+      "cell_idx": 26,
+      "sec": 9.28,
+      "ok": true
+    },
+    {
+      "cell_idx": 27,
+      "sec": 93.35,
+      "ok": true
+    },
+    {
+      "cell_idx": 28,
+      "sec": 0.25,
+      "ok": true
+    },
+    {
+      "cell_idx": 30,
+      "sec": 0.13,
+      "ok": true
+    },
+    {
+      "cell_idx": 31,
+      "sec": 0.15,
+      "ok": true
+    },
+    {
+      "cell_idx": 32,
+      "sec": 0.31,
+      "ok": true
+    },
+    {
+      "cell_idx": 35,
+      "sec": 0.02,
+      "ok": true
+    },
+    {
+      "cell_idx": 36,
+      "sec": 0.01,
+      "ok": true
+    },
+    {
+      "cell_idx": 37,
+      "sec": 0.03,
+      "ok": true
+    }
+  ],
+  "error": null,
+  "elapsed_sec": 278.56,
+  "finished_at": "2026-11-30T08:08:45Z"
+}

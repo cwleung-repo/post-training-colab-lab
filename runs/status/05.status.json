@@ -1,0 +1,68 @@
+{
+  "notebook": "05_rlvr_and_grpo_from_scratch.ipynb",
+  "state": "passed",
+  "started_at": "2026-11-30T04:12:21Z",
+  "total_code_cells": 11,
+  "completed_code_cells": 11,
+  "current_cell": null,
+  "cell_timings": [
+    {
+      "cell_idx": 1,
+      "sec": 4.73,
+      "ok": true
+    },
+    {
+      "cell_idx": 2,
+      "sec": 1.81,
+      "ok": true
+    },
+    {
+      "cell_idx": 4,
+      "sec": 0.05,
+      "ok": true
+    },
+    {
+      "cell_idx": 6,
+      "sec": 0.01,
+      "ok": true
+    },
+    {
+      "cell_idx": 8,
+      "sec": 0.11,
+      "ok": true
+    },
+    {
+      "cell_idx": 9,
+      "sec": 1.75,
+      "ok": true
+    },
+    {
+      "cell_idx": 11,
+      "sec": 36.43,
+      "ok": true
+    },
+    {
+      "cell_idx": 12,
+      "sec": 338.47,
+      "ok": true
+    },
+    {
+      "cell_idx": 13,
+      "sec": 1.45,
+      "ok": true
+    },
+    {
+      "cell_idx": 15,
+      "sec": 17.75,
+      "ok": true
+    },
+    {
+      "cell_idx": 18,
+      "sec": 0.07,
+      "ok": true
+    }
+  ],
+  "error": null,
+  "elapsed_sec": 404.31,
+  "finished_at": "2026-11-30T04:19:05Z"
+}
